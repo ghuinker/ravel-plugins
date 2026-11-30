@@ -9,6 +9,7 @@ import type { Ctx } from "@ravel/types.ts";
 import { CHEV, homeCard, type HomeCard } from "@app/home/api.ts";
 import { queueSweep } from "@app/tags/api.ts";
 import { formatDay } from "../../lib/time.ts";
+import { SOON_DAYS, UPCOMING_DAYS, addDays } from "./dates.ts";
 import { addTodo, completeTask, listTodos } from "./db.ts";
 import { queueTriage } from "./queue.ts";
 import { openTaskSheet } from "./sheet.ts";
@@ -43,8 +44,8 @@ export const refresh = () => {};
 
 export const addField = () => html`<form class="bt-add" data-signals__ifmissing="{newtask: ''}" data-on:submit__prevent="const text = $newtask.trim(); text && (ravel.haptic('success'), ${action(PAGE, "addTask")}, window.bentoAddTask(text), $newtask = '')"><span class="bt-plus" aria-hidden="true">+</span><input type="text" class="bt-input" placeholder="New task" aria-label="New task" maxlength="${BODY_MAX}" autocomplete="off" data-bind:newtask /></form>`;
 
-const SECTIONS = ["High priority", "Unsorted", "Today", "Upcoming", "Someday"];
-const SECTION_CHIP = ["h2-hot", "", "h2-ok", "", ""];
+const SECTIONS = ["High priority", "Unsorted", "Overdue", "Today", "Upcoming", "Someday"];
+const SECTION_CHIP = ["h2-hot", "", "h2-hot", "h2-ok", "", ""];
 
 /** Every open task in Todo's order (see apps/todo/README.md), one table row each. */
 function tasksCard(index: number) {
@@ -54,9 +55,14 @@ function tasksCard(index: number) {
   const groups = [
     open.filter((todo) => todo.priority === 2).sort((a, b) => ((a.due || "9") < (b.due || "9") ? -1 : 1)),
     rest.filter((todo) => todo.lane === "unsorted" && !todo.due),
-    rest.filter((todo) => (todo.due ? todo.due <= date : todo.lane === "soon")),
-    rest.filter((todo) => todo.due > date).sort((a, b) => (a.due < b.due ? -1 : 1)),
-    rest.filter((todo) => !todo.due && todo.lane === "someday"),
+    rest.filter((todo) => todo.due && todo.due < date).sort((a, b) => (a.due < b.due ? -1 : 1)),
+    rest.filter((todo) => (todo.due ? todo.due === date : todo.lane === "soon")),
+    rest.filter((todo) => todo.due > date && todo.due <= addDays(date, UPCOMING_DAYS)).sort((a, b) => (a.due < b.due ? -1 : 1)),
+    [
+      ...rest.filter((todo) => todo.due > addDays(date, UPCOMING_DAYS) && todo.due <= addDays(date, SOON_DAYS)).sort((a, b) => (a.due < b.due ? -1 : 1)),
+      ...rest.filter((todo) => !todo.due && todo.lane === "someday"),
+      ...rest.filter((todo) => todo.due > addDays(date, SOON_DAYS)).sort((a, b) => (a.due < b.due ? -1 : 1)),
+    ],
   ];
   const rows = groups.flatMap((list, group) => list.map((todo) => ({ todo, group }))).slice(0, TASKS_SHOWN);
   const table = rows.length ? html`<div class="h2-table" style="--cols:1.5rem minmax(0,1fr) auto auto 1rem">

@@ -1,6 +1,6 @@
 // The task list in the browser (bundled by todo.client.ts as `todoView`): rendering, checking, editing the open task and
 // parsing what was typed. `splitLines` also runs on the server (triage.ts).
-import { dueLabel, firstDue, nextDue, parseDate, parseRepeat, parseTask, repeatText, today } from "./dates.ts";
+import { SOON_DAYS, UPCOMING_DAYS, addDays, dueLabel, firstDue, nextDue, parseDate, parseRepeat, parseTask, repeatText, today } from "./dates.ts";
 import { escapeHtml, list, renderInline, section } from "@app/design-system/api.ts";
 import { itemHasTag, itemNoTags, itemTagNames, matchesTag, type PickedTag, pickTag, toggledTags } from "../../lib/tag-pick.ts";
 
@@ -40,7 +40,7 @@ const SUBTASK_INDENT = 2;
 const LOW = 0;
 const NORMAL = 1;
 const HIGH = 2;
-const SECTIONS = [["unsorted", "Unsorted"], ["priority", "High priority"], ["today", "Today"], ["week", "Upcoming"], ["someday", "Someday"], ["done", "Done"]];
+const SECTIONS = [["unsorted", "Unsorted"], ["priority", "High priority"], ["overdue", "Overdue"], ["today", "Today"], ["week", "Upcoming"], ["someday", "Someday"], ["done", "Done"]];
 const TODAY_EMPTY = "Nothing due today. Add something with a date, or look below.";
 
 /** A field of the open task, or undefined. Reading $_todos[id] for a missing id would create it. */
@@ -165,7 +165,7 @@ export function photos(todos: Todos, id: string) {
 export function sectionOf(item: Pick<TodoItem, "done" | "priority" | "due" | "lane">, now = today()) {
   if (item.done) return "done";
   if (item.priority === HIGH) return "priority";
-  if (item.due) return item.due <= now ? "today" : "week";
+  if (item.due) return item.due < now ? "overdue" : item.due === now ? "today" : item.due <= addDays(now, UPCOMING_DAYS) ? "week" : "someday";
   if (item.lane === "soon") return "today";
   return item.lane === "unsorted" ? "unsorted" : "someday";
 }
@@ -449,14 +449,17 @@ function row(id: string, item: TodoItem, now: string) {
 }
 
 function sorted(key: string, entries: Entry[], now: string): Entry[] {
-  if (key === "today") {
-    const late = ([, item]: Entry) => (item.due && item.due < now ? 0 : 1);
-    return entries.sort((a, b) => late(a) - late(b) || byImportance(a, b));
-  }
+  if (key === "overdue") return entries.sort((a, b) => a[1].due.localeCompare(b[1].due) || byImportance(a, b));
   if (key === "priority") return entries.sort(([, a], [, b]) => (a.due || "9").localeCompare(b.due || "9") || b.created - a.created);
   if (key === "week") return entries.sort((a, b) => a[1].due.localeCompare(b[1].due) || byImportance(a, b));
   if (key === "done") return entries.sort(([, a], [, b]) => b.updated - a.updated);
+  if (key === "someday") return entries.sort((a, b) => someRank(a[1], now) - someRank(b[1], now) || (a[1].due && b[1].due ? a[1].due.localeCompare(b[1].due) : 0) || byImportance(a, b));
   return entries.sort(byImportance);
+}
+
+/** Someday order: dated within two weeks, then undated, then dated further out. */
+function someRank(item: Pick<TodoItem, "due">, now: string) {
+  return !item.due ? 1 : item.due <= addDays(now, SOON_DAYS) ? 0 : 2;
 }
 
 function sectionHTML(key: string, title: string, entries: Entry[], now: string, first: boolean) {

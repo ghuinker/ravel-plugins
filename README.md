@@ -22,6 +22,7 @@ Every other app here assumes these are installed:
 - `chats`: the `/chats` page, past chats and usage.
 - `notifications`: notification types, the gate and quiet hours.
 - `settings-page`: the `/settings` hub.
+- `snow`: ski resorts' forecasts, snowpack, runs open, parking and a run map, with powder alerts and ski checklists (needs `notes`). Reads ski trips from a `calendar` app and ski days from a `workouts` app when those exist.
 
 ## lib
 

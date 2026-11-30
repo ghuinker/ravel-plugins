@@ -65,6 +65,24 @@ export function addTitle(notes: Notes, open: string) {
   edit(notes, open, "body", `${notes[open].auto ?? ""}\n${body}`);
 }
 
+/** The tag that makes a note a checklist: its menu offers Reset. */
+export const CHECKLIST_TAG = "Checklist";
+
+export function isChecklist(notes: Notes, id: string) {
+  return typeof notes[id] === "object" && Boolean(notes[id].tags?.some((tag) => tag.label === CHECKLIST_TAG));
+}
+
+/** The text with every ticked box (`- [x]`) cleared; the rest is untouched. */
+export function uncheck(body: string) {
+  return body.replace(/^(\s*(?:[-*+]|\d+\.) )\[[xX]\]/gm, "$1[ ]");
+}
+
+/** Clears every box in the open note. */
+export function resetChecks(notes: Notes, open: string) {
+  const body = field(notes, open, "body");
+  if (body !== undefined) edit(notes, open, "body", uncheck(body));
+}
+
 /** Whether the open note's first line is a paragraph, so it has no title of its own. */
 export function longFirst(notes: Notes, open: string) {
   return firstLineLong(field(notes, open, "body") ?? "");

@@ -12,6 +12,7 @@ const WHERE: Record<string, string> = {
   app: "apps folder",
   job: "background job registered in its app's app.ts (jobs)",
   notification: "apps/notifications (registry in types.ts, table notification_log)",
+  snow: "apps/snow (tables snow_resorts, snow_hourly, snow_days, snow_models, snow_pack)",
 };
 
 function ravelAsk(button: Element | null, kind: string, id: string) {

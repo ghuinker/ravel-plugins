@@ -38,9 +38,9 @@ Deno.test("one typed task is normal priority, and ! makes it high", () => {
 });
 
 Deno.test("tasks sort into high priority, unsorted, today, upcoming, someday or done", () => {
-  const sections = [item({ due: WED }), item({ due: "2026-10-30" }), item(), item({ priority: 2 }), item({ done: true }), item({ due: "2026-10-01" }), item({ lane: "unsorted" }), item({ lane: "soon" })]
+  const sections = [item({ due: WED }), item({ due: "2026-10-28" }), item({ due: "2026-10-30" }), item(), item({ priority: 2 }), item({ done: true }), item({ due: "2026-10-01" }), item({ lane: "unsorted" }), item({ lane: "soon" }), item({ due: "2026-12-20" })]
     .map((task) => sectionOf(task, WED));
-  assert.deepEqual(sections, ["today", "week", "someday", "priority", "done", "today", "unsorted", "today"]);
+  assert.deepEqual(sections, ["today", "week", "someday", "someday", "priority", "done", "overdue", "unsorted", "today", "someday"]);
   assert.equal(hasUnsorted({ a: item({ lane: "unsorted" }) }, WED), true);
   assert.equal(hasUnsorted({ a: item() }, WED), false);
 });
@@ -63,9 +63,8 @@ Deno.test("the page lists every section in order, escapes text", () => {
   };
   const out = listHTML(todos, WED);
   assert.ok(!out.includes("<img"));
-  assert.ok(!out.includes("Overdue"));
   assert.ok(!out.includes("Thursday, Oct 22"));
-  const order = ["Today", "Upcoming", "Someday"].map((title) => out.indexOf(`<span>${title}</span><span`));
+  const order = ["Overdue", "Today", "Upcoming", "Someday"].map((title) => out.indexOf(`<span>${title}</span><span`));
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   assert.ok(!out.includes("<span>Done</span>"));
   assert.match(listHTML({}, WED), /Nothing due today/);

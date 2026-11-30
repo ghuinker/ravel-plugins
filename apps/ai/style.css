@@ -7,7 +7,7 @@ button:disabled { cursor: not-allowed; }
 .think-text { background: linear-gradient(90deg, #6b7280 35%, #f59e0b 50%, #6b7280 65%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: think-shimmer 1.8s linear infinite; }
 @keyframes think-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 /* Closed, the panel stays laid out but hidden; the button in the top bar (chatButton in api.ts) opens it. */
-#claude-wrap:not(:has(#claude-panel.open)) { pointer-events: none; }
+#claude-wrap:not(:has(#claude-panel.open)) { pointer-events: none; visibility: hidden; transition: visibility 0s .35s; } /* hidden once the close animation ends, so the empty box over the page isn't a layer on top of it */
 #claude-panel { position: relative; --w: min(calc(100vw - 1.5rem), 32rem); width: var(--w); height: min(70vh, calc(100vh - 6.5rem)); border-radius: 1rem; overflow: hidden; visibility: hidden; opacity: 0; scale: .94; transform-origin: top right;
   transition: opacity .25s, scale .35s cubic-bezier(.32,.72,0,1), visibility 0s .35s, box-shadow .3s; }
 #claude-panel.open { visibility: visible; opacity: 1; scale: 1; box-shadow: 0 16px 48px rgb(0 0 0 / .2); transition: opacity .25s, scale .35s cubic-bezier(.32,.72,0,1), visibility 0s; }

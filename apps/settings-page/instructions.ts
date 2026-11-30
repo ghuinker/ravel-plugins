@@ -31,7 +31,7 @@ export default (ctx: Ctx) => {
       <div class="flex flex-wrap items-center gap-2">
         ${askButton("Ask Claude to improve it", ASK_REVIEW, true)}
         ${askButton("Ask for a change…", ASK_CHANGE)}
-        <button type="button" data-on:click="$editinstr = !$editinstr" class="ml-auto text-sm t-muted underline" data-text="$editinstr ? 'Back to read-only' : 'Edit by hand'"></button>
+        <button type="button" data-on:click="$editinstr = !$editinstr" class="ml-auto min-h-6 text-sm t-muted underline" data-text="$editinstr ? 'Back to read-only' : 'Edit by hand'"></button>
       </div>
       ${message ? html`<p class="text-sm t-accent">${message}</p>` : ""}
       <div data-show="!$editinstr" class="md t-group p-5">${raw(renderMarkdown(readInstructions()))}</div>

@@ -26,10 +26,13 @@
 .notes-fab { bottom: 6.25rem; }
 
 /* The open note is the page itself: no card, just the text. A closed editor is collapsed, not display:none, so a new note can take focus inside the tap (iOS). */
-.notes-editor { position: relative; padding: 0 0.25rem 7rem; }
+.notes-editor { padding: 0.5rem 0.75rem 7rem; }
+/* On a phone the date row is out of the flow while reading, so the text starts below it. */
+.notes-editor.notes-own:not(.is-editing):not(.is-trashed) { padding-top: 3.25rem; }
+@media (max-width: 767px) { .notes-editor.notes-own:not(.notes-app) { margin-top: 3.25rem; } } /* the app has no round buttons up there */
 .notes-editor.notes-closed { height: 0; padding: 0; overflow: hidden; opacity: 0; pointer-events: none; }
 @media (min-width: 768px) {
-  .notes-editor { padding: 0.25rem 1.5rem 6rem; }
+  .notes-editor, .notes-editor.notes-own:not(.is-editing):not(.is-trashed) { padding: 3.5rem 1.5rem 6rem; }
 }
 
 /* The top row: back and the ⋮ menu, with Done and the format pill appearing only while typing. */
@@ -38,9 +41,8 @@
 .notes-editor.notes-own:not(.is-editing):not(.is-trashed) .notes-top { display: none; }
 /* On a wide screen the row sits out of the flow in the empty strip above the text, so the text never moves: it is always there but invisible, and slides down into place while editing. */
 @media (min-width: 768px) {
-  .notes-editor { position: relative; }
   .notes-top {
-    position: absolute; left: 1.5rem; right: 1.5rem; bottom: calc(100% - 0.25rem); margin-bottom: 0.25rem;
+    position: absolute; left: 1.5rem; right: 1.5rem; top: 0.75rem;
     opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-6px);
     transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
   }
@@ -49,7 +51,7 @@
   .notes-top > :not(.notes-done, .notes-back) { display: block !important; }
   .notes-editor:is(.is-editing, .is-trashed) .notes-top { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
 }
-.notes-editor.notes-own { margin-top: -0.5rem; }
+
 .notes-back { display: none; align-items: center; gap: 0.125rem; margin-left: -0.5rem; padding: 0.25rem 0.5rem 0.25rem 0.25rem; color: var(--accent); font-size: 1.0625rem; }
 .notes-done { display: none; padding: 0.25rem 0.5rem; color: var(--accent); font-weight: 600; font-size: 1.0625rem; }
 @media (max-width: 767px) { .notes-back, .notes-done { display: flex; } }
@@ -57,7 +59,7 @@
 
 /* The tags pill sits next to the date in the top row (only when the note has tags). */
 .notes-meta { display: flex; justify-content: flex-end; margin: 0.25rem 0 0.5rem; }
-.notes-info { position: absolute; left: 0.25rem; right: 0.25rem; top: 0; height: 2.5rem; display: flex; align-items: center; justify-content: flex-end; pointer-events: none; transition: opacity 0.2s; }
+.notes-info { position: absolute; left: 0.75rem; right: 0.75rem; top: 0.5rem; height: 2.5rem; display: flex; align-items: center; justify-content: flex-end; pointer-events: none; transition: opacity 0.2s; }
 /* The date is centred on the row; the tags pill floats to the right and shortens to stay clear of it. */
 .notes-date { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 0.75rem; color: var(--muted); }
 .notes-info .notes-meta { margin: 0; min-width: 0; max-width: calc(50% - 5.5rem); pointer-events: auto; }
@@ -67,7 +69,7 @@
 .notes-editor.is-editing:not(.tag-open) .notes-info .notes-meta { pointer-events: none; }
 /* While the tags menu is open the pill takes the right end of the row, so Done and ⋮ step aside. */
 .notes-editor.tag-open .notes-done, .notes-editor.tag-open .notes-top > :last-child { visibility: hidden; }
-@media (min-width: 768px) { .notes-info { left: 1.5rem; right: 1.5rem; top: auto; bottom: calc(100% - 0.25rem); margin-bottom: 0.25rem; } .notes-info .notes-meta { max-width: calc(50% - 7rem); } }
+@media (min-width: 768px) { .notes-info { left: 1.5rem; right: 1.5rem; top: 0.75rem; } .notes-info .notes-meta { max-width: calc(50% - 7rem); } }
 /* The ⋮ is only there while typing (or for a deleted note), so a read note shows nothing but its text. */
 
 /* The text fills the page, so a tap anywhere below it lands in it. The first line is the title. */
@@ -75,3 +77,15 @@
 .notes-doc .rich { min-height: 50vh; font-size: 1.0625rem; line-height: 1.55; }
 .notes-doc .rich:not([data-long]) > [data-k="p"]:first-child { font-size: 1.75rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; padding-bottom: 0.35rem; }
 .notes-doc .rich[data-empty] > div:first-child::before { font-weight: 600; font-size: 1.75rem; opacity: 0.6; }
+.notes-meta .t-pill { min-height: 1.5rem; }
+
+/* The editor anchors the date row (it lost its anchor when the frosted pane went). In the app the date is a line in the flow right above the text, so nothing is left empty at the top. */
+.notes-editor { position: relative; }
+@media (max-width: 767px) {
+  .notes-editor.notes-app.notes-own:not(.is-editing):not(.is-trashed) { padding-top: 0.25rem; }
+  .notes-app .notes-info:not(.x) { position: relative; left: auto; right: auto; top: auto; height: 1.75rem; }
+  .notes-app .notes-date { font-size: 0.8125rem; }
+}
+/* In the app the date is left out, and the text is pulled up under the native bar. */
+.notes-app .notes-info { display: none; }
+@media (max-width: 767px) { .notes-editor.notes-app.notes-own { margin-top: -1.75rem; } }

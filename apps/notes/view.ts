@@ -113,9 +113,14 @@ function moreMenu(ctx: Ctx, tags: Tag[], ownPage: boolean) {
   const pinOption = { label: "Pin / unpin", icon: "bookmark", run: act.pin };
   const tagOption = tags.length ? [{ label: "Tags", icon: "tag", run: "ravel.haptic('tap'); setTimeout(() => $tagmenu = true)" }] : [];
   const deleteOption = { label: "Delete", icon: "trash", danger: true, run: `${act.trash}${leave}` };
+  const resetOption = { label: "Reset checklist", icon: "arrow-uturn-left", run: `ravel.haptic('success'); notesView.resetChecks($_notes, $open); ${saveNote(ctx)}` };
+  const titleOption = { label: "Add title", icon: "pencil", run: `ravel.haptic('tap'); notesView.addTitle($_notes, $open); setTimeout(() => ravelRich.richFocus('note-text'))` };
+  const variants = [false, true].flatMap((long) => [false, true].map((list) => {
+    const shown = `!${trashed} && ${long ? "" : "!"}notesView.longFirst($_notes, $open) && ${list ? "" : "!"}notesView.isChecklist($_notes, $open)`;
+    return menu(`note-menu${long ? "-long" : ""}${list ? "-list" : ""}`, shown, [...(list ? [resetOption] : []), ...(long ? [titleOption] : []), pinOption, ...tagOption, deleteOption]);
+  }));
   return html`
-    ${menu("note-menu", `!${trashed} && !notesView.longFirst($_notes, $open)`, [pinOption, ...tagOption, deleteOption])}
-    ${menu("note-menu-long", `!${trashed} && notesView.longFirst($_notes, $open)`, [{ label: "Add title", icon: "pencil", run: `ravel.haptic('tap'); notesView.addTitle($_notes, $open); setTimeout(() => ravelRich.richFocus('note-text'))` }, pinOption, ...tagOption, deleteOption])}
+    ${variants}
     ${menu("note-menu-trash", trashed, [
       { label: "Restore", icon: "arrow-uturn-left", run: `${act.restore}${leave}` },
       { label: "Delete forever", icon: "x-mark", danger: true, run: `${act.erase}${leave}` },
@@ -135,7 +140,7 @@ export function editor(ctx: Ctx, tags: Tag[], ownPage: boolean) {
   return html`
     <div class="hidden h-64 items-center justify-center t-muted md:flex" data-show="!$open">Select a note</div>
     <div hidden data-effect="const left = notesView.leaving($_notes, $open); left && ${action(ctx, "discard", "{id: left}")}"></div>
-    <div class="notes-editor${ownPage ? " notes-own" : ""}" data-class="{'${closed}': !$open, 'is-editing': $rf, 'tag-open': $tagmenu, 'is-trashed': ${trashed}}">
+    <div class="notes-editor${ownPage ? (ctx.client === "ios" ? " notes-own notes-app" : " notes-own") : ""}" data-class="{'${closed}': !$open, 'is-editing': $rf, 'tag-open': $tagmenu, 'is-trashed': ${trashed}}">
       <div class="notes-top">
         ${ownPage ? "" : html`<button data-on:click="ravel.haptic('tap'); $open = ''" class="notes-back md:hidden" aria-label="Back to notes">${icon(ICONS.back, "size-5")}<span>Notes</span></button>`}
         <div class="notes-format" data-show="$rf">${richToolbar("note-text", `!(${trashed})`)}</div>

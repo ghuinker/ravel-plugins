@@ -56,6 +56,12 @@ export function addDays(iso: string, count: number) {
   return toISO(date);
 }
 
+/** How far ahead a dated task counts as upcoming; one dated later waits in Someday (see `SOON_DAYS`). */
+export const UPCOMING_DAYS = 7;
+
+/** A task dated within this many days sits at the top of Someday; one dated later sits at the bottom, below the undated ones. */
+export const SOON_DAYS = 14;
+
 export function addMonths(iso: string, count: number) {
   const date = fromISO(iso);
   const day = date.getDate();

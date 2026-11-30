@@ -18,7 +18,9 @@ editor render in the browser.
 - A note has its own page at `/notes/<id>`: the app pushes it, a browser opens it beside the list. An unknown id gets a blank note, since a new one can open before its create action arrives.
 
 Other apps read notes only through `api.ts` (`@app/notes/api.ts`); `home.ts` is the Notes card on Home (a `home` plug).
+The open note has no pane behind it: text sits straight on the page background. In the app the date is left out and the text is pulled up under the native bar; in a browser the date is a line above the text.
 
+- **Checklists**: a note tagged `Checklist` is a checklist (its text is `- [ ]` task lines). Its ⋮ menu gets Reset checklist (`resetChecks` in `list.ts`, in the browser, then saved), which clears every ticked box.
 - `tag-items.ts`: notes as a taggable kind (`note`), plugged into Tags as `tags: "./tag-items"`.
 
 Rich text fields use the design system's editor (`richField`, `richBar`, `richToolbar`, `richSignals` and `richScript` from `@app/design-system/api.ts`; see `apps/design-system/README.md`). The page adds `${await richScript()}` and `richSignals` to its signals, and its attributes call `ravelRich.richLoad` / `ravelRich.richFocus`.

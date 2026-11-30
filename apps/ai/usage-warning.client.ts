@@ -7,8 +7,8 @@ declare const signal: AbortSignal;
 type Check = { at: number; high: boolean; limits?: HighLimit[] };
 
 const KEY = "senUsageCheck";
-const NORMAL_MS = 30 * 60 * 1000;
-const HIGH_MS = 5 * 60 * 1000;
+const NORMAL_MS = 2 * 60 * 1000;
+const HIGH_MS = 60 * 1000;
 
 function read(): Check {
   try {
@@ -42,12 +42,21 @@ const senUsageText = (limits: HighLimit[] | null) => (limits || [])
 
 Object.assign(globalThis, { senUsageDue, senUsageSeen, senUsageSaved, senUsageText });
 
+const check = () => document.getElementById("ai-usage-check")?.click();
+
+// Check on load, when the chat is focused or the tab comes back, and every few minutes; senUsageDue keeps it to one call per 2 minutes (1 once usage is high).
+check();
+const timer = setInterval(check, 60 * 1000);
+signal.addEventListener("abort", () => clearInterval(timer));
+document.getElementById("claude-panel")?.addEventListener("focusin", check, { signal });
+document.addEventListener("visibilitychange", () => !document.hidden && check(), { signal });
+
 // Check after a reply finishes, when usage has just changed.
 const running = new Set(chat.running());
 chat.on(({ type, chat: id }) => {
   if (type !== "status") return;
   const now = chat.status(id).running;
-  if (running.has(id) && !now) document.getElementById("ai-usage-check")?.click();
+  if (running.has(id) && !now) check();
   if (now) running.add(id);
   else running.delete(id);
 }, { signal });

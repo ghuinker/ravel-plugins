@@ -209,4 +209,19 @@ function createLoader(): Loader {
 }
 
 const page = globalThis as typeof globalThis & { ravelLoader?: Loader };
-(page.ravelLoader ??= createLoader()).scan();
+const loader = page.ravelLoader ??= createLoader();
+loader.scan();
+// Pages swap in without reloading (tabs, the iOS app), so mount canvases that arrive later; one observer for the page.
+const watched = page as typeof page & { ravelLoaderWatch?: boolean };
+if (!watched.ravelLoaderWatch && typeof MutationObserver !== "undefined") {
+  watched.ravelLoaderWatch = true;
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      loader.scan();
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+}

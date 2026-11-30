@@ -241,7 +241,7 @@ function restoreCaret(el: Element, caret: Caret) {
   placeCaret(block, true);
 }
 
-function markEmpty(el: Element) {
+function markEmpty(el: HTMLElement) {
   const blocks = blocksOf(el);
   const empty = blocks.length === 1 && kindOf(blocks[0]) === "p" && !blocks[0].textContent;
   el.toggleAttribute("data-empty", empty);
@@ -575,7 +575,7 @@ export function richFocusEnd(id: string) {
   const el = editorById(id);
   if (!el || !stateOf(el)?.editable) return;
   el.focus({ preventScroll: true });
-  const last = el.lastElementChild;
+  const last = el.lastElementChild as HTMLElement | null;
   placeCaret(last && kindOf(last) === "table" ? el : (last ?? el), true);
 }
 

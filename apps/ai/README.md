@@ -16,7 +16,7 @@ conversation, keeps the chats and titles them; this app places it, themes it and
 - `place.client.ts`: on a computer the open chat hangs below the top-right group and moves up with it as the page scrolls, stopping 1rem from the top.
 - `keyboard.client.ts`: lifts the panel above the phone keyboard.
 - `usage-warning.ts`, `usage-warning.client.ts`: a banner when any plan limit is at 90% or more,
-  checked after a reply at most every 30 minutes, or every 5 once usage is high. The result is saved in localStorage, so tabs that didn't run the check show it too.
+  checked on page load, on focusing the chat, when the tab returns and after a reply, at most every 2 minutes, or every minute once usage is high. The result is saved in localStorage, so tabs that didn't run the check show it too.
 - `uh-oh.client.ts`: turns the core's red `.ravel-error` boxes into a card. For the first 90 seconds it shows the Ravel loop and "Working on it…" (the AI is usually mid-edit and fixes it) with the error hidden; after that it becomes "Uh oh" with the error and an "Ask AI to fix this" button (new chat with the error and page path). A ⋮ menu is always there: ask AI, show/hide error, copy.
 
 Settings for the chat itself (the fixed suggestions, menu, hooks) are in the root `app.ts`'s `chat`.

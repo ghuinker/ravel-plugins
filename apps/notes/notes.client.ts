@@ -1,9 +1,9 @@
 // Notes' browser script, run while the page parses: Datastar attributes call these as `notesView.<name>`.
-import { addTitle, count, dropBlank, edit, editedAt, field, firstLineLong, hasTag, leaving, listHTML, longFirst, noTags, savedView, saveView, tagCount, tagValue, toggleTag } from "./list.ts";
+import { addTitle, count, dropBlank, edit, editedAt, field, firstLineLong, hasTag, isChecklist, leaving, listHTML, longFirst, noTags, resetChecks, savedView, saveView, tagCount, tagValue, toggleTag } from "./list.ts";
 
 Object.assign(globalThis, {
   notesView: {
-    addTitle, count, dropBlank, edit, editedAt, field, firstLineLong, hasTag, leaving, listHTML, longFirst, noTags, savedView, saveView, tagCount, tagValue, toggleTag,
+    addTitle, count, dropBlank, edit, editedAt, field, firstLineLong, hasTag, isChecklist, leaving, listHTML, longFirst, noTags, resetChecks, savedView, saveView, tagCount, tagValue, toggleTag,
   },
 });
 

@@ -27,7 +27,7 @@ export function list(rows: Part[] | Part[][], options: ListOptions = {}): Raw {
   return html`<div class="${kind} ${options.class ?? ""}"${style} ${attrs}>${body}</div>`;
 }
 
-export type SectionOptions = { count?: number; menu?: Part; class?: string; attrs?: Part };
+export type SectionOptions = { count?: number | string; menu?: Part; class?: string; attrs?: Part };
 
 /** A sentence-case title above a list (or anything else), with an optional count and ⋮ menu on its right. */
 export function section(title: string, body: Part, options: SectionOptions = {}): Raw {

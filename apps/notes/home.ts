@@ -18,4 +18,4 @@ function notesCard(index: number) {
 }
 
 /** The Notes card on Home (`plugs.home` in `app.ts`), with links to the rest of the site. */
-export const cards: HomeCard[] = [{ id: "notes", order: 130, size: 12, render: (_ctx, index) => html`${styles(import.meta.resolve("./home.css"))}${notesCard(index)}` }];
+export const cards: HomeCard[] = [{ id: "notes", order: 130, size: 8, render: (_ctx, index) => html`${styles(import.meta.resolve("./home.css"))}${notesCard(index)}` }];

@@ -20,10 +20,10 @@ export default async (ctx: Ctx) => {
   }));
   return html`
     ${styles(import.meta.resolve("./home.css"))}
+    ${await clientScript(import.meta.resolve("../ai/loader.client.ts"), {}, { always: true })}
     <div class="h2-page">
       <div class="h2-frame">
         <header class="h2-top">
-          <p class="h2-meta t-muted">${top.date}</p>
           <h1 class="h2-hello"><canvas class="h2-mark" data-ravel-loader="idle" data-key="hello" data-ignore-morph aria-hidden="true"></canvas>${top.greeting}</h1>
           ${askBox(ctx)}
         </header>

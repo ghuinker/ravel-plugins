@@ -1,6 +1,6 @@
 # home
 
-`/`: a soft frosted frame on the theme's gradient with the date, "Good morning" (or afternoon, evening) with a small loop, the ask box, and a grid of cards. Home itself draws only that head and the grid; **every card comes from another app**, so installing or deleting an app adds or removes its card and Home never imports it. Built for the Ravel theme (it uses its `--rv-*` variables, with fallbacks for other themes). Visitors get an empty page.
+`/`: the theme's gradient with no frame behind it, "Good morning" (or afternoon, evening) with a small loop, the ask box, and a grid of cards. Home itself draws only that head and the grid; **every card comes from another app**, so installing or deleting an app adds or removes its card and Home never imports it. Built for the Ravel theme (it uses its `--rv-*` variables, with fallbacks for other themes). Visitors get an empty page.
 
 ## Putting a card on Home
 

@@ -1,6 +1,6 @@
 import { db, ensureColumn, table } from "@ravel/db.ts";
 import { newId } from "@ravel/offline.ts";
-import { nextDue } from "./dates.ts";
+import { UPCOMING_DAYS, addDays, nextDue } from "./dates.ts";
 
 export type Todo = {
   id: string;
@@ -156,11 +156,11 @@ export function listTodayTasks(today: string): Pick<Todo, "id" | "body" | "due" 
   ).all(today, HIGH) as Pick<Todo, "id" | "body" | "due" | "priority" | "notes">[];
 }
 
-/** Open tasks with a date after today, soonest first. */
+/** Open tasks dated after today and within the next two weeks (`UPCOMING_DAYS`), soonest first. */
 export function listUpcomingTasks(today: string, limit: number): Pick<Todo, "id" | "body" | "due" | "soft">[] {
   return db.prepare(
-    `SELECT id, body, due, soft FROM ${TODO} WHERE done = 0 AND due > ? ORDER BY due, priority DESC, rowid DESC LIMIT ?`,
-  ).all(today, limit) as Pick<Todo, "id" | "body" | "due" | "soft">[];
+    `SELECT id, body, due, soft FROM ${TODO} WHERE done = 0 AND due > ? AND due <= ? ORDER BY due, priority DESC, rowid DESC LIMIT ?`,
+  ).all(today, addDays(today, UPCOMING_DAYS), limit) as Pick<Todo, "id" | "body" | "due" | "soft">[];
 }
 
 /** Tasks checked off since a moment (ms). A repeating task moves to its next date instead, so it isn't counted. */

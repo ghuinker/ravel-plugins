@@ -1,7 +1,7 @@
 # todo
 
-`/todo`: tasks with dates, repeats, priority and markdown notes/subtasks, in sections down one page: High priority (every open high-priority task, whatever its date, soonest first), Unsorted (new undated tasks, until they're placed), Today (due today,
-overdue, high-priority undated), Upcoming (later dates, one group sorted by date; the due chip shows the day), Someday (undated), Done
+`/todo`: tasks with dates, repeats, priority and markdown notes/subtasks, in sections down one page: High priority (every open high-priority task, whatever its date, soonest first), Unsorted (new undated tasks, until they're placed), Overdue (dated before today, oldest first), Today (due today,
+high-priority undated), Upcoming (dates within the next week, `UPCOMING_DAYS`, one group sorted by date; the due chip shows the day), Someday (undated, or dated more than a week out; order: dated within two weeks (`SOON_DAYS`) at the top, then undated, then dated further out at the bottom, so a reminder waits at the bottom until its date is near), Done
 (deleted after 30 days; collapsed by default). Works offline (`.ravel/offline.md`): the list is `$_todos` in the browser.
 
 - `index.ts`: actions (`add`, `save`, `remove`) and the page. `save` writes the whole task, last write wins.
