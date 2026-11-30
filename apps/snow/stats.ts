@@ -45,6 +45,19 @@ export function packNow(rows: PackRow[]): PackNow | null {
   return { day: latest.day, depth: latest.depth_in, swe: latest.swe_in, median: latest.median_swe_in, percent };
 }
 
+export type PackVsLast = { day: string; depth: number | null; lastDepth: number | null; swe: number | null; lastSwe: number | null };
+/** This season's newest reading beside last year's reading on the same date (or the nearest earlier one). Null with nothing from last year. */
+export function packVsLast(rows: PackRow[], lastRows: PackRow[]): PackVsLast | null {
+  const latest = [...rows].reverse().find((row) => row.swe_in !== null || row.depth_in !== null);
+  if (!latest) return null;
+  const sameDay = addDays(latest.day, -365);
+  const before = lastRows.filter((row) => row.day <= sameDay && (row.swe_in !== null || row.depth_in !== null));
+  const last = before[before.length - 1];
+  if (!last || daysApart(last.day, sameDay) > 7) return null;
+  return { day: latest.day, depth: latest.depth_in, lastDepth: last.depth_in, swe: latest.swe_in, lastSwe: last.swe_in };
+}
+const daysApart = (a: string, b: string) => Math.abs(Date.parse(`${a}T12:00:00Z`) - Date.parse(`${b}T12:00:00Z`)) / 86_400_000;
+
 /** Snow depth gained over the last `days` readings: depth now minus the lowest depth in that stretch before it. Null with no depth. */
 export function depthGain(rows: PackRow[], days: number): number | null {
   const depths = rows.filter((row) => row.depth_in !== null).slice(-(days + 1)).map((row) => row.depth_in as number);

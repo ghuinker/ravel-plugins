@@ -139,6 +139,8 @@ export function savePack(resortId: number, rows: PackRow[]) {
   const insert = db.prepare("INSERT OR REPLACE INTO snow_pack (resort_id, day, depth_in, swe_in, median_swe_in) VALUES (?, ?, ?, ?, ?)");
   for (const row of rows) insert.run(resortId, row.day, row.depth_in, row.swe_in, row.median_swe_in);
 }
+export const packBetween = (resortId: number, from: string, to: string) =>
+  db.prepare("SELECT day, depth_in, swe_in, median_swe_in FROM snow_pack WHERE resort_id = ? AND day >= ? AND day <= ? ORDER BY day").all(resortId, from, to) as PackRow[];
 export const packSince = (resortId: number, from: string) =>
   db.prepare("SELECT day, depth_in, swe_in, median_swe_in FROM snow_pack WHERE resort_id = ? AND day >= ? ORDER BY day").all(resortId, from) as PackRow[];
 

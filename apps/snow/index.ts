@@ -48,11 +48,11 @@ export const Resort = component(async (ctx: Ctx) => {
   const snap = snapshot(resort);
   const status = (await busy()) ? "Updating…" : resort.error ? `Some data didn't load (${resort.error})` : `Updated ${agoText(resort.fetched_at)}`;
   return html`${styles(import.meta.resolve("./snow.css"))}
-    ${bar({ title: resort.name, nativeTitle: true, toolbar: [pageMenu(ctx, "snow-resort", resort)] })}
+    ${bar({ title: resort.name, nativeTitle: true, swipeBack: false, toolbar: [pageMenu(ctx, "snow-resort", resort)] })}
     <div class="sn-wrap ask-item" ${live(ctx)}>${backTo("/snow")}
       <h1 class="sr-only ask-title">${resort.name}</h1>
-      <p class="px-1 text-sm t-muted">${resort.region} · ${status}</p>
       ${snap.ready ? html`${resortPage(snap, skiHistory(resort))}${await clientScript(import.meta.resolve("./snow.client.ts"), {}, { always: true })}` : html`<p class="t-widget p-6 text-center t-muted">${(await busy()) ? "Fetching the forecast…" : "No forecast yet. Use Refresh now in the ⋮ menu."}</p>`}
+      <p class="px-4 text-sm t-muted">${resort.region} · ${status}</p>
     </div>`;
 });
 

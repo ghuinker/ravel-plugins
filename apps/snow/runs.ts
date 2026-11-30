@@ -160,9 +160,6 @@ const world = ([lat, lon]: Point, zoom: number): [number, number] => {
   return [(lon + 180) / 360 * scale, (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * scale];
 };
 
-/** The midpoint of a line, where its name goes. */
-const middle = (points: [number, number][]) => points[Math.floor(points.length / 2)];
-
 /** A topographic map (OpenTopoMap tiles) with lifts, the closed runs faint and the open runs in their difficulty colour, named. */
 export function runMapSvg(map: RunMap, fill = false, aspect = 0) {
   // Frame what is running (open runs and lifts); with nothing open, frame everything.
@@ -178,7 +175,7 @@ export function runMapSvg(map: RunMap, fill = false, aspect = 0) {
     return { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
   };
   const tileCount = (zoom: number) => { const box = extent(zoom); return (Math.floor(box.x1 / TILE) - Math.floor(box.x0 / TILE) + 1) * (Math.floor(box.y1 / TILE) - Math.floor(box.y0 / TILE) + 1); };
-  let zoom = 15;
+  let zoom = 14; // the tiles print lift and run names from zoom 15; the preview stays below that, names belong to the full map
   while (zoom > 11 && tileCount(zoom) > MAX_TILES) zoom--;
   const box = extent(zoom);
   const at = (point: Point) => world(point, zoom);
@@ -186,7 +183,6 @@ export function runMapSvg(map: RunMap, fill = false, aspect = 0) {
   const tiles = [];
   for (let tx = Math.floor(box.x0 / TILE); tx <= Math.floor(box.x1 / TILE); tx++) for (let ty = Math.floor(box.y0 / TILE); ty <= Math.floor(box.y1 / TILE); ty++)
     tiles.push(html`<image href="${TILES}/${zoom}/${tx}/${ty}.png" x="${tx * TILE}" y="${ty * TILE}" width="${TILE}" height="${TILE}"/>`);
-  const label = (name: string, points: Point[], cls: string) => { const [x, y] = at(middle(points)); return html`<text class="${cls}" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${name}</text>`; };
   const colorOf = (difficulty: string) => DIFFICULTY_COLOR[difficulty] ?? "#2a6fdb";
   const closed = map.runs.filter((run) => !run.open);
   const open = map.runs.filter((run) => run.open);
@@ -195,8 +191,7 @@ export function runMapSvg(map: RunMap, fill = false, aspect = 0) {
     <g class="sn-rm-closed">${closed.map((run) => html`<polyline points="${path(run.points)}"/>`)}</g>
     <g class="sn-rm-lifts">${map.lifts.map((lift) => html`<polyline class="${lift.open === false ? "sn-rm-lift-closed" : ""}" points="${path(lift.points)}"/>`)}</g>
     <g class="sn-rm-open">${open.map((run) => html`<polyline class="sn-rm-case" points="${path(run.points)}"/><polyline style="stroke:${colorOf(run.difficulty)}" points="${path(run.points)}"/>`)}</g>
-    <g class="sn-rm-pins">${map.pins.map((pin) => { const [x, y] = at(pin.points[0]); return html`<circle class="${pin.free ? "sn-rm-pfree" : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9"/><text class="sn-rm-p" x="${x.toFixed(1)}" y="${(y + 4.5).toFixed(1)}">P</text>`; })}</g>
-    <g class="sn-rm-names">${map.lifts.filter((lift) => lift.open !== false).map((lift) => label(lift.name, lift.points, "sn-rm-liftname"))}${open.map((run) => label(run.name, run.points, "sn-rm-runname"))}</g></svg>`;
+    <g class="sn-rm-pins">${map.pins.map((pin) => { const [x, y] = at(pin.points[0]); return html`<circle class="${pin.free ? "sn-rm-pfree" : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9"/><text class="sn-rm-p" x="${x.toFixed(1)}" y="${(y + 4.5).toFixed(1)}">P</text>`; })}</g></svg>`;
 }
 
 /** What the full-screen map needs, as JSON for the page: every run and lift line with its status for today and whether the owner has skied it, the parking pins and the owner's tracks, as [lat, lon]. */

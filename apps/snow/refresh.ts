@@ -28,6 +28,11 @@ export async function refreshResort(resort: Resort, now = Date.now()): Promise<s
   await attempt("season", async () => saveDays(resort.id, await fetchDays(resort, Math.min(MAX_PAST_DAYS, daysBetweenDates(seasonStart(today), today)))));
   await attempt("models", async () => saveModels(resort.id, await fetchModels(resort)));
   if (resort.snotel) await attempt("snotel", async () => savePack(resort.id, await fetchPack(resort.snotel, seasonStart(today), today)));
+  // Last season's whole curve, kept in the same table (its days fall before this season's start) to compare against.
+  if (resort.snotel) await attempt("snotel last year", async () => {
+    const thisStart = seasonStart(today);
+    savePack(resort.id, await fetchPack(resort.snotel, addDays(thisStart, -365), addDays(thisStart, -1)));
+  });
   await refreshRuns(resort);
   markFetched(resort.id, failures.join("; "));
   return failures;

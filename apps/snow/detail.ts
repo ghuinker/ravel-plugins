@@ -3,10 +3,10 @@ import { html, raw } from "@ravel/html.ts";
 import { chartOnly, disclosure, list, nothing, section, stats } from "@app/design-system/api.ts";
 import { addDays } from "../../lib/time.ts";
 import { midFt, type Band } from "./db.ts";
-import { dayBars, hourBars, inches, ring, type Hour } from "./charts.ts";
+import { dayBars, hourBars, inches, ring, seasonLines, type Hour } from "./charts.ts";
 import { MODELS, type ResortReport } from "./sources.ts";
 import { scenery } from "./scenery.ts";
-import { sky, spread } from "./stats.ts";
+import { seasonStart, sky, spread } from "./stats.ts";
 import type { Snapshot } from "./snapshot.ts";
 import type { SkiHistory } from "./garmin.ts";
 import { mapPayload, runMap, runMapSvg, type RunMap } from "./runs.ts";
@@ -176,6 +176,24 @@ function mountainSection(snap: Snapshot): Html {
   return section("On the mountain", list([rows, ...(lifts ? [[lifts]] : [])]));
 }
 
+const MONTHS = ["Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+const signed = (value: number) => { const size = Math.round(Math.abs(value) * 10) / 10; return size === 0 ? "same" : `${value > 0 ? "+" : "−"}${size}″`; };
+
+/** This season's snowpack against the same date last year, with both curves from Oct 1. */
+function lastYearSection(snap: Snapshot): Html | "" {
+  const cmp = snap.packLast;
+  if (!cmp) return "";
+  const start = seasonStart(snap.today);
+  const dayIndex = (day: string, from: string) => Math.round((Date.parse(`${day}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
+  const curve = (rows: Snapshot["packRows"], from: string) => rows.filter((row) => row.depth_in !== null).map((row) => ({ x: dayIndex(row.day, from), y: row.depth_in as number, d: row.day }));
+  const lastStart = addDays(start, -365);
+  const XMAX = 240;
+  const chart = seasonLines([{ points: curve(snap.lastPackRows, lastStart).filter((point) => point.x <= XMAX), faint: true, name: "Last year" }, { points: curve(snap.packRows, start), name: "This year" }], XMAX,
+    MONTHS.slice(0, 8).map((text, index) => ({ x: dayIndex(`${Number(start.slice(0, 4)) + (index < 3 ? 0 : 1)}-${String(((index + 9) % 12) + 1).padStart(2, "0")}-01`, start), text })));
+  const compare = (title: string, now: number | null, then: number | null) => now === null || then === null ? [] : [row(title, `${Math.round(then * 10) / 10}″ a year ago`, html`<b>${Math.round(now * 10) / 10}″</b> <span class="t-muted">${signed(now - then)}</span>`)];
+  return section("Snowpack vs last year", html`${list([[...compare("Snow depth", cmp.depth, cmp.lastDepth), ...compare("Water in the pack", cmp.swe, cmp.lastSwe)]])}${card(chartBox(chart))}`, { menu: dateText(cmp.day) });
+}
+
 /** Your Garmin ski days here: days, vertical, how much of the mountain you've skied. */
 function youSection(history: SkiHistory, hasMap: boolean): Html | "" {
   if (!history.days.length) return "";
@@ -227,6 +245,7 @@ export function resortPage(snap: Snapshot, history: SkiHistory): Html {
       ${daysSection(snap)}
       ${gettingSection(snap, map)}
       ${mountainSection(snap)}
+      ${lastYearSection(snap)}
       ${youSection(history, map !== null)}
       ${storySection(snap)}
     </div>

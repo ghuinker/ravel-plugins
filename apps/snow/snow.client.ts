@@ -212,7 +212,7 @@ function openMap(_button: HTMLElement, start: "today" | "skied" = "today") {
   for (const lift of data.lifts) add("polyline", { points: line(lift.p), class: lift.s ? "sn-fs-lift" : "sn-fs-lift sn-fs-lift-closed" }, skied);
   for (const run of data.runs.filter((entry) => entry.s)) {
     add("polyline", { points: line(run.p), class: "sn-fs-case" }, skied);
-    add("polyline", { points: line(run.p), class: "sn-fs-done" }, skied);
+    add("polyline", { points: line(run.p), style: `stroke:${run.c}`, class: "sn-fs-done" }, skied);
     label(run.n, mid(run.p), "sn-fs-runname", 15.5, "skied");
   }
 
@@ -336,6 +336,50 @@ function openMap(_button: HTMLElement, start: "today" | "skied" = "today") {
   const resize = new ResizeObserver(render);
   resize.observe(view);
   setMode(start === "skied" && data.tracks.length ? "skied" : "today", true);
+}
+
+// Hover (or touch) on a season chart: a guide line, a dot on each curve and a readout with the date and inches.
+type HoverData = { w: number; h: number; curves: { name: string; pts: [number, number, number, string][] }[] };
+const dayText = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+function hoverChart(event: PointerEvent) {
+  const svg = (event.target as Element | null)?.closest?.("svg.sn-hover") as SVGSVGElement | null;
+  if (!svg) return;
+  const box = svg.parentElement as HTMLElement;
+  let tip = box.querySelector<HTMLElement>(".sn-tip");
+  if (!tip) { tip = make("div", "sn-tip"); box.append(tip); box.style.position = "relative"; }
+  const data = JSON.parse(svg.dataset.hover || "null") as HoverData | null;
+  if (!data) return;
+  const rect = svg.getBoundingClientRect();
+  const x = (event.clientX - rect.left) / rect.width * data.w;
+  svg.querySelectorAll(".sn-guide").forEach((node) => node.remove());
+  const lines: string[] = [];
+  const guide = document.createElementNS(SVG, "line");
+  guide.setAttribute("class", "sn-guide"); guide.setAttribute("y1", "0"); guide.setAttribute("y2", String(data.h - 16));
+  let guideX = x;
+  for (const curve of data.curves) {
+    let best: [number, number, number, string] | null = null;
+    for (const point of curve.pts) if (!best || Math.abs(point[0] - x) < Math.abs(best[0] - x)) best = point;
+    if (!best || Math.abs(best[0] - x) > 12) continue;
+    guideX = best[0];
+    const dot = document.createElementNS(SVG, "circle");
+    dot.setAttribute("class", "sn-guide sn-dot"); dot.setAttribute("cx", String(best[0])); dot.setAttribute("cy", String(best[1])); dot.setAttribute("r", "3");
+    if (curve.name === "Last year") dot.setAttribute("opacity", ".6");
+    svg.append(dot);
+    lines.push(`${curve.name}: ${Math.round(best[2] * 10) / 10}″ · ${best[3] ? dayText(best[3]) : ""}`);
+  }
+  if (!lines.length) { tip.hidden = true; return; }
+  guide.setAttribute("x1", String(guideX)); guide.setAttribute("x2", String(guideX));
+  svg.prepend(guide);
+  tip.replaceChildren(...lines.reverse().map((line) => make("div", "sn-tip-row", line)));
+  tip.hidden = false;
+  const left = guideX / data.w * rect.width;
+  tip.style.left = `${Math.min(Math.max(left, tip.offsetWidth / 2), rect.width - tip.offsetWidth / 2)}px`;
+}
+if (!(globalThis as any).snowHoverOn) {
+  (globalThis as any).snowHoverOn = true;
+  document.addEventListener("pointermove", hoverChart);
+  document.addEventListener("pointerdown", hoverChart);
+  document.addEventListener("pointerleave", () => document.querySelectorAll(".sn-guide").forEach((node) => node.remove()), true);
 }
 
 Object.assign(globalThis, { snowFall: { start }, snowMap: { open: openMap, preview, saveOffline, offlineRow } });

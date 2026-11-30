@@ -47,6 +47,20 @@ export function hourBars(hours: Hour[]) {
   return raw(`<svg class="sn-svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="Hourly snowfall">${bars}${marker}</svg>`);
 }
 
+export type Curve = { points: { x: number; y: number; d?: string }[]; faint?: boolean; name?: string };
+
+/** Lines over a season (x = days since Oct 1, y = inches), drawn on one shared scale; the faint one is last year. */
+export function seasonLines(curves: Curve[], xMax: number, labels: { x: number; text: string }[]) {
+  const top = Math.max(1, ...curves.flatMap((curve) => curve.points.map((point) => point.y)));
+  const room = HEIGHT - LABEL_ROOM - TOP_ROOM;
+  const place = (point: { x: number; y: number }) => `${fixed(point.x / xMax * WIDTH)},${fixed(HEIGHT - LABEL_ROOM - point.y / top * room)}`;
+  const lines = curves.filter((curve) => curve.points.length > 1).map((curve) => `<polyline class="sn-line${curve.faint ? " sn-faint-line" : ""}" points="${curve.points.map(place).join(" ")}"/>`).join("");
+  const axis = labels.map((label) => `<text class="sn-axis" x="${fixed(label.x / xMax * WIDTH)}" y="${HEIGHT - 3}">${label.text}</text>`).join("");
+  // For the hover readout: each curve's points already placed, with their dates (numbers and date text only).
+  const hover = JSON.stringify({ w: WIDTH, h: HEIGHT, curves: curves.map((curve) => ({ name: curve.name ?? "", pts: curve.points.map((point) => [fixed(point.x / xMax * WIDTH), fixed(HEIGHT - LABEL_ROOM - point.y / top * room), fixed(point.y), point.d ?? ""]) })) });
+  return raw(`<svg class="sn-svg sn-hover" data-hover='${hover.replace(/'/g, "")}' viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="Snowpack this season against last year"><text class="sn-axis" x="0" y="9">${Math.round(top)}″</text>${lines}${axis}</svg>`);
+}
+
 /** A ring filled to `percent` (it can pass 100); the label sits in the middle. */
 export function ring(percent: number | null, label: string) {
   const radius = 42;
