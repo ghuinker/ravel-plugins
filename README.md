@@ -21,6 +21,7 @@ Every other app here assumes these are installed:
 - `notes`: notes with rich text and tags.
 - `chats`: the `/chats` page, past chats and usage.
 - `notifications`: notification types, the gate and quiet hours.
+- `updates`: the nightly `plugin-update` job that merges upstream changes into the installed apps and lib files.
 - `settings-page`: the `/settings` hub.
 - `snow`: ski resorts' forecasts, snowpack, runs open, parking and a run map, with powder alerts and ski checklists (needs `notes`). Reads ski trips from a `calendar` app and ski days from a `workouts` app when those exist.
 
@@ -31,5 +32,12 @@ Every other app here assumes these are installed:
 
 ## Updates
 
-A space that installed an app here records the commit it came from. Updating applies this repo's diff since that
-commit to the space's copy with `git apply -3`; the space's own edits stay.
+A space that installed an app or lib file from a repo records the commit it came from (`base`) in `plugins/installed.json`. The `updates` app's job `plugin-update` runs nightly at 3:00 in the owner's home zone and, for every recorded entry:
+
+- merges what changed upstream since `base` into the space's copy, file by file, with `git merge-file` (base and new version come from the clone with `git show`), so the owner's own edits stay. A file added upstream arrives unless the space has a different one there; a file deleted upstream goes only when the space's copy is unchanged;
+- asks Claude to resolve conflict markers when the merge leaves any, then runs the app's tests (`lib/<name>.test.ts` for a lib file) and commits the touched files in the space's git repo;
+- on a conflict it cannot resolve or a failing test, restores the files and records `diverged: { head, reason }` on the entry. It tries again only after the repo moves past `head`;
+- copies in lib files that are new upstream, and says a restart is needed when a lib file changed;
+- sends one notification listing what updated and what could not.
+
+Each entry may carry its own `repo`, so apps from other repos update the same way; without one it uses the top-level `repo`. Before merging an entry from any repo other than `ghuinker/ravel-plugins`, Claude reviews the upstream diff with no tools and a verdict other than SAFE marks the entry diverged. Apps new upstream are not installed, and apps the owner deleted are skipped.

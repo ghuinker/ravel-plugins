@@ -16,7 +16,7 @@ const GROUPS: [string, string[]][] = [
   ["Planit", ["planit-discover", "planit-help", "planit-explore"]],
   ["Reminders", ["planit-nudge", "habits-nudge"]],
   ["Assistant and chats", ["assistant-brief", "patterns-learn", "memory-change", "daily-picks", "since-sort", "chat-summaries"]],
-  ["Housekeeping", ["cleanup", "theme-schedule"]],
+  ["Housekeeping", ["cleanup", "plugin-update", "theme-schedule"]],
 ];
 
 const failed = (state: JobState) => state.last?.state === "failed";
