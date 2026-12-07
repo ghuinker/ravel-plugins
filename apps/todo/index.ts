@@ -152,7 +152,7 @@ export default async (ctx: Ctx) => {
     ${await richScript()}
     ${styles(import.meta.resolve("./todo.css"))}
     <section class="todo-page t-stagger space-y-4" ${live(ctx)} ${state("_todos", items())} data-signals__ifmissing="${signals}">
-      ${bar({ title: "Todo", nativeTitle: true })}
+      ${bar({ title: "Todo" })}
       <div hidden data-init="${rerun}"></div>
       <div data-init="${sortUnsorted(ctx)}"></div>
       <div class="space-y-4 md:grid md:grid-cols-[16rem_minmax(0,1fr)] md:items-start md:gap-6 md:space-y-0">

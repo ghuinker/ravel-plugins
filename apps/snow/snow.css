@@ -171,7 +171,7 @@ circle.sn-dot { fill: var(--c, var(--accent)); stroke: none; }
 .sn-hero .sn-mapwrap { position: absolute; inset: 0; border-radius: 0; }
 .sn-hero .sn-mapopen { height: 100%; }
 .sn-hero .sn-runmap { width: 100%; height: 100%; max-height: none; }
-.sn-hero-chips { position: absolute; left: .75rem; top: .75rem; display: flex; flex-wrap: wrap; gap: .4rem; pointer-events: none; }
+.sn-hero-chips { position: absolute; left: .75rem; top: calc(env(safe-area-inset-top) + .75rem); display: flex; flex-wrap: wrap; gap: .4rem; pointer-events: none; }
 .sn-chip { padding: .35rem .8rem; border-radius: var(--radius-pill); font-size: .8rem; font-weight: 600; background: color-mix(in srgb, var(--card) 82%, transparent); color: var(--ink); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 1px 6px rgb(0 0 0 / .18); }
 .sn-chip.sn-chip-on { background: var(--accent); color: var(--accent-ink); }
 .sn-mapopen { position: relative; }

@@ -97,7 +97,7 @@ export default async (ctx: Ctx) => {
   // A morphed-in <script> doesn't run, so a changed version makes the page evaluate the new one and redraw.
   const rerun = `(0, eval)(document.getElementById('notes-view').textContent); $_build = ${clientVersion(CLIENT)}`;
   const restoreView = noteId ? `$open = '${noteId}'` : inApp ? "$open = ''" : "const saved = notesView.savedView($_notes); $view = saved.view; $open = saved.open";
-  const header = noteId ? bar({ title: "" }) : bar({ title: "Notes", nativeTitle: true });
+  const header = noteId ? bar({}) : bar({ title: "Notes" });
   return html`
     ${await clientScript(CLIENT, { id: "notes-view" })}
     ${await richScript()}

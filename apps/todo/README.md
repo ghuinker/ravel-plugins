@@ -41,7 +41,7 @@ A task added from a Planit trip or date page shows a chip with the plan's emoji 
 
 - `widget.ts`: the iOS home-screen widget "Today" (id `today`, registered in `apps/todo/app.ts`'s `widgets`): today's tasks with checkboxes (action `done` runs `completeTask` and refreshes widgets) and, on medium/large, the next event from any app's `todoEvents`.
 
-iOS look (swipe buttons are hidden when a mouse is the pointer): the list is rounded groups of rows (`.todo-group`) with big sentence-case section titles, borderless chips and the due date/repeat as plain text under the title (`meta` in `list.ts`), a pill search box, a native large title (`nativeTitle`), a "Completed" disclosure row, and a pop on the check circle.
+iOS look (swipe buttons are hidden when a mouse is the pointer): the list is rounded groups of rows (`.todo-group`) with big sentence-case section titles, borderless chips and the due date/repeat as plain text under the title (`meta` in `list.ts`), a pill search box, a "Completed" disclosure row, and a pop on the check circle.
 
 Task editor (`editor` in `view.ts`): the title and notes in one card (the notes are the rich editor, so pictures go inline there), and a details card: **When** (two buttons side by side, Date and Repeat, each showing its value; a tap slides that one's options open underneath, `$sec`), **Priority** (three always-visible buttons) and **Tags** (None and five chips, then "Show more" for the rest, `$tagsAll`; a tag on the task always shows). On a wide screen the sheet is widened (`#ravel-sheet:has(.todo-editor)` in `todo.css`) and the details sit in a column beside the notes. The values come from `list.ts`.
 

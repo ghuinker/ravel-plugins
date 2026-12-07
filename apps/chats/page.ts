@@ -8,7 +8,7 @@ export default () => html`
   <section class="settings-page px-1 pt-6 md:px-0">
     <div class="t-stagger space-y-5">
       <header class="space-y-1">
-        ${bar({ title: "Chats", nativeTitle: true })}
+        ${bar({ title: "Chats" })}
         <p class="t-muted">Your past chats: search, tag, pin and pick one to continue.</p>
       </header>
       <div class="min-w-0 space-y-6">${slot(ref(import.meta, "./index"), {}, { skeleton: cardSkeleton })}</div>

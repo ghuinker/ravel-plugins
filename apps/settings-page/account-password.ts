@@ -11,7 +11,7 @@ const field = (name: string, placeholder: string, autocomplete: string) =>
 /** The password sheet: current, new, repeat. Changing it logs out the other devices. */
 export default (_ctx: Ctx) => html`
   <section class="space-y-4 px-1 pt-6" data-signals__ifmissing="{pwerror: '', pwbusy: false, pwdone: false}">
-    ${bar({ title: "Password", nativeTitle: true, toolbar: [barButton({ label: "Close", icon: "x-mark", on: "ravel.haptic('tap'); ravel.close()" })] })}
+    ${bar({ title: "Password", toolbar: [barButton({ label: "Close", icon: "x-mark", on: "ravel.haptic('tap'); ravel.close()" })] })}
     <form class="space-y-3" data-show="!$pwdone" data-on:submit__prevent="${save}">
       <div class="t-group">
         ${field("current", "Current password", "current-password")}

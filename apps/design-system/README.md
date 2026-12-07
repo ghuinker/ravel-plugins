@@ -27,7 +27,7 @@ The shared UI every app builds on: CSS classes on every page, markup helpers oth
 **Pages**
 - Tabs or chips that switch a page's content are `segmented()`: each tab is its own path, and only the content changes; the header and tabs stay put. A side rail does the same with `data-ravel-keep-scroll` on its container.
 - A page with sections is a list that pushes a section page with a "‹ back" link on a phone, with a rail beside the pane from md up (Settings).
-- `bar()` with `nativeTitle: true` for the large title. No logo in a page header.
+- `bar()` with an optional `title` (the native bar title in the app). No logo in a page header.
 - On a phone a new-item action is `fab()`. Filters are a funnel button next to a pill search box, opening a dropdown `t-group`. Sheets are as tall as their content on the web (`base.css` drops the platform's min-height; max 90vh, then they scroll), so never give a sheet a `min-h-[…vh]`; `large` only sets the iOS detent.
 - Full apps are never one narrow column on a desktop: a list plus a right aside, a left rail plus content, or a dashboard (hero row, then main and side columns), in a container of `64rem`+ (see `apps/notes/index.ts`); one column on a phone with the key info first.
 - Real empty, loading and error states; an empty state shows only when the data is empty.

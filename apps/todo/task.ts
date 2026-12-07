@@ -23,7 +23,7 @@ export default async (ctx: Ctx) => {
     ${own ? html`${await clientScript(import.meta.resolve("./todo.client.ts"), { id: "todo-view", "data-task": ref(import.meta, "./task") })}${await richScript()}` : ""}
     ${styles(import.meta.resolve("./todo.css"))}
     <section class="space-y-4" ${state("_todos", items())} ${open} data-signals__ifmissing="{${richSignals}, sec: '', tagsAll: false}">
-      ${bar({ title: "Task", nativeTitle: true, toolbar: [barButton({ label: "Close", icon: "x-mark", on: "ravel.haptic('tap'); todoView.isBlank($_todos, $open) && ($_todos[$open].gone = true, dispatchEvent(new CustomEvent('todo-remove', {detail: {id: $open}}))); ravel.close()" })] })}
+      ${bar({ title: "Task", toolbar: [barButton({ label: "Close", icon: "x-mark", on: "ravel.haptic('tap'); todoView.isBlank($_todos, $open) && ($_todos[$open].gone = true, dispatchEvent(new CustomEvent('todo-remove', {detail: {id: $open}}))); ravel.close()" })] })}
       ${editor(ctx)}
       ${own ? saveListeners(ctx) : ""}
     </section>`;

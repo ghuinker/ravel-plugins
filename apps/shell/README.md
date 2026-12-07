@@ -4,6 +4,8 @@ The layout every page renders inside (`layout` in the root `app.ts`). It gets th
 nav entries as `ctx.nav`, and draws the tab bar (`tabBar` from `apps/design-system`) and the chat (`apps/ai`) around it. Visitors get the page
 alone; in the iOS app the tab bar and chat are native, so they're left out there too.
 
+In the app the page pane pads itself by the safe area (`env(safe-area-inset-top|bottom)`, at least 1rem on top, plus 1.5rem at the bottom) because the web view draws under the native bars. An element with `data-bleed` inside a page removes the top padding so it can reach the top edge (Snow's resort page).
+
 Ravel's router swaps only the page when a link is clicked, so anything here stays put across pages.
 
 On a computer the tab bar is the frosted pill across the top, in every theme (`base.css` in `apps/design-system` styles it); a phone keeps it at the bottom.

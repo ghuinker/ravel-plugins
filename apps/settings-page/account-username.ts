@@ -14,7 +14,7 @@ export default async (ctx: Ctx) => {
   const { username } = await account();
   return html`
     <section class="space-y-4 px-1 pt-6" data-signals__ifmissing="{newusername: '', usernameerror: '', usernamebusy: false, usernamedone: ''}">
-      ${bar({ title: "Username", nativeTitle: true, toolbar: [barButton({ label: "Close", icon: "x-mark", on: "ravel.haptic('tap'); ravel.close()" })] })}
+      ${bar({ title: "Username", toolbar: [barButton({ label: "Close", icon: "x-mark", on: "ravel.haptic('tap'); ravel.close()" })] })}
       <form data-show="!$usernamedone" class="space-y-3" data-on:submit__prevent="${save}">
         <div class="t-group"><input data-bind:newusername data-on:input="$usernameerror = ''" value="" placeholder="${username || "new-name"}" maxlength="30" autocomplete="off" autocapitalize="none" class="w-full bg-transparent px-4 py-3 outline-none" /></div>
         <p data-show="$usernameerror" style="display:none" data-text="$usernameerror" class="px-4 text-sm t-muted"></p>

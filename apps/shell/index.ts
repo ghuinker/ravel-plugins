@@ -10,7 +10,8 @@ export default async (ctx: LayoutCtx) => {
   if (!ctx.owner) return ctx.page;
   const inApp = ctx.client === "ios";
   return html`
-    <div data-page-pane class="${inApp ? "pb-6" : "pb-32 t-nav-clear"}">${ctx.page}</div>
+    ${inApp ? html`<style>[data-page-pane] { padding-top: max(env(safe-area-inset-top), 1rem); padding-bottom: calc(env(safe-area-inset-bottom) + 1.5rem); } [data-page-pane]:has([data-bleed]) { padding-top: 0; }</style>` : ""}
+    <div data-page-pane class="${inApp ? "" : "pb-32 t-nav-clear"}">${ctx.page}</div>
     ${inApp ? "" : html`<div class="t-dock">${await tabBar(ctx)}${topGroup()}${await backPill()}</div>`}
     ${inApp ? "" : slot(aiPanel, {}, { skeleton: noSkeleton })}
   `;
