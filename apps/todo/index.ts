@@ -7,7 +7,8 @@ import { isDate, isRepeat } from "./dates.ts";
 import { addTodo, type Fields, type Lane, listTodos, purgeOldDone, removeTodo, saveTodo, type Todo } from "./db.ts";
 import { queueSweep, tagItem, tagLabel, tagsOf, toggleTag } from "@app/tags/api.ts";
 import { live } from "@ravel/job.ts";
-import { richScript, richSignals } from "@app/design-system/api.ts";
+import { screen } from "@ravel/ui/base.ts";
+import { richScript, richSignals } from "@ravel/ui/rich_field.ts";
 import { queueTriage } from "./queue.ts";
 import { linkedLabels } from "./links.ts";
 import { sourceChip, tickLinked } from "./linked.ts";
@@ -147,11 +148,8 @@ export default async (ctx: Ctx) => {
   const rerun = `(0, eval)(document.getElementById('todo-view').textContent); $_build = ${clientVersion(CLIENT)}`;
   const signals = `{open: '', todo: '', ${richSignals}, _build: 0, fp: 'all', q: '', fmenu: false, adding: false, sec: '', tagsAll: false, newFocus: false, newDue: '', newTags: []}`;
   const list = "ravel.html(el, todoView.listHTML($_todos, undefined, false, {tag: $fp, query: $q}))";
-  return html`
-    ${await clientScript(CLIENT, { id: "todo-view", "data-task": ref(import.meta, "./task") })}
-    ${await richScript()}
-    ${styles(import.meta.resolve("./todo.css"))}
-    <section class="todo-page t-stagger space-y-4" ${live(ctx)} ${state("_todos", items())} data-signals__ifmissing="${signals}">
+  const content = html`
+    <section class="todo-page mx-auto w-full max-w-[1100px] space-y-4 px-[var(--ui-gutter)] pb-24 pt-4" ${live(ctx)} ${state("_todos", items())} data-signals__ifmissing="${signals}">
       ${bar({ title: "Todo" })}
       <div hidden data-init="${rerun}"></div>
       <div data-init="${sortUnsorted(ctx)}"></div>
@@ -164,7 +162,12 @@ export default async (ctx: Ctx) => {
       </div>
       ${saveListeners(ctx)}
     </section>
-    ${addButton()}
+    ${addButton()}`;
+  return html`
+    ${await clientScript(CLIENT, { id: "todo-view", "data-task": ref(import.meta, "./task") })}
+    ${await richScript()}
+    ${styles(import.meta.resolve("./todo.css"))}
+    ${screen({ kind: "desktop", bg: "wash", inline: true, children: content })}
   `;
 };
 

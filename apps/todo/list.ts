@@ -1,7 +1,12 @@
 // The task list in the browser (bundled by todo.client.ts as `todoView`): rendering, checking, editing the open task and
 // parsing what was typed. `splitLines` also runs on the server (triage.ts).
 import { SOON_DAYS, UPCOMING_DAYS, addDays, dueLabel, firstDue, nextDue, parseDate, parseRepeat, parseTask, repeatText, today } from "./dates.ts";
-import { escapeHtml, list, renderInline, section } from "@app/design-system/api.ts";
+import { raw } from "@ravel/html.ts";
+import { k } from "@ravel/ui/base.ts";
+import { badge } from "@ravel/ui/controls.ts";
+import { sectionLabel } from "@ravel/ui/list.ts";
+import { escapeHtml, renderInline } from "@ravel/ui/rich_markdown.ts";
+import { swipeList, swipeRow, type RowAction } from "@ravel/ui/swipe.ts";
 import { itemHasTag, itemNoTags, itemTagNames, matchesTag, type PickedTag, pickTag, toggledTags } from "../../lib/tag-pick.ts";
 
 /** A task as the page holds it in `$_todos` (see `toItem` in index.ts). */
@@ -383,28 +388,25 @@ function byImportance([, a]: Entry, [, b]: Entry) {
   return b.priority - a.priority || b.created - a.created;
 }
 
-function chip(text: string, extra = "") {
-  return `<span class="rounded-full px-2.5 py-0.5 t-pill ${extra || "t-chip t-muted"}">${escapeHtml(text)}</span>`;
-}
+const pill = (label: string, tone: "neutral" | "info" = "neutral") => badge({ label, tone, size: "sm", pill: true }).value;
 
 /** The chip for a linked task opens its app. `href` is checked to be a path on this site when the task is stored. */
 function sourceLink(item: TodoItem) {
-  const label = escapeHtml(`${item.source} ↗`);
-  return `<a href="${escapeHtml(item.href ?? "")}" class="rounded-full px-2.5 py-0.5 t-pill t-chip t-accent">${label}</a>`;
+  return `<a href="${escapeHtml(item.href ?? "")}" class="no-underline">${pill(`${item.source} ↗`, "info")}</a>`;
 }
 
 /** A task added from a Planit trip or date links back to it. */
 function planLink(item: TodoItem) {
-  return `<a href="${escapeHtml(item.planHref ?? "")}" class="rounded-full px-2.5 py-0.5 t-pill t-chip t-accent">${escapeHtml(item.plan ?? "")} ↗</a>`;
+  return `<a href="${escapeHtml(item.planHref ?? "")}" class="no-underline">${pill(`${item.plan ?? ""} ↗`, "info")}</a>`;
 }
 
 function lead(id: string, item: TodoItem) {
   if (item.source && !item.tick) {
     return item.done
-      ? `<span class="flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] t-accent-bg" aria-label="Done">✓</span>`
-      : `<a href="${escapeHtml(item.href ?? "")}" class="flex size-6 shrink-0 items-center justify-center rounded-full border text-[11px] t-accent" aria-label="Open to finish">↗</a>`;
+      ? `<span class="todo-mark todo-mark-done" aria-label="Done">✓</span>`
+      : `<a href="${escapeHtml(item.href ?? "")}" class="todo-mark ${k.accent}" aria-label="Open to finish">↗</a>`;
   }
-  return `<input type="checkbox" ${item.done ? "checked" : ""} data-on:change="ravel.haptic(el.checked ? 'success' : 'tap'), todoView.toggle($_todos, '${id}')" aria-label="Done" class="t-check" />`;
+  return `<input type="checkbox" ${item.done ? "checked" : ""} data-on:change="ravel.haptic(el.checked ? 'success' : 'tap'), todoView.toggle($_todos, '${id}')" aria-label="Done" class="todo-check" />`;
 }
 
 /** The due date and repeat as plain text under the title (accent when overdue). */
@@ -414,38 +416,36 @@ function meta(item: TodoItem, now: string) {
   if (item.repeat) parts.push(`↻ ${repeatText(item.repeat)}`);
   if (!parts.length) return "";
   const late = item.due && item.due < now && !item.done;
-  return `<div class="mt-0.5 text-xs ${late ? "t-accent font-medium" : "t-muted"}">${escapeHtml(parts.join(" · "))}</div>`;
+  return `<div class="mt-0.5 ${k.small} ${late ? k.accent + " font-semibold" : k.mute}">${escapeHtml(parts.join(" · "))}</div>`;
 }
 
 function chips(item: TodoItem) {
   const found: string[] = [];
-  for (const tag of item.tags ?? []) found.push(chip(tag.label, "t-accent-tint"));
+  for (const tag of item.tags ?? []) found.push(pill(tag.label, "info"));
   if (item.plan && item.planHref) found.push(planLink(item));
   if (item.source) found.push(sourceLink(item));
-  if (item.lane === "soon" && item.auto && !item.due) found.push(chip("✦ soon"));
+  if (item.lane === "soon" && item.auto && !item.due) found.push(pill("✦ soon"));
   const progress = subtasks(item.notes);
-  if (progress.total) found.push(chip(`${progress.done}/${progress.total}`));
-  if (hasNotes(item.notes)) found.push(chip("≡ notes"));
-  if (item.images?.length) found.push(chip(`${item.images.length} ${item.images.length === 1 ? "photo" : "photos"}`));
-  return found.length ? `<div class="mt-1 flex flex-wrap gap-1.5 text-xs">${found.join("")}</div>` : "";
+  if (progress.total) found.push(pill(`${progress.done}/${progress.total}`));
+  if (hasNotes(item.notes)) found.push(pill("≡ notes"));
+  if (item.images?.length) found.push(pill(`${item.images.length} ${item.images.length === 1 ? "photo" : "photos"}`));
+  return found.length ? `<div class="mt-1.5 flex flex-wrap gap-1.5">${found.join("")}</div>` : "";
 }
 
 function row(id: string, item: TodoItem, now: string) {
-  const title = item.priority === HIGH ? `<span class="t-accent font-bold">! </span>${renderInline(item.body)}` : renderInline(item.body);
+  const title = item.priority === HIGH ? `<span class="${k.accent} font-bold">! </span>${renderInline(item.body)}` : renderInline(item.body);
   const open = `evt.target.closest('a') || (ravel.haptic('tap'), (todoView.openTask('${id}') && @get('/_s/${taskRef}?id=${id}')))`;
   const gone = `$_todos['${id}'].gone = true; dispatchEvent(new CustomEvent('todo-remove', {detail: {id: '${id}'}}))`;
-  const move = (label: string, words: string) => `<button type="button" class="ravel-row-action" aria-label="${label}" data-on:click="ravel.haptic('select'); todoView.moveTo($_todos, '${id}', '${words}')"><span>${label}</span></button>`;
-  return `<div class="row-wrap ask-item"><ravel-row class="todo-row">
-    <div class="ravel-row-side" data-side="leading">${move("Today", "today")}${move("Someday", "someday")}</div>
-    <div class="ravel-row-side" data-side="trailing"><button type="button" class="ravel-row-action" aria-label="Ask AI" data-on:click="ravel.haptic('select'); ravelAsk(el, 'todo', '${id}')"><span>Ask AI</span></button><button type="button" class="ravel-row-action ravel-row-destructive" aria-label="Delete" data-on:click="ravel.haptic('warning'); ${gone}"><span>Delete</span></button></div>
-    <div class="ravel-row-content flex items-center gap-3 px-4 py-2.5">
+  const move = (label: string, icon: "sun" | "moon", words: string): RowAction => ({ label, icon, side: "leading", run: `todoView.moveTo($_todos, '${id}', '${words}')` });
+  const actions: RowAction[] = [move("Today", "sun", "today"), move("Someday", "moon", "someday"), { label: "Delete", icon: "trash", danger: true, run: gone }];
+  const content = `<div class="flex items-start gap-3 py-[10px]">
       ${lead(id, item)}
-      <div class="min-w-0 flex-1" data-on:click="${open}">
-        <div class="ask-title break-words ${item.done ? "t-muted line-through" : ""}">${title}</div>
+      <div class="min-w-0 flex-1 cursor-pointer" data-on:click="${open}">
+        <div class="ask-title break-words ${k.body} ${item.done ? k.faint + " line-through" : k.ink}">${title}</div>
         ${meta(item, now)}${chips(item)}
       </div>
-    </div>
-  </ravel-row></div>`;
+    </div>`;
+  return swipeRow({ key: `todo-${id}`, actions, ask: { kind: "todo", id }, content: raw(content), contentClass: k.gutter, className: "todo-row ask-item" }).value;
 }
 
 function sorted(key: string, entries: Entry[], now: string): Entry[] {
@@ -463,15 +463,16 @@ function someRank(item: Pick<TodoItem, "due">, now: string) {
 }
 
 function sectionHTML(key: string, title: string, entries: Entry[], now: string, first: boolean) {
-  const rows = sorted(key, entries, now).map(([id, item]) => row(id, item, now));
+  const rows = sorted(key, entries, now).map(([id, item]) => raw(row(id, item, now)));
+  const gap = first ? "" : "mt-6";
   if (key === "done") {
-    return `<details class="group t-group ${first ? "" : "mt-7"}" ${doneOpen ? "open" : ""} data-on:toggle="todoView.setDoneOpen(el.open)">
-    <summary class="flex items-center gap-2 px-4 py-3 font-medium"><span>Completed</span><span class="t-muted">${entries.length}</span><span class="ml-auto text-xl leading-none t-muted transition-transform group-open:rotate-90">›</span></summary>
-    <div class="todo-group">${rows.join("")}</div>
+    return `<details class="group ${gap}" ${doneOpen ? "open" : ""} data-on:toggle="todoView.setDoneOpen(el.open)">
+    <summary class="cursor-pointer list-none">${sectionLabel("Completed", { trail: raw(`<span class="flex items-center gap-2">${entries.length}<span class="transition-transform group-open:rotate-90">›</span></span>`) }).value}</summary>
+    ${swipeList(rows).value}
   </details>`;
   }
-  const body = entries.length ? list(rows, { class: "todo-group" }) : `<p class="px-1 t-muted">${TODAY_EMPTY}</p>`;
-  return section(title, body, { count: entries.length, class: first ? "" : "mt-7" }).value;
+  const body = entries.length ? swipeList(rows).value : `<p class="px-1 ${k.mute}">${TODAY_EMPTY}</p>`;
+  return `<section class="${gap}">${sectionLabel(title, { trail: String(entries.length) }).value}${body}</section>`;
 }
 
 /** Whether the Done section is expanded; kept here so list re-renders don't collapse it again. */

@@ -9,7 +9,7 @@ type Page = typeof globalThis & { bentoAddTask?: (text: string) => void };
   row.style.setProperty('--n', '0');
   const mark = document.createElement('input');
   mark.type = 'checkbox';
-  mark.className = 't-check';
+  mark.className = 'bt-check';
   mark.disabled = true;
   const name = document.createElement('span');
   name.className = 'h2-name';
