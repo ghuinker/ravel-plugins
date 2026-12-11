@@ -1,0 +1,2 @@
+.theme-backdrop { position: fixed; inset: 0; height: 100lvh; z-index: -10; background: var(--bg); }
+.theme-backdrop { view-transition-name: theme-backdrop; }

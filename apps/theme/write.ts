@@ -10,7 +10,7 @@ export function themeCss(themed: string): string {
   const lines = themed.split("\n");
   const imports = lines.filter((line) => line.startsWith("@import"));
   const rest = lines.filter((line) => !line.startsWith("@import"));
-  return [...imports, ...MODES.map((mode) => `:root[data-mode=${mode}] { ${defaults(mode)} }`), ...rest].join("\n");
+  return [...imports, ...MODES.map((mode) => `:root[data-mode=${mode}] { ${defaults(mode)} }`), Deno.readTextFileSync(new URL("backdrop.css", import.meta.url)), ...rest].join("\n");
 }
 
 function writeIfChanged(dir: URL, name: string, text: string | null) {
