@@ -42,19 +42,21 @@ function loop(kind: string) {
 function build(box: ErrorBox): Parts {
   const card = document.createElement("div");
   card.dataset.uhOhCard = "";
-  card.className = "relative flex items-center gap-3 rounded-2xl border t-card px-4 py-3";
+  card.className = "relative flex items-center gap-3 rounded-2xl border px-4 py-3";
+  card.style.cssText = "background:var(--ui-card);border-color:var(--ui-line);color:var(--ui-ink)";
   const mark = document.createElement("span");
-  mark.className = "t-accent";
-  mark.style.cssText = "flex:none;display:inline-flex";
+  mark.style.cssText = "flex:none;display:inline-flex;color:var(--ui-accent)";
   const text = document.createElement("div");
   text.className = "min-w-0 flex-1";
   const head = document.createElement("div");
-  head.className = "text-sm font-semibold t-ink";
+  head.className = "text-sm font-semibold";
   const sub = document.createElement("div");
-  sub.className = "text-xs t-muted";
+  sub.className = "text-xs";
+  sub.style.color = "var(--ui-mute)";
   const ask = document.createElement("button");
   ask.type = "button";
-  ask.className = "mt-2 rounded-xl border t-accent-bg px-3 py-1.5 text-sm font-semibold";
+  ask.className = "mt-2 rounded-xl px-3 py-1.5 text-sm font-semibold";
+  ask.style.cssText = "background:var(--ui-accent);color:#fff";
   ask.textContent = "Ask AI to fix this";
   ask.addEventListener("click", () => {
     globalThis.ravel?.haptic?.("tap");
@@ -69,17 +71,18 @@ function build(box: ErrorBox): Parts {
   dots.setAttribute("aria-label", "More options");
   dots.setAttribute("aria-haspopup", "menu");
   dots.className = "flex size-8 items-center justify-center rounded-full";
-  dots.style.color = "var(--accent, currentColor)";
+  dots.style.color = "var(--ui-accent, currentColor)";
   dots.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" class="size-6"><circle cx="12" cy="12" r="9.5" stroke-width="1.6" /><path d="M8 12h.01M12 12h.01M16 12h.01" /></svg>';
   const menu = document.createElement("div");
   menu.setAttribute("role", "menu");
   menu.hidden = true;
-  menu.className = "absolute right-0 top-full z-20 mt-1 w-48 overflow-hidden rounded-xl border t-nav py-1 text-sm shadow-lg";
+  menu.className = "absolute right-0 top-full z-20 mt-1 w-48 overflow-hidden rounded-xl border py-1 text-sm shadow-lg";
+  menu.style.cssText = "background:var(--ui-card);border-color:var(--ui-line);color:var(--ui-ink)";
   const item = (label: string, run: (button: HTMLButtonElement) => void) => {
     const button = document.createElement("button");
     button.type = "button";
     button.setAttribute("role", "menuitem");
-    button.className = "block w-full px-3 py-2 text-left t-hover";
+    button.className = "block w-full px-3 py-2 text-left hover:bg-[var(--ui-wash)]";
     button.textContent = label;
     button.addEventListener("click", () => {
       menu.hidden = true;
