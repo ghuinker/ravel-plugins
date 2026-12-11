@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { db } from "@ravel/db.ts";
 import { describeJob, enabledJobs, jobEnabled, listJobs } from "./jobs.ts";
 
-Deno.test("a job's description is its first-line comment", () => {
+Deno.test("a job's description is its exported description or its first-line comment", () => {
   assert.equal(describeJob("// Tidy up.\nexport default () => {}"), "Tidy up.");
+  assert.equal(describeJob('import x from "y";\nexport const description = "Syncs \\"all\\" feeds.";\nexport default () => {}'), 'Syncs "all" feeds.');
+  assert.equal(describeJob("// Old.\nexport const description = 'Hourly: it\\'s new.';"), "Hourly: it's new.");
   assert.equal(describeJob("export default () => {}"), "");
 });
 

@@ -8,7 +8,7 @@ export const getSetting = (key: string) => (db.prepare(`SELECT value FROM ${TABL
 
 export const setSetting = (key: string, value: string) => db.prepare(`INSERT OR REPLACE INTO ${TABLE} (key, value) VALUES (?, ?)`).run(key, value);
 
-export type NumberValue = { type: "number"; label: string; hint: string; fallback: number; min: number; max: number };
+export type NumberValue = { type: "number"; label: string; hint: string; fallback: number; min: number; max: number; /** "hour" shows 0 to 23 as 12 AM to 11 PM while the stored number stays the hour. */ format?: "hour" };
 export type SwitchValue = { type: "switch"; label: string; hint: string; fallback: boolean };
 export type Value = NumberValue | SwitchValue;
 

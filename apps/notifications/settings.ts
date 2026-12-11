@@ -10,7 +10,7 @@ export const settings = define(import.meta, {
   values: {
     on: { type: "switch", label: "Notifications", hint: "The master switch. Off, nothing is sent, including reminders you asked for.", fallback: true },
     quiet: { type: "switch", label: "Quiet hours", hint: "No notifications between the times below (wherever you are), reminders you asked for included.", fallback: true },
-    quietStart: { type: "number", label: "Quiet hours start", hint: "Hour of the day, 0 to 23 (22 is 10pm).", fallback: 22, min: 0, max: 23 },
-    quietEnd: { type: "number", label: "Quiet hours end", hint: "Hour of the day, 0 to 23 (7 is 7am).", fallback: 7, min: 0, max: 23 },
+    quietStart: { type: "number", label: "Quiet hours start", hint: "When quiet hours begin, stepping by the hour.", fallback: 22, min: 0, max: 23, format: "hour" },
+    quietEnd: { type: "number", label: "Quiet hours end", hint: "When quiet hours end, stepping by the hour.", fallback: 7, min: 0, max: 23, format: "hour" },
   },
 });
