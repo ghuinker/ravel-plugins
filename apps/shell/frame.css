@@ -1,0 +1,33 @@
+/* The site frame: --shell-w is the sidebar's width. Links stretch over their row so the whole row is the target; aria-current marks the page and is kept up to date by nav.client.ts. */
+:root { --shell-w: 220px; }
+main#page { max-width: none; padding: 0 !important; }
+[data-shell-side] [data-ui=sidebar] { height: 100%; overflow-y: auto; }
+[data-shell-side] [data-ui=sidebar] div:has(> span > a[data-nav]) { position: relative; }
+[data-shell-side] a[data-nav]::after { content: ""; position: absolute; inset: 0; }
+[data-shell-side] a[data-nav] { text-decoration: none; color: inherit; }
+[data-shell-side] div:has(> span > a[data-nav][aria-current=page]) { background: var(--ui-accent-soft); color: var(--ui-accent-deep); font-weight: 600; }
+[data-shell-side] div:has(> span > a[data-nav][aria-current=page]) > span:first-child { color: var(--ui-accent); }
+
+nav[data-tab-bar] { position: fixed; z-index: 20; inset: auto 0.75rem 0.75rem; margin-inline: auto; max-width: 28rem; display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 9999px; background: color-mix(in srgb, var(--ui-card) 88%, transparent); box-shadow: 0 0 0 1px var(--ui-line), 0 4px 18px rgba(var(--ui-shadow), .14); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); color: var(--ui-mute); }
+nav[data-tab-bar] a, nav[data-tab-bar] button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 9999px; font-size: 11px; font-weight: 500; line-height: 1.2; color: inherit; text-decoration: none; }
+nav[data-tab-bar] span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+nav[data-tab-bar] [aria-current=page] { background: var(--ui-accent-soft); color: var(--ui-accent); }
+nav[data-tab-bar] [data-over] { display: none; }
+nav[data-tab-bar] [data-menu] { position: absolute; right: 0; bottom: calc(100% + 12px); width: 12rem; display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: var(--ui-card-r, 12px); background: var(--ui-card); box-shadow: 0 0 0 1px var(--ui-line), 0 8px 24px rgba(var(--ui-shadow), .16); }
+nav[data-tab-bar] [data-menu] a { flex-direction: row; gap: 10px; padding: 8px 10px; border-radius: var(--ui-control-r, 8px); font-size: 14px; }
+nav[data-tab-bar] [data-menu] [data-over] { display: flex; }
+
+[data-space-bar] { position: fixed; z-index: 20; top: 1rem; left: 50%; translate: -50% 0; height: 3.25rem; display: flex; align-items: center; max-width: calc(100vw - 10rem); overflow-x: auto; }
+body:has(#back-pill:not([hidden])) [data-space-bar] { display: none; }
+@media (min-width: 768px) {
+  [data-space-bar] { display: none; }
+  body:has([data-page-pane][data-tab-style=tabs]) [data-space-bar] { display: flex; left: 1rem; translate: none; }
+  [data-page-pane] { padding-left: var(--shell-w); }
+  nav[data-tab-bar][data-tab-style=sidebar] { display: none; }
+  nav[data-tab-bar][data-tab-style=tabs] { inset: 1rem auto auto 50%; translate: -50% 0; margin: 0; width: max-content; max-width: calc(100vw - 14rem); }
+  nav[data-tab-bar][data-tab-style=tabs] a, nav[data-tab-bar][data-tab-style=tabs] button { flex: 0 1 auto; flex-direction: row; gap: .45rem; padding: .5rem 1rem; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+  nav[data-tab-bar][data-tab-style=tabs] [data-over] { display: flex; }
+  nav[data-tab-bar][data-tab-style=tabs] [data-menu] { bottom: auto; top: calc(100% + 12px); }
+  nav[data-tab-bar][data-tab-style=tabs] [data-menu] [data-over] { display: none; }
+  [data-page-pane][data-tab-style=tabs] { padding-left: 0; padding-top: 5rem; }
+}

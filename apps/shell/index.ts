@@ -1,18 +1,22 @@
 import { aiPanel, topGroup } from "@app/ai/api.ts";
-import { html } from "@ravel/html.ts";
+import { styles } from "@ravel/client.ts";
+import { html, raw } from "@ravel/html.ts";
 import { slot } from "@ravel/slot.ts";
 import type { LayoutCtx } from "@ravel/types.ts";
-import { noSkeleton, tabBar } from "@app/design-system/api.ts";
 import { backPill } from "./back.ts";
+import { side, spaceBar, tabs } from "./frame.ts";
+import { navScript } from "./nav.ts";
 
 // Visitors get the page alone. In the iOS app the tab bar and the chat are native, so the page leaves out its own.
 export default async (ctx: LayoutCtx) => {
   if (!ctx.owner) return ctx.page;
   const inApp = ctx.client === "ios";
+  const style = ctx.page.theme.nav === "tabs" ? "tabs" : "sidebar";
   return html`
     ${inApp ? html`<style>[data-page-pane] { padding-top: max(env(safe-area-inset-top), 1rem); padding-bottom: calc(env(safe-area-inset-bottom) + 1.5rem); } [data-page-pane]:has([data-bleed]) { padding-top: 0; }</style>` : ""}
-    <div data-page-pane class="${inApp ? "" : "pb-32 t-nav-clear"}">${ctx.page}</div>
-    ${inApp ? "" : html`<div class="t-dock">${await tabBar(ctx)}${topGroup()}${await backPill()}</div>`}
-    ${inApp ? "" : slot(aiPanel, {}, { skeleton: noSkeleton })}
+    ${styles(import.meta.resolve("./frame.css"))}
+    <div data-page-pane data-tab-style="${style}" class="min-h-dvh bg-[var(--ui-canvas,var(--ui-wash))] text-[var(--ui-ink)] ${inApp ? "" : "p-4 pb-32 md:pb-8"}">${ctx.page}</div>
+    ${inApp ? "" : html`${style === "sidebar" ? side(ctx) : ""}${tabs(ctx)}${spaceBar(ctx)}${topGroup()}${await backPill()}${await navScript()}`}
+    ${inApp ? "" : slot(aiPanel, {}, { skeleton: raw("") })}
   `;
 };
