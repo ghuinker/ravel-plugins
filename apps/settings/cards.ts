@@ -25,7 +25,7 @@ const numberCard = (ctx: Ctx, key: string, setting: NumberValue) => {
   const step = setting.max - setting.min > 200 ? 10 : 1;
   const signal = signalName(key);
   const stepped = stepperRow({ signal, label: setting.label, min: setting.min, max: setting.max, step }).value;
-  const shown = setting.format === "hour" ? stepped.replace(`data-text="$${signal}"`, `data-text="($${signal} % 12 || 12) + ($${signal} < 12 ? ' AM' : ' PM')"`) : stepped;
+  const shown = setting.format === "hour" ? stepped.replace(`data-text="$${signal}"`, `data-text="($${signal} % 12 || 12) + ($${signal} < 12 ? ' AM' : ' PM')"`).replace("min-w-[40px]", "min-w-[64px]") : stepped;
   return html`<div data-on:click="evt.target.closest('button') && ${action(ctx, "save", { key })}">${raw(shown)}</div>`;
 };
 
