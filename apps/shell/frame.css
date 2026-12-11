@@ -2,7 +2,7 @@
 :root { --shell-w: 220px; }
 main#page { max-width: none; padding: 0 !important; }
 [data-ravel-bar] [data-ravel-leading]:empty { display: none; }
-[data-shell-side] [data-ui=sidebar] { height: 100%; overflow-y: auto; }
+[data-shell-side] [data-ui=sidebar] { height: 100%; overflow-y: auto; background: var(--ui-wash); color: var(--ui-ink); border-color: var(--ui-line); }
 [data-shell-side] [data-ui=sidebar] div:has(> span > a[data-nav]) { position: relative; }
 [data-shell-side] a[data-nav]::after { content: ""; position: absolute; inset: 0; }
 [data-shell-side] a[data-nav] { text-decoration: none; color: inherit; }
