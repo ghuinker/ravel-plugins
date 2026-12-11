@@ -11,7 +11,8 @@ const kv = state(import.meta);
 
 export const schedule = cron("*/10 * * * *");
 
-export default async function (_ctx: JobCtx) {
+// The same check the job runs; the root app.ts calls it when the app reports the device's time zone, since the scheduled job has stopped for hours before.
+export async function followSun() {
   if (!settings.get("auto")) return { changed: false };
   const period = isNight(Date.now(), userZone()) ? "night" : "day";
   if (kv.get("period") === period) return { changed: false, period };
@@ -19,4 +20,8 @@ export default async function (_ctx: JobCtx) {
   setPick("mode", period === "day" ? "light" : "dark");
   await writeTheme();
   return { changed: true, period };
+}
+
+export default async function (_ctx: JobCtx) {
+  return await followSun();
 }

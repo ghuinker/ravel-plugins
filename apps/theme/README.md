@@ -21,7 +21,7 @@ The site's themes: the skin for `apps/design-system`, which owns the CSS classes
 
 Every page is themed.
 
-`schedule.ts` (job `theme-schedule`, every 10 minutes, switch `theme.auto` in Settings → Appearance): sets the site-wide mode (the `mode` pick, so every theme) to dark from sunset to sunrise where the owner is (`sun.ts`) and light otherwise. It only acts when sunrise or sunset passes, so a mode picked by hand stays until the next crossing. 
+`schedule.ts` (job `theme-schedule`, every 10 minutes, switch `theme.auto` in Settings → Appearance): sets the site-wide mode (the `mode` pick, so every theme) to dark from sunset to sunrise where the owner is (`sun.ts`) and light otherwise. It only acts when sunrise or sunset passes, so a mode picked by hand stays until the next crossing. The scheduled job has stopped for hours at a time before, so the same check (`followSun()`) also runs whenever the app reports the device's time zone (root `app.ts`). 
 
 A theme sets `--radius-card`, `--radius-field` and `--radius-pill`. The iOS-style classes in `apps/design-system/base.css` read them: `t-group-lined` (a rounded group of rows with inset separators; `--t-inset` moves the line, `t-group` drops it), `t-pill` / `t-field` (add to a chip or input to take the theme's capsule / field corners), `t-title`, `t-check`, `t-switch`, `t-expand` and `t-glass`. A new theme must set the same variables (a test checks them). Todo is the reference for how they fit together.
 
