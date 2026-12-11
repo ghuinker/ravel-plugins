@@ -1,5 +1,5 @@
 import { action, argText } from "@ravel/action.ts";
-import { html } from "@ravel/html.ts";
+import { html, raw } from "@ravel/html.ts";
 import type { Ctx } from "@ravel/types.ts";
 import { group, sectionLabel } from "@ravel/ui/list.ts";
 import { stepperRow, switchRow } from "@ravel/ui/stepper.ts";
@@ -23,7 +23,10 @@ export const initialValues = (...all: Settings[]): Record<string, number | boole
 // The stepper and the switch only change their signal; the wrapper saves after the tap bubbles up (big ranges step by 10).
 const numberCard = (ctx: Ctx, key: string, setting: NumberValue) => {
   const step = setting.max - setting.min > 200 ? 10 : 1;
-  return html`<div data-on:click="evt.target.closest('button') && ${action(ctx, "save", { key })}">${stepperRow({ signal: signalName(key), label: setting.label, min: setting.min, max: setting.max, step })}</div>`;
+  const signal = signalName(key);
+  const stepped = stepperRow({ signal, label: setting.label, min: setting.min, max: setting.max, step }).value;
+  const shown = setting.format === "hour" ? stepped.replace(`data-text="$${signal}"`, `data-text="($${signal} % 12 || 12) + ($${signal} < 12 ? ' AM' : ' PM')"`) : stepped;
+  return html`<div data-on:click="evt.target.closest('button') && ${action(ctx, "save", { key })}">${raw(shown)}</div>`;
 };
 
 const switchCard = (ctx: Ctx, key: string, setting: SwitchValue) =>
