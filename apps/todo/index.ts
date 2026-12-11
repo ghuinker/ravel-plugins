@@ -149,7 +149,7 @@ export default async (ctx: Ctx) => {
   const signals = `{open: '', todo: '', ${richSignals}, _build: 0, fp: 'all', q: '', fmenu: false, adding: false, sec: '', tagsAll: false, newFocus: false, newDue: '', newTags: []}`;
   const list = "ravel.html(el, todoView.listHTML($_todos, undefined, false, {tag: $fp, query: $q}))";
   const content = html`
-    <section class="todo-page mx-auto w-full max-w-[1100px] space-y-4 px-[var(--ui-gutter)] pb-24 pt-4" ${live(ctx)} ${state("_todos", items())} data-signals__ifmissing="${signals}">
+    <section class="todo-page mx-auto w-full max-w-[1100px] space-y-4 pb-24 pt-4" ${live(ctx)} ${state("_todos", items())} data-signals__ifmissing="${signals}">
       ${bar({ title: "Todo" })}
       <div hidden data-init="${rerun}"></div>
       <div data-init="${sortUnsorted(ctx)}"></div>

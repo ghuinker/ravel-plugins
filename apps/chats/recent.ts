@@ -6,13 +6,15 @@ import { allMeta } from "./db.ts";
 
 export type RecentChat = { id: string; title: string; tags: string[]; lastSaid: string };
 
-export async function recentChats(since: number, limit: number): Promise<RecentChat[]> {
+type Source = { list: typeof listChats; read: typeof readChat };
+
+export async function recentChats(since: number, limit: number, source: Source = { list: listChats, read: readChat }): Promise<RecentChat[]> {
   const meta = allMeta();
-  const recent = (await listChats())
+  const recent = (await source.list())
     .filter((chat) => Date.parse(chat.updatedAt) >= since && !chat.labels.includes("system") && !meta.get(chat.id)?.hidden)
     .slice(0, limit);
   return Promise.all(recent.map(async (chat) => {
-    const last = (await readChat(chat.id)).filter((entry) => entry.role === "you").at(-1);
+    const last = (await source.read(chat.id)).filter((entry) => entry.role === "you").at(-1);
     return { id: chat.id, title: chat.title, tags: tagsOf("chat", chat.id).map((tag) => tag.name), lastSaid: last?.text ?? "" };
   }));
 }
