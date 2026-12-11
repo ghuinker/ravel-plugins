@@ -3,7 +3,7 @@
 // inline; anything with code is a "./file" in the app's folder, which the target imports.
 import { appModules } from "@ravel/apps.ts";
 
-const space = Deno.env.get("RAVEL_SPACE") ?? Deno.cwd();
+const space = Deno.env.get("RAVEL_SITE") ?? Deno.cwd();
 
 /** Every app's `plugs[target]`, as written. */
 export async function plugsFor<T>(target: string): Promise<{ app: string; value: T }[]> {

@@ -2,7 +2,7 @@ import { appModules } from "@ravel/apps.ts";
 import { state } from "./define.ts";
 
 const kv = state(import.meta);
-const space = Deno.env.get("RAVEL_SPACE") ?? Deno.cwd();
+const space = Deno.env.get("RAVEL_SITE") ?? Deno.cwd();
 const key = (name: string) => `job-off.${name}`;
 
 export const jobEnabled = (name: string) => kv.get(key(name)) !== "1";

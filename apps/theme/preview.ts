@@ -1,5 +1,5 @@
 // Writes theme-preview/, which only Claude's browser reads, so a look can be tried without changing the owner's pages.
-// From the space root: `RAVEL_SPACE=$PWD deno run -A apps/theme/preview.ts [theme] [kind=value ...]` (kinds as in
+// From the space root: `RAVEL_SITE=$PWD deno run -A apps/theme/preview.ts [theme] [kind=value ...]` (kinds as in
 // picks.ts: mode, palette, day, style, dials), or `--clear` to delete it. Unset picks keep the owner's current ones.
 import { writeTheme } from "@app/design-system/api.ts";
 import { tryLook, validPick } from "./picks.ts";
