@@ -12,7 +12,7 @@ high-priority undated), Upcoming (dates within the next week, `UPCOMING_DAYS`, o
   Weeks start Monday. A phrase counts only at the start or end of the text.
 - `triage.ts`: places unsorted tasks. Haiku picks "soon" (goes to Today, with a ✦ chip) or "someday"; if it picks more than 4, Sonnet reviews them against what's already in Today. The `triage` action runs it (the page asks a moment after adding, and on load). The owner's own choice ("Do soon"/"Someday" in the sheet) is never overridden; unreadable replies leave tasks unsorted to retry.
 - `sort.ts` (job `todo-sort`) and `queue.ts`: `queueTriage()` starts the job whenever a task is added (page, iOS app, `todo:` chat), so unsorted tasks get placed without the todo page open. The page still asks too, for instant feedback.
-- `todo.css`: widens the site shell for this page on wide screens (the shell is a 42rem column), and styles the list iOS-style (sizes and a few Todo-only bits; the shared look is in `apps/design-system/base.css`: `t-group-lined`, `t-pill`, `t-check`, `t-switch`, `t-expand`, `t-glass`).
+- `todo.css`: widens the site shell for this page on wide screens (the shell is a 42rem column), and holds the Todo-only bits; the page is built from RavelUI (`@ravel/ui`).
 - `tag-items.ts`: tasks as a taggable kind (`todo`), plugged into Tags as `tags: "./tag-items"`.
 - `api.ts`: what other apps may import.
 - `chat.ts`: a `beforeSend` hook (registered in the root `app.ts`): a chat message starting with `todo:` adds one undated, low-priority task per comma (several lines are one task, like a paste) instead of going to the AI.
@@ -33,7 +33,7 @@ A task shows a chip per tag with its emoji and name (`tags`: `[{id, label}]` on 
 `moveTasks(ids, due)` (used by the assistant when the owner accepts an offer) moves open tasks to a date or to Someday; `completeTask(id, today)` checks a task off like the page does (a repeating one moves to its next date); `listDoneSince` gives what was finished today.
 
 - `linked.ts`: tasks that belong to another app (`SOURCES`): the chip label and icon, and what ticking one does. Planit is the first.
-- `links.ts`: what other apps plug in with `todo: "./todo"` in their `app.ts`, found at start-up: `todoLinks()` (chips for tasks another app owns without syncing them: task id to label and href) and `todoEvents(from, to)` (Calendar's events, for the widget). Todo imports no other app except Tags and the design system, through their `api.ts`.
+- `links.ts`: what other apps plug in with `todo: "./todo"` in their `app.ts`, found at start-up: `todoLinks()` (chips for tasks another app owns without syncing them: task id to label and href) and `todoEvents(from, to)` (Calendar's events, for the widget). Todo imports no other app except Tags, through its `api.ts`.
 
 A task added from a Planit trip or date page shows a chip with the plan's emoji and title that opens it (`plan` / `planHref` on each item, from `planit/todo.ts` via `links.ts`; on iOS it is part of the caption). `getTodos(ids)` and `reopenTask(id)` serve that card.
 
@@ -47,12 +47,12 @@ Task editor (`editor` in `view.ts`): the title and notes in one card (the notes 
 
 `sheet.ts` (`openTaskSheet(id)`, exported in `api.ts`) is what Home's task rows use to open this same editor over Home: `task.ts` gets `standalone=1` and brings its own script and save listeners, since Home has none.
 
-Rich text fields use the design system's editor (`richField`, `richBar`, `richToolbar`, `richSignals` and `richScript` from `@app/design-system/api.ts`; see `apps/design-system/README.md`). The page adds `${await richScript()}` and `richSignals` to its signals, and its attributes call `ravelRich.richLoad` / `ravelRich.richFocus`.
+Rich text fields use RavelUI's editor (`richField` and `richBar` from `@ravel/ui/rich_field.ts`); the field stores markdown.
 
-Pictures: paste (cmd+V), drop or the toolbar's picture button put a picture on its own line in the notes (`![](/private/uploads/x.jpg)`, see `apps/design-system/README.md`). `todo.images` (a JSON array of `private/uploads/*.jpg` paths, max 10, `readImages` in `index.ts`) holds photos added before that: `photoCard` still shows and removes them (`photos`, `removePhoto` in `list.ts`), but nothing adds to it now; the list row shows a `🖼 n` chip for them.
+Pictures: paste (cmd+V), drop or the toolbar's picture button put a picture on its own line in the notes (`![](/private/uploads/x.jpg)`, handled by the rich field). `todo.images` (a JSON array of `private/uploads/*.jpg` paths, max 10, `readImages` in `index.ts`) holds photos added before that: `photoCard` still shows and removes them (`photos`, `removePhoto` in `list.ts`), but nothing adds to it now; the list row shows a `🖼 n` chip for them.
 
 ## For whoever merges updates
 
 - `api.ts` is the contract with other apps (assistant, home, calendar, planit, goals): keep its names and shapes, or update every caller.
-- Requires `tags`, `settings` (`enabledJobs`) and `design-system`. Task ids are checked by a trigger; keep `newId()`.
+- Requires `tags` and `settings` (`enabledJobs`). Task ids are checked by a trigger; keep `newId()`.
 - The `todos` → `todo` rename in `db.ts` only matters for spaces made before `table()`.

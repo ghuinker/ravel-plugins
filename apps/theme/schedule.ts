@@ -4,7 +4,7 @@ import type { JobCtx } from "@ravel/types.ts";
 import { state, userZone } from "@app/settings/api.ts";
 import { settings } from "./settings.ts";
 import { setPick } from "./picks.ts";
-import { writeTheme } from "@app/design-system/api.ts";
+import { writeTheme } from "./write.ts";
 import { isNight } from "./sun.ts";
 
 const kv = state(import.meta);
@@ -18,7 +18,7 @@ export async function followSun() {
   if (kv.get("period") === period) return { changed: false, period };
   kv.set("period", period);
   setPick("mode", period === "day" ? "light" : "dark");
-  await writeTheme();
+  writeTheme();
   return { changed: true, period };
 }
 

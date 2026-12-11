@@ -28,16 +28,6 @@ function typeFor(from: string, to: string): string | null {
   return depth(to) === depth(from) ? null : depth(to) > depth(from) ? "deeper" : "shallower";
 }
 
-/** The index of the `segmented()` tab a path belongs to (the longest tab path it sits under), or -1. */
-function segOf(bar: Element, path: string) {
-  let best = -1, len = -1;
-  bar.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((link, i) => {
-    const base = new URL(link.href).pathname;
-    if (under(path, base) && base.length > len) { best = i; len = base.length; }
-  });
-  return best;
-}
-
 // ---- The router's in-place swap -------------------------------------------------------------------------------------
 
 const MOVES: Record<string, { out: Keyframe; from: Keyframe }> = {
@@ -66,14 +56,10 @@ if (!(globalThis as Win).__tTransition) {
 
   addEventListener("ravel-navigate", (event) => {
     const path = (event as CustomEvent<{ path: string }>).detail.path;
-    // Tabs of a page's own `segmented()` bar slide just the content under the bar (`data-tab-pane`), not the whole page.
-    const bar = document.querySelector(".t-seg");
-    const from = bar ? segOf(bar, current) : -1, to = bar ? segOf(bar, path) : -1;
-    const sideways = from >= 0 && to >= 0 && from !== to && document.querySelector("[data-tab-pane]");
-    const type = sideways ? (to > from ? "to-right" : "to-left") : typeFor(current, path);
+    const type = typeFor(current, path);
     current = path;
     const root = document.querySelector<HTMLElement>("[data-page-pane]");
-    const pane = sideways ? document.querySelector<HTMLElement>("[data-tab-pane]") : root;
+    const pane = root;
     settle();
     leaving?.cancel();
     leaving = null;
@@ -87,11 +73,10 @@ if (!(globalThis as Win).__tTransition) {
       if (leaving !== out) return;
       out.cancel();
       leaving = null;
-      const next = (sideways && document.querySelector<HTMLElement>("[data-tab-pane]")) || pane;
-      next.animate([move.from, SHOWN], { duration: IN_MS, easing: EASE_OUT });
+      pane.animate([move.from, SHOWN], { duration: IN_MS, easing: EASE_OUT });
     };
     watcher = new MutationObserver(arrive);
-    watcher.observe(root ?? pane, { childList: true, subtree: true });
+    watcher.observe(pane, { childList: true, subtree: true });
     giveUp = window.setTimeout(arrive, GIVE_UP_MS); // the same page again: nothing arrives, so bring it back
   });
 }

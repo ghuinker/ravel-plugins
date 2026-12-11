@@ -50,7 +50,8 @@ a.h2-name { min-height: 1.5rem; justify-content: center; }
 .h2-done .h2-name { opacity: .5; text-decoration: line-through; }
 .h2-more { align-self: flex-start; margin-top: .3rem; font-size: .82rem; font-weight: 600; color: var(--ui-accent); text-decoration: none; }
 .h2-task .h2-name b { font-weight: 500; }
-.h2-row > .t-muted, .h2-row > .h2-sub { font-size: .78rem; white-space: nowrap; color: var(--ui-mute); }
+.h2-name > .h2-mute { color: var(--ui-mute); }
+.h2-row > .h2-mute, .h2-row > .h2-sub { font-size: .78rem; white-space: nowrap; color: var(--ui-mute); }
 /* A phone: the due date, the status chip and the chevron go; what is left is the mark, the name and the last column. */
 @media (max-width: 599px) {
   .h2-hide, .h2-th > :last-child, .h2-row > :last-child:is(.h2-chev, span:empty) { display: none; }

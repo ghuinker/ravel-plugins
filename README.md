@@ -7,11 +7,10 @@ imports into its `lib/`. Imports (`@app/...`, `../../lib/...`) work unchanged.
 
 Every other app here assumes these are installed:
 
-- `design-system`: the `t-*`/`bn-*` classes, `theme/` writer and shared UI helpers.
 - `settings`: the settings store, time zones and job switches.
 - `tags`: tags on tasks, notes and chats, filed by Haiku, with nightly tag ideas.
-- `shell`: the layout every page renders in (tab bar, chat button, back pill).
-- `theme`: themes, mode, dials and the backdrop.
+- `shell`: the layout every page renders in, built from RavelUI (sidebar, tab bar with More, space switcher, back button).
+- `theme`: space themes, site mode, dials, the backdrop and the `theme/` writer.
 - `ai`: the chat panel on every page.
 
 ## Apps

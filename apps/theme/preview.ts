@@ -1,10 +1,9 @@
 // Writes theme-preview/, which only Claude's browser reads, so a look can be tried without changing the owner's pages.
 // From the space root: `RAVEL_SITE=$PWD deno run -A apps/theme/preview.ts [theme] [kind=value ...]` (kinds as in
 // picks.ts: mode, palette, day, style, dials), or `--clear` to delete it. Unset picks keep the owner's current ones.
-import { writeTheme } from "@app/design-system/api.ts";
+import { writeTheme } from "./write.ts";
 import { tryLook, validPick } from "./picks.ts";
 import { listThemes } from "./site-theme.ts";
-import { skin } from "./skin.ts";
 
 const FOLDER = "theme-preview";
 
@@ -31,7 +30,7 @@ if (import.meta.main) {
       Deno.exit(1);
     }
     tryLook(look);
-    await writeTheme(FOLDER, skin);
+    writeTheme(FOLDER);
     console.log(`wrote ${FOLDER}/; reload the page in your browser`);
   }
 }
