@@ -6,7 +6,7 @@ import { chip } from "@ravel/ui/controls.ts";
 import { icon } from "@ravel/ui/icons.ts";
 import { group, row as listRow, sectionLabel } from "@ravel/ui/list.ts";
 import { emptyCard } from "@ravel/ui/sections.ts";
-import { countTag, itemHasTag, itemNoTags, itemTagNames, matchesTag, type PickedTag, pickTag } from "../../lib/tag-pick.ts";
+import { countTag, itemHasTag, itemNoTags, itemTagNames, matchesTag, type PickedTag, pickTag, tagsOf } from "../../lib/tag-pick.ts";
 
 /** A note as the page holds it in `$_notes` (see `toItem` in index.ts). */
 export type NoteItem = {
@@ -49,7 +49,7 @@ const shown = (note: NoteItem) => !note.gone && !isBlank(note.body);
 export function dropBlank(notes: Notes, id: string) {
   if (!id || field(notes, id, "body") === undefined) return false;
   const note = notes[id];
-  if (!isBlank(note.body) || note.pinned || note.trashed || note.tags?.length) return false;
+  if (!isBlank(note.body) || note.pinned || note.trashed || tagsOf(note).length) return false;
   note.gone = true;
   return Boolean(note.sent);
 }
@@ -74,7 +74,7 @@ export function addTitle(notes: Notes, open: string) {
 export const CHECKLIST_TAG = "Checklist";
 
 export function isChecklist(notes: Notes, id: string) {
-  return typeof notes[id] === "object" && Boolean(notes[id].tags?.some((tag) => tag.label === CHECKLIST_TAG));
+  return typeof notes[id] === "object" && tagsOf(notes[id]).some((tag) => tag.label === CHECKLIST_TAG);
 }
 
 /** The text with every ticked box (`- [x]`) cleared; the rest is untouched. */
@@ -140,7 +140,7 @@ function row(id: string, note: NoteItem, open: string, now: Date, withTags: bool
     title: heading,
     sub: html`<span class="font-medium">${shortDate(new Date(note.updated), now)}</span> ${preview}`,
     trail: note.pinned ? icon("pin", k.accent, 14) : undefined,
-    children: withTags && note.tags?.length ? note.tags.map((tag) => chip({ label: tag.label, size: "sm" })) : undefined,
+    children: withTags && tagsOf(note).length ? tagsOf(note).map((tag) => chip({ label: tag.label, size: "sm" })) : undefined,
   });
   return html`<a href="/notes/${id}" data-on:click="ravel.haptic('tap'); evt.preventDefault(); $open = '${id}'" class="block no-underline ${id === open ? "bg-[var(--ui-accent-soft)]" : "hover:bg-[var(--ui-wash)]"}">${line}</a>`;
 }

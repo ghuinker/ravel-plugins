@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { count, dropBlank, leaving, listHTML, tagCount } from "./list.ts";
+import { count, dropBlank, isChecklist, leaving, listHTML, tagCount } from "./list.ts";
 
 const day = (date: number, hour = 9) => new Date(2026, 9, date, hour).getTime();
 const notes = {
@@ -46,4 +46,9 @@ Deno.test("an empty note leaves the list and is dropped when left; the server is
   assert.ok((draft.ke as { gone?: boolean }).gone === true);
   assert.equal(dropBlank(draft, "kg"), false); // pinned notes stay
   assert.equal(dropBlank(draft, "ka"), false);
+});
+
+Deno.test("tags that arrive from another tab as an object keyed by position still read as a list", () => {
+  const tagged = { body: "x", tags: { 0: { id: 1, label: "Checklist" } } } as never;
+  assert.equal(isChecklist({ ka: tagged } as never, "ka"), true);
 });
