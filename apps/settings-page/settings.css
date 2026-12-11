@@ -1,7 +1,9 @@
 .settings-rail a[aria-current] [data-ui=row], .settings-page:has([data-settings-home]) .settings-rail a[data-default] [data-ui=row] { background: var(--ui-accent-soft); }
 .settings-rail a[aria-current] [data-ui=row] > div:nth-child(2), .settings-page:has([data-settings-home]) .settings-rail a[data-default] [data-ui=row] > div:nth-child(2) { color: var(--ui-accent-deep); }
 /* On a phone /settings is the list of sections with nothing selected, and a section page is only its pane. */
+.settings-page [data-ravel-bar] { gap: 0; }
 @media (max-width: 767px) {
+  .settings-page:not(:has([data-settings-home])) > header { display: none; }
   .settings-page:has([data-settings-home]) .settings-pane { display: none; }
   .settings-page:not(:has([data-settings-home])) .settings-rail { display: none; }
   .settings-page:has([data-settings-home]) .settings-rail a[data-default] [data-ui=row] { background: transparent; }
