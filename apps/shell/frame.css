@@ -1,6 +1,7 @@
 /* The site frame: --shell-w is the sidebar's width. Links stretch over their row so the whole row is the target; aria-current marks the page and is kept up to date by nav.client.ts. */
 :root { --shell-w: 220px; }
 main#page { max-width: none; padding: 0 !important; }
+[data-ravel-bar] [data-ravel-leading]:empty { display: none; }
 [data-shell-side] [data-ui=sidebar] { height: 100%; overflow-y: auto; }
 [data-shell-side] [data-ui=sidebar] div:has(> span > a[data-nav]) { position: relative; }
 [data-shell-side] a[data-nav]::after { content: ""; position: absolute; inset: 0; }
