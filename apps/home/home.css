@@ -1,4 +1,8 @@
 /* Home: the grid of cards and the shared parts a card's body draws with. Colours come from RavelUI tokens (--ui-*). A card's own parts are styled in its app. */
+@media (max-width: 767px) { [data-ui=home] { --ui-title: 24px; } }
+.h2-today { position: absolute; top: .5rem; right: 1rem; z-index: 5; }
+.h2-today .td-btn { background: color-mix(in srgb, currentColor 8%, transparent); }
+.h2-today .td-pop { right: -.75rem; width: min(23rem, calc(100vw - 2.5rem)); }
 .h2-mark { flex: none; display: block; width: 2.4rem; height: 2.4rem; color: var(--ui-accent); }
 
 /* The layout: a column on a phone, twelve columns from 1100px. Each cell spans the card's `size` columns (and two rows when `tall`), in the cards' order. */

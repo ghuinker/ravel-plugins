@@ -15,7 +15,7 @@ Who adds what (`order`, `size`): Assistant `apps/assistant/home.ts` (Your day 10
 
 ## Files
 
-- `index.ts`: the page: `pageHeader`, ask box and the grid of cells (one per card, `--span` and `--rows` set from `size` and `tall`).
+- `index.ts`: the page (inside `screen({ inline: true })`): `pageHeader`, in the iOS app also the Today button at the top right when the shell app has `today.ts` (the native bars have no such button), ask box and the grid of cells (one per card, `--span` and `--rows` set from `size` and `tall`).
 - `cards.ts`: `homeCards()`, every installed app's `home` plug, one per id, in order (`plugModules` from `lib/plugs.ts`).
 - `api.ts`, `ui.ts`: the card type and what cards draw with (`homeCard`, `dots`, `stepDots`, `CHEV`).
 - `hello.ts`: the greeting and the date in the owner's current zone.
