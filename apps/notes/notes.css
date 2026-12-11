@@ -15,7 +15,7 @@
 @media (min-width: 768px) { .notes-top > :not(.notes-done, .notes-back) { display: block !important; } }
 .notes-back { display: none; align-items: center; gap: 0.125rem; margin-left: -0.5rem; padding: 0.25rem 0.5rem 0.25rem 0.25rem; color: var(--ui-accent); font-size: var(--ui-body); }
 .notes-done { display: none; padding: 0.25rem 0.5rem; color: var(--ui-accent); font-weight: 600; font-size: var(--ui-body); }
-@media (max-width: 767px) { .notes-back, .notes-done { display: flex; } }
+@media (max-width: 767px) { .notes-back, .notes-done { display: flex; } .notes-top { padding-right: 3.5rem; } } /* the chat button sits at the top right */
 
 /* The date and the tags pill share one line above the text. */
 .notes-info { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 1.75rem; }

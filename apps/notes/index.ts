@@ -101,7 +101,7 @@ export default async (ctx: Ctx) => {
   const rerun = `(0, eval)(document.getElementById('notes-view').textContent); $_build = ${clientVersion(CLIENT)}`;
   const restoreView = noteId ? `$open = '${noteId}'` : inApp ? "$open = ''" : "const saved = notesView.savedView($_notes); $view = saved.view; $open = saved.open";
   // The app draws its own title in the native bar; a browser gets a large title that gives way to the open note on a phone.
-  const header = inApp || noteId ? bar({}) : html`<div data-class="{'max-md:hidden': $open}">${largeTitle("Notes")}</div>`;
+  const header = inApp || noteId ? bar({}) : html`<div class="max-md:pr-14" data-class="{'max-md:hidden': $open}">${largeTitle("Notes")}</div>`;
   return html`
     ${await clientScript(CLIENT, { id: "notes-view" })}
     ${await richScript()}

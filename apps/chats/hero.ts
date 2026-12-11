@@ -1,27 +1,29 @@
 import { action } from "@ravel/action.ts";
 import { html } from "@ravel/html.ts";
-import { heatmap as heatmapOf, kebab } from "@app/design-system/api.ts";
+import { k } from "@ravel/ui/base.ts";
+import { barRow, panel, statRow } from "@ravel/ui/data.ts";
+import { menu, type MenuOption } from "@ravel/ui/menu.ts";
 import { openChat } from "./list.ts";
 import { heatGrid, heatLevel, minutesLabel, money, plural, weekCounts } from "./format.ts";
 import type { ChatRow } from "./stats.ts";
 import { dateIn } from "../../lib/time.ts";
 
 const TOP_APPS = 6;
+const MAX_POP_ROWS = 6;
 
 const countUp = (value: number, places = 0, prefix = "") =>
   html`<span data-init="convView.count(el)" data-count="${Number(value.toFixed(places))}" data-places="${places}" data-prefix="${prefix}">${prefix}${value.toLocaleString("en-US", { minimumFractionDigits: places, maximumFractionDigits: places })}</span>`;
-
-const tile = (index: number, label: string, big: ReturnType<typeof html>, note: string) => html`
-  <div class="cv-tile" style="--i:${index}"><div class="text-xs t-muted">${label}</div><div class="cv-big t-ink">${big}</div><div class="text-xs t-muted">${note}</div></div>`;
 
 function delta(now: number, before: number) {
   const change = now - before;
   return change === 0 ? "same as last week" : `${change > 0 ? "▲" : "▼"} ${Math.abs(change)} vs last week`;
 }
 
-const MAX_POP_ROWS = 6;
+const shortDay = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
 
-/** Twelve weeks of messages sent, one square a day. Hovering (or tapping) a day pops down the chats you wrote in; tapping one opens it. */
+const shade = (level: number) => (level === 0 ? "var(--ui-chip)" : `color-mix(in srgb, var(--ui-accent) ${25 + level * 18}%, var(--ui-chip))`);
+
+/** Twelve weeks of messages sent, one square a day. Tapping a day opens a menu of the chats you wrote in (a sheet on a phone, a popover on a computer); picking one opens it. */
 export function heatmap(rows: ChatRow[], zone: string, now = Date.now()) {
   const daily: Record<string, number> = {};
   const chatsOn = new Map<string, { row: ChatRow; count: number }[]>();
@@ -34,18 +36,22 @@ export function heatmap(rows: ChatRow[], zone: string, now = Date.now()) {
   const days = heatGrid(daily, dateIn(now, zone)).flat();
   const max = Math.max(0, ...days.map((cell) => cell?.count ?? 0));
   const cells = days.map((cell) => {
-    if (!cell) return null;
+    if (!cell) return html`<i></i>`;
+    const level = heatLevel(cell.count, max);
+    const square = html`<span class="block size-[16px] rounded-[4px]" style="background:${shade(level)}" title="${shortDay(cell.day)}: ${plural(cell.count, "message")}"></span>`;
     const chats = (chatsOn.get(cell.day) ?? []).sort((a, b) => b.count - a.count);
-    const pop = chats.length
-      ? html`${chats.slice(0, MAX_POP_ROWS).map(({ row: chat, count }) => html`<button type="button" class="hm-pop-row" data-on:click="ravel.haptic('tap'); ${openChat(chat.id)}"><span class="hm-pop-name">${chat.title}</span><span class="t-muted">${count}</span></button>`)}
-        ${chats.length > MAX_POP_ROWS ? html`<div class="t-muted">+${chats.length - MAX_POP_ROWS} more</div>` : ""}`
-      : html`<div class="t-muted">No chats</div>`;
-    return { shade: heatLevel(cell.count, max) / 4, title: shortDay(cell.day), pop };
+    if (!chats.length) return square;
+    const options: MenuOption[] = [
+      ...chats.slice(0, MAX_POP_ROWS).map(({ row: chat, count }): MenuOption => ({
+        label: html`<span class="flex w-full items-center gap-3"><span class="min-w-0 flex-1 truncate">${chat.title}</span><span class="${k.faint}">${count}</span></span>`,
+        run: openChat(chat.id),
+      })),
+      ...(chats.length > MAX_POP_ROWS ? [{ heading: `+${chats.length - MAX_POP_ROWS} more` } as MenuOption] : []),
+    ];
+    return menu({ key: `hm-${cell.day}`, title: shortDay(cell.day), label: `${shortDay(cell.day)}: ${plural(cell.count, "message")}`, trigger: square, options });
   });
-  return heatmapOf({ cells, label: "Messages you sent in the last 12 weeks" });
+  return html`<div class="grid w-fit gap-[3px]" role="img" aria-label="Messages you sent in the last 12 weeks" style="grid-template-rows:repeat(7,16px);grid-auto-flow:column;grid-auto-columns:16px">${cells}</div>`;
 }
-
-const shortDay = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
 
 /** Totals, the heatmap, and the one ⋮ menu for the page. */
 export function hero(rows: ChatRow[], zone: string, name: string, now = Date.now()) {
@@ -53,26 +59,25 @@ export function hero(rows: ChatRow[], zone: string, name: string, now = Date.now
   const sent = rows.reduce((sum, row) => sum + row.sent, 0);
   const minutes = rows.reduce((sum, row) => sum + row.activeMinutes, 0);
   const cost = rows.reduce((sum, row) => sum + row.costUsd, 0);
-  const menu = kebab("conv-page", [
-    { label: "Refresh", icon: "↻", run: action(name, "refresh") },
-    { label: "Ask AI", icon: "sparkles", run: "ravelAsk(el, 'chats', 'page')" },
-  ]);
-  return html`
-    <section class="cv-hero t-card border">
-      <div class="flex items-start justify-between gap-3">
-        <div><h2 class="t-title text-base">Your chats</h2><p class="text-sm t-muted">${plural(rows.length, "chat")} so far, ${plural(thisWeek, "chat")} this week</p></div>
-        ${menu}
-      </div>
-      <div class="mt-4 grid gap-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
-        <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
-          ${tile(0, "This week", countUp(thisWeek), delta(thisWeek, lastWeek))}
-          ${tile(1, "Messages sent", countUp(sent), `across ${plural(rows.length, "chat")}`)}
-          ${tile(2, "Time together", html`${minutesLabel(minutes)}`, "active, not idle")}
-          ${tile(3, "Spent", countUp(cost, 2, "$"), cost ? `${money(cost / Math.max(1, rows.length))} a chat` : "nothing logged")}
-        </div>
-        <div class="cv-heatwrap"><div class="mb-1 text-xs t-muted">Last 12 weeks</div>${heatmap(rows, zone, now)}</div>
-      </div>
-    </section>`;
+  const options: MenuOption[] = [
+    { label: "Refresh", icon: "repeat", run: action(name, "refresh") },
+    { label: "Ask AI", icon: "sparkle", run: "ravelAsk(el, 'chats', 'page')" },
+  ];
+  return panel({
+    head: "Your chats",
+    sub: `${plural(rows.length, "chat")} so far, ${plural(thisWeek, "chat")} this week`,
+    trail: menu({ key: "conv-page", title: "Chats", label: "Chats options", options }),
+    children: html`
+      <div class="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+        ${statRow([
+          { label: "This week", value: countUp(thisWeek), sub: delta(thisWeek, lastWeek) },
+          { label: "Messages sent", value: countUp(sent), sub: `across ${plural(rows.length, "chat")}` },
+          { label: "Time together", value: minutesLabel(minutes), sub: "active, not idle" },
+          { label: "Spent", value: countUp(cost, 2, "$"), sub: cost ? `${money(cost / Math.max(1, rows.length))} a chat` : "nothing logged" },
+        ], { cols: 2 })}
+        <div class="min-w-0 overflow-x-auto"><div class="mb-2 ${k.small} ${k.mute}">Last 12 weeks</div>${heatmap(rows, zone, now)}</div>
+      </div>`,
+  });
 }
 
 /** Shown beside the list while no chat is picked: which apps the chats changed most. */
@@ -82,14 +87,12 @@ export function appsAside(rows: ChatRow[]) {
   const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, TOP_APPS);
   const widest = top[0]?.[1] ?? 1;
   return html`
-    <div data-show="$sel === ''" class="space-y-2">
-      <h2 class="t-title px-1 text-base">Most changed</h2>
-      <div class="t-card rounded-2xl border p-4">
-        ${top.length ? top.map(([app, chats], index) => html`
-          <div class="cv-bar" style="--i:${index}"><div class="flex justify-between text-sm"><span class="t-ink">${app}</span><span class="t-muted">${plural(chats, "chat")}</span></div>
-            <div class="cv-track t-chip"><div class="cv-fill t-accent-bg" style="width:${Math.max(6, Math.round((chats / widest) * 100))}%"></div></div></div>`)
-        : html`<p class="text-sm t-muted">Chats that edit the site will show up here.</p>`}
-        <p class="mt-3 text-xs t-muted">Pick a chat to see its details here.</p>
-      </div>
+    <div data-show="$sel === ''">
+      ${panel({
+        head: "Most changed",
+        children: html`
+          ${top.length ? top.map(([app, chats]) => barRow({ label: app, value: plural(chats, "chat"), share: chats / widest })) : html`<p class="${k.small} ${k.mute}">Chats that edit the site will show up here.</p>`}
+          <p class="mt-3 ${k.tiny} ${k.mute}">Pick a chat to see its details here.</p>`,
+      })}
     </div>`;
 }
