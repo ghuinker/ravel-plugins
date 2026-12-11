@@ -13,9 +13,16 @@ export const enabledJobs = (jobs: Record<string, string>) => Object.fromEntries(
 export type JobFile = { name: string; app: string; path: string; description: string };
 
 const DESCRIPTION_LINE = /^\/\/\s*(.+)/;
+const DESCRIPTION_CONST = /^export const description\s*=\s*("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')/m;
 
-/** A job's description is the `//` comment on its first line. */
+/** A job's description is its `export const description = "..."`, or else the `//` comment on its first line. */
 export function describeJob(source: string): string {
+  const quoted = source.match(DESCRIPTION_CONST)?.[1];
+  if (quoted) {
+    try {
+      return String(JSON.parse(quoted.startsWith("'") ? `"${quoted.slice(1, -1).replace(/\\'/g, "'").replace(/"/g, '\\"')}"` : quoted));
+    } catch { /* falls through to the comment */ }
+  }
   return source.split("\n")[0].match(DESCRIPTION_LINE)?.[1] ?? "";
 }
 
