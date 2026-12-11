@@ -10,6 +10,7 @@ import { settings } from "./settings.ts";
 
 export default (ctx: Ctx) => html`
   <div data-signals="${JSON.stringify(initialValues(settings))}" class="space-y-6">
+    ${slot(ref(import.meta, "./space-theme"), {}, { skeleton: html`<div class="h-40"></div>` })}
     <div class="space-y-1.5">
       <h2 class="px-4 text-xs font-medium uppercase tracking-wide t-muted">Theme</h2>
       <div class="t-group p-4">${slot(ref(import.meta, "./picker"), {}, { skeleton: html`<div class="h-40"></div>` })}</div>
