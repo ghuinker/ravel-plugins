@@ -1,10 +1,10 @@
 import { assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import { editable, IMPLICIT, saveTheme, spaces } from "./spaces.ts";
 
-const withSite = async (fn: (dir: string) => Promise<void>) => {
-  const dir = await Deno.makeTempDir();
-  await Deno.mkdir(`${dir}/theme`);
-  await Deno.writeTextFile(`${dir}/app.ts`, "export default {};\n");
+// The test profile the updater runs grants read and env only, so the tests that store a theme skip there and run with write.
+const canWrite = Deno.permissions.querySync({ name: "write" }).state === "granted";
+
+const withDir = async (dir: string, fn: (dir: string) => Promise<void>) => {
   const previous = Deno.env.get("RAVEL_SITE");
   Deno.env.set("RAVEL_SITE", dir);
   try {
@@ -12,31 +12,44 @@ const withSite = async (fn: (dir: string) => Promise<void>) => {
   } finally {
     if (previous === undefined) Deno.env.delete("RAVEL_SITE");
     else Deno.env.set("RAVEL_SITE", previous);
+  }
+};
+
+const missing = "/nonexistent/ravel-test-site";
+const withoutFiles = (fn: (dir: string) => Promise<void>) => withDir(missing, fn);
+
+const withSite = async (fn: (dir: string) => Promise<void>) => {
+  const dir = await Deno.makeTempDir();
+  await Deno.mkdir(`${dir}/theme`);
+  await Deno.writeTextFile(`${dir}/app.ts`, "export default {};\n");
+  try {
+    await withDir(dir, fn);
+  } finally {
     await Deno.remove(dir, { recursive: true });
   }
 };
 
-Deno.test("without spaces.json the implicit space is edited and the root gets none", () => withSite(async () => {
+Deno.test("without spaces.json the implicit space is edited and the root gets none", () => withoutFiles(async () => {
   assertEquals(spaces(), undefined);
   assertEquals(editable(), IMPLICIT);
 }));
 
-Deno.test("saveTheme writes the file, keeps the space's apps and bumps app.ts", () => withSite(async (dir) => {
+Deno.test({ name: "saveTheme writes the file, keeps the space's apps and bumps app.ts", ignore: !canWrite, fn: () => withSite(async (dir) => {
   const before = (await Deno.stat(`${dir}/app.ts`)).mtime!;
   await new Promise((r) => setTimeout(r, 20));
   assertEquals(await saveTheme("main", { preset: "work", accent: "#2c6a5f", radius: 10 }), null);
   assertEquals(spaces()?.main.theme, { preset: "work", accent: "#2c6a5f", radius: 10 });
   assertEquals(spaces()?.main.label, "Home");
   assertEquals((await Deno.stat(`${dir}/app.ts`)).mtime!.getTime() > before.getTime(), true);
-}));
+}) });
 
-Deno.test("an empty theme clears the space's theme", () => withSite(async () => {
+Deno.test({ name: "an empty theme clears the space's theme", ignore: !canWrite, fn: () => withSite(async () => {
   await saveTheme("main", { preset: "personal" });
   await saveTheme("main", {});
   assertEquals(spaces()?.main.theme, undefined);
-}));
+}) });
 
-Deno.test("a bad theme or space is refused and nothing is written", () => withSite(async (dir) => {
+Deno.test("a bad theme or space is refused and nothing is written", () => withoutFiles(async (dir) => {
   assertStringIncludes((await saveTheme("main", { radius: 99 }))!, "radius");
   assertEquals(await saveTheme("nope", {}), "no such space");
   assertEquals(await Deno.stat(`${dir}/theme/spaces.json`).then(() => true, () => false), false);

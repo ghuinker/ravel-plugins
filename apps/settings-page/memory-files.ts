@@ -1,15 +1,32 @@
-// Claude's memory: one markdown file per fact (frontmatter + body) next to a MEMORY.md index, in the space's
-// project folder under `claude/projects/`.
+// Claude's memory: one markdown file per fact (frontmatter + body) next to a MEMORY.md index, in the site's
+// project folder under `<site home>/claude/<member>/projects/`.
 export type Memory = { file: string; name: string; description: string; type: string; text: string };
 
 const INDEX = "MEMORY.md";
 const FILE_PATTERN = /^[a-z0-9][a-z0-9-]*\.md$/;
 const MAX_BYTES = 20_000;
 
-export const memoryDir = (spaceDir = new URL("../../", import.meta.url).pathname) => {
-  const space = spaceDir.replace(/\/$/, "");
-  const home = space.replace(/\/space$/, "");
-  return `${home}/claude/projects/${space.replaceAll("/", "-")}/memory`;
+// Claude names a project folder after the working directory with every non-alphanumeric character as "-".
+export const memoryDir = (siteDir = new URL("../../", import.meta.url).pathname) => {
+  const site = siteDir.replace(/\/$/, "");
+  const claude = `${site.replace(/\/site$/, "")}/claude`;
+  const key = site.replace(/[^a-zA-Z0-9]/g, "-");
+  const members = (() => {
+    try {
+      return [...Deno.readDirSync(claude)].filter((entry) => entry.isDirectory).map((entry) => entry.name).sort();
+    } catch {
+      return [];
+    }
+  })();
+  const dirs = members.map((member) => `${claude}/${member}/projects/${key}/memory`);
+  const exists = (dir: string) => {
+    try {
+      return Deno.statSync(dir).isDirectory;
+    } catch {
+      return false;
+    }
+  };
+  return dirs.find(exists) ?? dirs[0] ?? `${claude}/projects/${key}/memory`;
 };
 
 export const isMemoryFile = (file: string) => FILE_PATTERN.test(file) && file !== INDEX;
