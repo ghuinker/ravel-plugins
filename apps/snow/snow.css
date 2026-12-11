@@ -141,9 +141,11 @@ circle.sn-dot { fill: var(--c, var(--ui-accent)); stroke: none; }
 .sn-fs-pin-price { padding: .1rem .5rem; border-radius: 9999px; background: #fff; color: #111; font-size: .72rem; font-weight: 700; white-space: nowrap; box-shadow: 0 1px 4px rgb(0 0 0 / .3); }
 .sn-fs-btn { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 0; background: var(--ui-card); color: var(--ui-ink); font-size: 1.3rem; box-shadow: 0 2px 8px rgb(0 0 0 / .3); }
 .sn-fs-close { position: absolute; left: .75rem; top: calc(.75rem + env(safe-area-inset-top)); }
+.sn-fs-native .sn-fs-close, .sn-fs-native .sn-fs-modes, .sn-fs-native .sn-fs-zoom { display: none; }
+@media (pointer: coarse) { .sn-fs-zoom .sn-fs-btn:not(:last-child) { display: none; } }
 .sn-fs-zoom { position: absolute; right: .75rem; top: calc(.75rem + env(safe-area-inset-top)); display: flex; flex-direction: column; gap: .5rem; }
-.sn-fs-card { position: absolute; left: .75rem; right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); max-width: 26rem; padding: .8rem 1rem; border-radius: var(--ui-card-r, 14px); background: var(--ui-card); color: var(--ui-ink); box-shadow: 0 4px 16px rgb(0 0 0 / .3); transform: translateY(150%); transition: transform .18s; }
-.sn-fs-card.sn-fs-card-on { transform: none; }
+.sn-fs-card { position: absolute; left: .75rem; right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); max-width: 26rem; padding: .8rem 1rem; border-radius: var(--ui-card-r, 14px); background: var(--ui-card); color: var(--ui-ink); box-shadow: 0 4px 16px rgb(0 0 0 / .3); transform: translateY(calc(100% + 4rem)); visibility: hidden; transition: transform .18s, visibility .18s; }
+.sn-fs-card.sn-fs-card-on { transform: none; visibility: visible; }
 .sn-fs-card-price { margin-left: .6rem; font-weight: 600; font-size: .9rem; }
 .sn-fs-card-note { margin: .25rem 0 0; font-size: .85rem; color: var(--ui-mute); }
 .sn-here, .sn-ext, .sn-base { position: relative; z-index: 1; }
@@ -217,7 +219,23 @@ circle.sn-dot { fill: var(--c, var(--ui-accent)); stroke: none; }
 .sn-next .sn-menu { color: #fff; }
 .sn-next-menu { position: absolute; top: .7rem; right: .7rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: rgb(8 14 20 / .45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .sn-over { display: flex; flex-direction: column; gap: 1.15rem; }
-@media (min-width: 1100px) { .sn-next { min-height: 25rem; } }
+.sn-over-sheet { position: relative; margin-top: -1.6rem; padding: 1.2rem .1rem 1rem; border-radius: var(--ui-card-r, 14px) var(--ui-card-r, 14px) 0 0; background: var(--ui-canvas, var(--ui-wash)); box-shadow: 0 -6px 18px rgb(0 0 0 / .12); }
+.sn-over-sheet > section { padding: 0 .6rem; }
+.sn-next .sn-nextbody { padding-bottom: 2.9rem; padding-top: calc(env(safe-area-inset-top) + 3.5rem); }
+@media (min-width: 1100px) {
+  .sn-next { min-height: 25rem; }
+  .sn-over-sheet { margin-top: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; }
+  .sn-over-sheet > section { padding: 0; }
+  .sn-next .sn-nextbody { padding-bottom: 1.25rem; padding-top: 1.1rem; }
+}
+@media (max-width: 1099px) {
+  .sn-next-menu { display: none; }
+  .sn-next { min-height: 24rem; width: 100vw; margin-inline: calc(50% - 50vw); border-radius: 0; }
+  .sn-over-sheet { width: 100vw; margin-inline: calc(50% - 50vw); }
+  .sn-over-sheet > section { padding: 0; }
+  .sn-over-sheet > section > :is(h2, h3) { padding-inline: .9rem; }
+  .sn-over-sheet [data-ui=panel], .sn-over-sheet [data-ui=group], .sn-over-sheet .sn-season { border-radius: 0; }
+}
 
 .sn-season { display: flex; flex-direction: column; gap: 1rem; padding: 1rem; border-radius: var(--ui-card-r, 14px); background: var(--ui-card); }
 .sn-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
@@ -271,3 +289,22 @@ circle.sn-dot { fill: var(--c, var(--ui-accent)); stroke: none; }
 .sn-check { width: 1.35rem; height: 1.35rem; accent-color: var(--ui-accent); }
 .sn-chart { width: 100%; }
 .sn-btn { border: 0; border-radius: 9999px; }
+
+/* The Snow card on Home (home.ts): the trip or best bet over its map, with a tile per resort. */
+.sn-hc { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; border-radius: var(--ui-card-r, 14px); color: #fff; background: #1f2a33; isolation: isolate; }
+.sn-hc .sn-flakes { color: #fff; opacity: .6; }
+.sn-hc-main { position: relative; z-index: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .8rem; align-items: end; padding: .7rem 1rem .6rem; color: inherit; text-decoration: none; }
+.sn-hc .sn-rating { grid-column: 1 / -1; justify-self: start; margin-bottom: .2rem; background: rgb(255 255 255 / .2); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.sn-hc .sn-count { grid-row: 2 / 4; margin: 0; flex-direction: column; gap: 0; align-items: flex-start; }
+.sn-hc .sn-count-n { font-size: clamp(2.4rem, 9vw, 3.4rem); text-shadow: 0 2px 18px rgb(0 0 0 / .35); }
+.sn-hc .sn-count-u { font-size: .75rem; }
+.sn-hc .sn-nextname, .sn-hc .sn-nexttext { grid-column: 2; }
+.sn-hc .sn-nextname { font-size: 1.3rem; }
+.sn-hc .sn-nextsub { display: none; }
+.sn-hc .sn-shade { background: linear-gradient(to top, rgb(8 14 20 / .92) 18%, rgb(8 14 20 / .7) 55%, rgb(8 14 20 / .4)); }
+.sn-hc-tiles { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; padding: 0 1rem .8rem; }
+.sn-hc-tile { display: flex; flex-direction: column; gap: .2rem; padding: .45rem .55rem; border-radius: calc(var(--ui-card-r, 14px) - .3rem); color: #fff; text-decoration: none; background: rgb(255 255 255 / .14); border: 1px solid rgb(255 255 255 / .18); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); }
+.sn-hc-tile b { font-size: .74rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sn-hc-nums { display: flex; gap: .5rem; font-size: .6rem; opacity: .9; }
+.sn-hc-nums span { display: flex; flex-direction: column; }
+.sn-hc-nums em { font-style: normal; font-size: .95rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }

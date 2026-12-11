@@ -21,7 +21,7 @@ export type Fit = { id: number; name: string; gear: string; feels: number; note:
 export const baseline = () => (db.prepare("SELECT id, name, gear, feels, note FROM snow_fits ORDER BY id LIMIT 1").get() as Fit | undefined) ?? null;
 
 const ALIASES: Record<string, string> = {
-  steamboat: "steamboat,steamboat springs", "winter-park": "winter park,wp,mary jane,fraser", "copper-mountain": "copper,copper mountain", "big-sky": "big sky,bigsky",
+  steamboat: "steamboat,steamboat springs,sbt", "winter-park": "winter park,wp,mary jane,fraser", "copper-mountain": "copper,copper mountain", "big-sky": "big sky,bigsky",
 };
 type Seed = { slug: string; tip: string; url: string; roads: [string, string]; lots: [name: string, price: string, note: string, lat?: number, lon?: number][] };
 const COTRIP = "https://www.cotrip.org/";
@@ -62,6 +62,9 @@ const SEED: Seed[] = [
     ] },
 ];
 
+// A starting reference outfit so the forecast has something to compare against; the first row of snow_fits is the baseline, and the owner changes it by asking the assistant.
+const BASELINE_NOTE = "A day that felt about 17° in this outfit. Ask the assistant to change it to what you wear.";
+
 /** Parking and roads for the four starting resorts go in once; after that they are the owner's rows to change. */
 function seedOnce() {
   if (kv.get("parkingSeeded") !== undefined) return;
@@ -71,6 +74,9 @@ function seedOnce() {
     db.prepare("UPDATE snow_resorts SET parking_tip = ?, parking_url = ?, roads_label = ?, roads_url = ? WHERE id = ?").run(seed.tip, seed.url, seed.roads[0], seed.roads[1], resort.id);
     const insert = db.prepare("INSERT INTO snow_parking (resort_id, name, price, note, lat, lon, position) VALUES (?, ?, ?, ?, ?, ?, ?)");
     seed.lots.forEach(([name, price, note, lat, lon], index) => insert.run(resort.id, name, price, note, lat ?? null, lon ?? null, index));
+  }
+  if (!baseline()) {
+    db.prepare("INSERT INTO snow_fits (name, gear, feels, note, created_at) VALUES (?, ?, ?, ?, ?)").run("Baseline", "Sunshirt + tights + shell", 17, BASELINE_NOTE, Date.now());
   }
   kv.set("parkingSeeded", "1");
 }

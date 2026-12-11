@@ -67,7 +67,7 @@ function hero(ctx: Ctx, trip: Trip | null, best: Snapshot | undefined, snaps: Sn
     ${resort ? mapPicture(resort, snap, 2) : html`<div class="sn-pic sn-pic-plain sn-grad">${scenery(0)}</div>`}
     <div class="sn-shade"></div>
     ${rain >= 0.3 ? flakes(rain) : ""}
-    ${trip ? html`<span class="sn-menu sn-next-menu">${tripMenu(ctx, trip, resorts)}</span>` : ""}
+    ${trip && ctx.client !== "ios" ? html`<span class="sn-menu sn-next-menu">${tripMenu(ctx, trip, resorts)}</span>` : ""}
     <div class="sn-nextbody">
       <span class="sn-rating"><span>${trip ? "Up next" : "Best bet this weekend"}</span></span>
       ${count ? html`<div class="sn-count"><span class="sn-count-n">${count.big}</span>${count.unit ? html`<span class="sn-count-u">${count.unit}</span>` : ""}</div>` : ""}
@@ -156,7 +156,7 @@ export function overview(ctx: Ctx, snaps: Snapshot[], trips: Trip[], today: stri
   const next = trips[0] ?? null;
   const more = trips.slice(1, 5);
   return html`${snaps.length ? hero(ctx, next, ordered[0], snaps, resorts, today) : ""}
-    <div class="sn-over">
+    <div class="sn-over sn-over-sheet">
       ${season(snaps.map((snap) => ({ resort: snap.resort, history: histories.get(snap.resort.id)! })), today)}
       ${storm(snaps, today)}
       ${snaps.length ? sect("Where to ski", html`<div class="sn-rcards">${ordered.map((snap, index) => resortCard(snap, index, histories.get(snap.resort.id)!))}</div>`, { note: "this weekend" }) : emptyCard({ title: "No resorts yet", text: "Ask the assistant to add one.", icon: "snow" })}

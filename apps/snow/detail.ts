@@ -170,7 +170,7 @@ function mountainSection(snap: Snapshot): Html {
     ...(pack ? [row("Snowpack", `${pack.depth !== null ? `${Math.round(pack.depth)}″ deep · ` : ""}${pack.swe !== null ? `${pack.swe}″ of water` : ""}`, pack.percent === null ? "" : html`<b>${pack.percent}%</b> <span class="sn-mute">of median</span>`)] : []),
     row("Season", `${inches(totals.last7)} this week`, html`<b>${Math.round(totals.season)}″</b>`),
   ];
-  const lifts = snap.lifts.length ? html`<div data-signals="{snlifts: false}">${disclosure({ title: "Lifts", note: snap.chairs ? `Chairs ${snap.chairs.first} – ${snap.chairs.last}` : "", value: `'${open} of ${snap.lifts.length} open'`, open: "$snlifts", toggle: "$snlifts = !$snlifts",
+  const lifts = snap.lifts.length ? html`<div data-signals="{snlifts: false}">${disclosure({ title: "Lifts", note: snap.chairs ? `Chairs ${snap.chairs.first} – ${snap.chairs.last}` : "", value: `${open} of ${snap.lifts.length} open`, open: "$snlifts", toggle: "$snlifts = !$snlifts",
     body: html`<div class="sn-liftlist">${snap.lifts.map((lift) => html`<div class="sn-lift ${lift.open ? "" : "sn-lift-closed"}"><span class="sn-lift-name">${lift.name}</span><span class="sn-lift-state sn-mute">${lift.open ? lift.hours || "Open" : "Closed"}</span></div>`)}</div>` })}</div>` : "";
   return sect("On the mountain", rowGroup(rows, lifts ? [lifts] : []));
 }
