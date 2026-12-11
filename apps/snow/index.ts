@@ -32,7 +32,7 @@ const pageMenu = (ctx: Ctx, key: string, resort?: ResortRow, trip?: Trip | null,
     { label: "Ask AI", icon: "sparkles", web: "sparkle" as const, run: ctx.client === "ios" ? `ravelAsk(document.querySelector('.ask-item'), 'snow', '${resort?.slug ?? "all"}')` : `ravelAsk(el, 'snow', '${resort?.slug ?? "all"}')` },
     ...(resort ? [{ label: "Remove resort", icon: "trash", web: "trash" as const, run: action(ctx, "remove", { id: String(resort.id) }), destructive: true }] : []),
   ];
-  if (ctx.client === "ios") return barMenu({ label: "More", icon: "ellipsis-horizontal" }, ...lead, ...items.map((item) => ({ label: item.label, icon: item.icon, on: item.run, destructive: item.destructive })));
+  if (ctx.client === "ios") return barMenu({ label: "More", icon: "ellipsis-horizontal" }, ...lead, ...items.map((item) => ({ label: item.label, icon: item.icon, on: item.run, destructive: (item as { destructive?: boolean }).destructive })));
   const last = items.length - (resort ? 1 : 0);
   return menu({ key, title: resort?.name ?? "Snow", options: [
     ...items.slice(0, last).map((item) => ({ label: item.label, icon: item.web, run: item.run })),

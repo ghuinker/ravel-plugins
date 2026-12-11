@@ -8,11 +8,16 @@ import { group, row, sectionLabel } from "@ravel/ui/list.ts";
 import { currentMode, savePick } from "./picks.ts";
 import { writeTheme } from "./write.ts";
 import { currentTheme, listThemes, setTheme, themeLabel } from "./site-theme.ts";
+import { themeSpace } from "./installed.ts";
+import { editable, saveTheme } from "./spaces.ts";
 
 // The site-wide choices: light or dark (every theme has both), and which theme, when there is more than one.
-export function use(ctx: Ctx) {
-  if (!setTheme(argText(ctx, "name"))) return;
+export async function use(ctx: Ctx) {
+  const name = argText(ctx, "name");
+  if (!setTheme(name)) return;
   writeTheme();
+  const space = themeSpace(name);
+  if (space) await saveTheme(Object.keys(editable())[0], space);
   appChanged(); // the tab bar and the home page can differ per theme, so open pages reload
 }
 

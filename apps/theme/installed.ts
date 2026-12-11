@@ -1,3 +1,4 @@
+import type { ThemeDef } from "@ravel/app.ts";
 import type { Dial } from "./theme-dials.ts";
 
 // A fixed theme is a folder `<app>/themes/<name>/` in any app, with `vars.light.css` and `vars.dark.css`, and optionally `theme.json` (`name`, `dials`), `extra.css` and `extra.client.ts`. Read from disk each
@@ -47,6 +48,13 @@ export function installedThemes(): InstalledTheme[] {
     }
   }
   return found.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** A theme's `space.json`: the space theme (`ThemeDef`) it puts on the site's first space when picked, so the RavelUI frame wears its colours. */
+export function themeSpace(name: string): ThemeDef | undefined {
+  const path = installedThemes().find((theme) => theme.name === name)?.path;
+  const found = path ? readJson(new URL(`${path}/space.json`, appsDir)) : {};
+  return Object.keys(found).length ? found as ThemeDef : undefined;
 }
 
 /** The path under apps/ of a theme's folder. */
