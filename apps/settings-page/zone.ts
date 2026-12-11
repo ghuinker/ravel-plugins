@@ -1,11 +1,13 @@
 import { ref } from "@ravel/slot.ts";
 import { action, argText, js } from "@ravel/action.ts";
 import { html } from "@ravel/html.ts";
+import { k } from "@ravel/ui/base.ts";
+import { group, row } from "@ravel/ui/list.ts";
+import { icon } from "@ravel/ui/icons.ts";
 import type { Ctx } from "@ravel/types.ts";
 import { isZone } from "../../lib/time.ts";
 import { currentZone, homeZone, setHomeZone } from "@app/settings/api.ts";
-
-const rowClass = "flex w-full items-center justify-between gap-3 px-4 py-3 text-left";
+import { actionRow, note } from "./ui.ts";
 
 /** "America/Denver" as "Denver", with the zone's current offset, e.g. "Denver (GMT-7)". */
 export function zoneLabel(tz: string) {
@@ -31,19 +33,19 @@ export default (_ctx: Ctx) => {
   const home = homeZone();
   const away = current !== home;
   return html`
-    <div class="space-y-1.5" data-signals="{zoneChanged: false, homePick: ''}" data-effect="$zoneChanged && location.reload()">
-      <div class="t-group">
-        <div class="${rowClass}"><span>Now</span><span class="min-w-0 truncate t-muted">${zoneLabel(current)}</span></div>
-        <div class="${rowClass}"><span>Home</span><span class="min-w-0 truncate t-muted">${zoneLabel(home)}</span></div>
-        ${away ? html`<button class="w-full px-4 py-3 text-center font-medium t-accent t-hover" data-on:click="ravel.haptic('success'); ${action(ZONE, "home")}">Use ${zoneLabel(current)} as home</button>` : ""}
-        <label class="${rowClass}"><span>Change home</span>
-          <select class="t-field max-w-[60%] px-2 py-1" data-bind:homePick data-on:change="$homePick && (ravel.haptic('select'), ${action(ZONE, "home", { zone: js("$homePick") })})">
+    <div data-signals="{zoneChanged: false, homePick: ''}" data-effect="$zoneChanged && location.reload()">
+      ${group([
+        row({ title: "Now", trail: zoneLabel(current) }),
+        row({ title: "Home", trail: zoneLabel(home) }),
+        away ? actionRow(`data-on:click="ravel.haptic('success'); ${action(ZONE, "home")}"`, `Use ${zoneLabel(current)} as home`) : "",
+        row({ title: "Change home", trail: html`<span class="relative flex items-center">
+          <select aria-label="Change home" class="max-w-[8rem] sm:max-w-[14rem] cursor-pointer appearance-none truncate border-0 bg-transparent pr-5 text-right outline-none ${k.mute} ${k.body}" data-bind:homePick data-on:change="$homePick && (ravel.haptic('select'), ${action(ZONE, "home", { zone: js("$homePick") })})">
             <option value="">Choose…</option>
             ${allZones().filter(isZone).map((zone) => html`<option value="${zone}">${zone.replaceAll("_", " ")}</option>`)}
           </select>
-        </label>
-      </div>
-      <p class="px-4 text-xs t-muted">Now follows the device you open the site on. Home is for habits, backups and nightly work. Quiet hours and sunset follow where you are.</p>
+          <span class="pointer-events-none absolute right-0">${icon("chevron", "", 12)}</span></span>` }),
+      ])}
+      ${note("Now follows the device you open the site on. Home is for habits, backups and nightly work. Quiet hours and sunset follow where you are.")}
     </div>`;
 };
 

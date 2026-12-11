@@ -1,8 +1,19 @@
-.settings-rail { --t-inset: 3.5rem; }
-.settings-rail a[aria-current], .settings-page:has([data-settings-home]) .settings-rail a[data-default] { background: var(--active); color: var(--active-ink); }
-/* On a phone /settings is the list of sections (iOS Settings) with nothing selected, and a section page is only its pane. */
+.settings-rail a[aria-current] [data-ui=row], .settings-page:has([data-settings-home]) .settings-rail a[data-default] [data-ui=row] { background: var(--ui-accent-soft); }
+.settings-rail a[aria-current] [data-ui=row] > div:nth-child(2), .settings-page:has([data-settings-home]) .settings-rail a[data-default] [data-ui=row] > div:nth-child(2) { color: var(--ui-accent-deep); }
+/* On a phone /settings is the list of sections with nothing selected, and a section page is only its pane. */
 @media (max-width: 767px) {
   .settings-page:has([data-settings-home]) .settings-pane { display: none; }
   .settings-page:not(:has([data-settings-home])) .settings-rail { display: none; }
-  .settings-page:has([data-settings-home]) .settings-rail a[data-default] { background: transparent; color: inherit; }
+  .settings-page:has([data-settings-home]) .settings-rail a[data-default] [data-ui=row] { background: transparent; }
+  .settings-page:has([data-settings-home]) .settings-rail a[data-default] [data-ui=row] > div:nth-child(2) { color: inherit; }
 }
+.rui-md { font-size: var(--ui-body); line-height: 1.6; color: var(--ui-ink); overflow-wrap: anywhere; }
+.rui-md > * + * { margin-top: .75em; }
+.rui-md h1, .rui-md h2, .rui-md h3, .rui-md h4 { font-weight: 600; line-height: 1.25; }
+.rui-md h1 { font-size: 1.35em; } .rui-md h2 { font-size: 1.2em; } .rui-md h3 { font-size: 1.05em; }
+.rui-md ul, .rui-md ol { padding-left: 1.4em; } .rui-md ul { list-style: disc; } .rui-md ol { list-style: decimal; }
+.rui-md code { font-size: .9em; background: var(--ui-wash); border-radius: 4px; padding: 0 .3em; }
+.rui-md pre { background: var(--ui-wash); border-radius: 8px; padding: .75em 1em; overflow-x: auto; } .rui-md pre code { background: none; padding: 0; }
+.rui-md a { color: var(--ui-accent); }
+.rui-md blockquote { border-left: 3px solid var(--ui-line); padding-left: 1em; color: var(--ui-mute); }
+.rui-md table { border-collapse: collapse; } .rui-md th, .rui-md td { border: 1px solid var(--ui-line); padding: .25em .6em; }

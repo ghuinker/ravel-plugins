@@ -2,7 +2,12 @@ import { action } from "@ravel/action.ts";
 import { html } from "@ravel/html.ts";
 import { live } from "@ravel/job.ts";
 import type { Ctx } from "@ravel/types.ts";
-import { swipeRow } from "@app/design-system/api.ts";
+import { k } from "@ravel/ui/base.ts";
+import { icon } from "@ravel/ui/icons.ts";
+import { sectionLabel } from "@ravel/ui/list.ts";
+import { swipeList, swipeRow } from "@ravel/ui/swipe.ts";
+import { toggle as toggleMark } from "@ravel/ui/controls.ts";
+import { emptyCard } from "@ravel/ui/sections.ts";
 import { listJobs } from "@app/settings/api.ts";
 import { ago, type JobState, jobState, nextText, soon } from "./job-state.ts";
 import { cancel, run, toggle } from "./job-state.ts";
@@ -32,23 +37,21 @@ function statusLine(state: JobState) {
 function jobRow(ctx: Ctx, file: { name: string }, state: JobState) {
   const start = (apply: boolean) => `ravel.haptic('tap'); ${action(ctx, "run", { job: file.name, apply: apply ? 1 : 0 })}`;
   const can = state.enabled && !state.busy;
+  const bad = failed(state) && state.enabled;
   return swipeRow({
     key: `job-${file.name}`,
     actions: can ? [
-      { label: "Run now", icon: "▶", run: start(true) },
+      { label: "Run now", icon: "play", run: start(true) },
       { label: "Preview", icon: "eye", run: start(false), swipe: false },
     ] : [],
     ask: { kind: "job", id: file.name },
-    contentClass: "px-0",
-    content: html`<div class="flex items-center gap-3 px-4 py-3">
-      <a href="/settings/background/${file.name}" data-on:click="ravel.haptic('tap')" class="flex min-w-0 flex-1 items-center">
-        <span class="min-w-0 flex-1">
-          <span class="ask-title block truncate font-medium ${state.enabled ? "" : "t-muted"}">${file.name}</span>
-          <span class="flex items-center gap-1 text-xs ${failed(state) && state.enabled ? "t-accent" : "t-muted"}">${failed(state) && state.enabled ? html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 shrink-0" role="img" aria-label="Last run failed"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>` : ""}<span class="truncate">${statusLine(state)}</span></span>
-        </span>
+    content: html`<div class="flex min-h-[var(--ui-row)] items-center gap-3 py-2 ${k.gutter}">
+      <a href="/settings/background/${file.name}" data-on:click="ravel.haptic('tap')" class="flex min-w-0 flex-1 flex-col no-underline">
+        <span class="ask-title truncate ${k.body} font-medium ${state.enabled ? k.ink : k.mute}">${file.name}</span>
+        <span class="flex items-center gap-1 ${k.small} ${bad ? k.bad : k.mute}">${bad ? icon("warning", "", 14) : ""}<span class="truncate">${statusLine(state)}</span></span>
       </a>
-      <input type="checkbox" aria-label="${file.name} enabled" ${state.enabled ? "checked" : ""} class="t-switch"
-        data-on:change="ravel.haptic('select'); ${action(ctx, "toggle", { job: file.name, on: state.enabled ? 0 : 1 })}" />
+      <button type="button" role="switch" aria-label="${file.name} enabled" aria-checked="${String(state.enabled)}" class="cursor-pointer border-0 bg-transparent p-0"
+        data-on:click="ravel.haptic('select'); ${action(ctx, "toggle", { job: file.name, on: state.enabled ? 0 : 1 })}">${toggleMark(state.enabled)}</button>
     </div>`,
   });
 }
@@ -70,12 +73,9 @@ export default async (ctx: Ctx) => {
 
   return html`
     <div class="space-y-5" ${live(ctx)}>
-      <div class="px-1 text-xs t-muted">${summary}</div>
+      <div class="px-1 ${k.small} ${k.mute}">${summary}</div>
       ${files.length ? groups.map(([title, names]) => html`
-        <section class="space-y-2">
-          <div class="t-title px-1">${title}</div>
-          <div class="t-group">${names.map((name) => jobRow(ctx, byName.get(name)!, states.get(name)!))}</div>
-        </section>`) : html`<p class="px-1 text-sm t-muted">No jobs registered in any app.ts yet.</p>`}
+        <section>${sectionLabel(title)}${swipeList(names.map((name) => jobRow(ctx, byName.get(name)!, states.get(name)!)))}</section>`) : emptyCard({ title: "No jobs yet", text: "No jobs registered in any app.ts yet.", icon: "timer" })}
     </div>`;
 };
 

@@ -3,6 +3,11 @@ import { html } from "@ravel/html.ts";
 import { job, live } from "@ravel/job.ts";
 import type { Run } from "@ravel/job.ts";
 import type { Ctx } from "@ravel/types.ts";
+import { k } from "@ravel/ui/base.ts";
+import { button } from "@ravel/ui/controls.ts";
+import { chevron, group, row, sectionLabel } from "@ravel/ui/list.ts";
+import { emptyCard } from "@ravel/ui/sections.ts";
+import { TEXTAREA } from "./ui.ts";
 import { isMemoryFile, listMemories } from "./memory-files.ts";
 import type { Memory } from "./memory-files.ts";
 
@@ -28,7 +33,7 @@ export async function forget(ctx: Ctx) {
   if (isMemoryFile(file)) await job.start(JOB, { file, kind: "forget" });
 }
 
-const spinner = html`<svg class="mr-2 inline h-4 w-4 animate-spin align-[-3px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`;
+const spinner = html`<svg class="mr-2 inline size-3.5 animate-spin align-[-3px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity=".25"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`;
 
 type Work = { busy: Map<string, string>; failed: Map<string, string> };
 
@@ -38,34 +43,25 @@ const card = (ctx: Ctx, memory: Memory, work: Work) => {
   const label = (kind: string, text: string) => (doing === kind ? html`${spinner}${doing === "forget" ? "Forgetting…" : "Saving…"}` : text);
   return html`
   <details class="group">
-    <summary class="flex list-none items-center gap-3 px-4 py-3 t-hover">
-      <div class="min-w-0 flex-1">
-        <div class="truncate font-semibold">${memory.name}</div>
-        <div class="line-clamp-2 text-sm t-muted">${memory.description}</div>
-      </div>
-      <span class="shrink-0 text-xl leading-none t-muted transition-transform group-open:rotate-90">›</span>
-    </summary>
-    <div class="space-y-2 px-4 pb-3">
-      <textarea data-bind:${signal(memory.file)} rows="10" spellcheck="false" ${doing ? "readonly" : ""} class="t-field w-full rounded-2xl border t-input p-3 font-mono text-xs">${memory.text}</textarea>
-      ${work.failed.has(memory.file) ? html`<p class="text-sm t-muted">That didn't work: ${work.failed.get(memory.file)}</p>` : ""}
+    <summary class="block cursor-pointer list-none hover:bg-[var(--ui-wash)]">${row({ title: memory.name, sub: memory.description, lines: 2, trail: html`<span class="transition-transform group-open:rotate-90">${chevron()}</span>` })}</summary>
+    <div class="space-y-3 px-[var(--ui-gutter)] pb-4">
+      <textarea data-bind:${signal(memory.file)} rows="10" spellcheck="false" ${doing ? "readonly" : ""} class="${TEXTAREA}">${memory.text}</textarea>
+      ${work.failed.has(memory.file) ? html`<p class="${k.small} ${k.bad}">That didn't work: ${work.failed.get(memory.file)}</p>` : ""}
       <div class="flex gap-2">
-        <button type="button" ${off} data-on:click="ravel.haptic('success'); ${action(ctx, "save", { file: memory.file })}" class="t-pill rounded-full px-5 py-2 text-sm font-bold t-accent-bg disabled:opacity-60">${label("save", "Save")}</button>
-        <button type="button" ${off} data-on:click="confirm('Forget this?') && (ravel.haptic('warning'), ${action(ctx, "forget", { file: memory.file })})" class="t-pill t-chip rounded-full border px-5 py-2 text-sm font-bold t-accent disabled:opacity-60">${label("forget", "Forget")}</button>
+        <button type="button" ${off} data-on:click="ravel.haptic('success'); ${action(ctx, "save", { file: memory.file })}" class="cursor-pointer border-0 bg-transparent p-0 disabled:opacity-60">${button({ kind: "primary", label: label("save", "Save") })}</button>
+        <button type="button" ${off} data-on:click="confirm('Forget this?') && (ravel.haptic('warning'), ${action(ctx, "forget", { file: memory.file })})" class="cursor-pointer border-0 bg-transparent p-0 disabled:opacity-60">${button({ kind: "outline", tone: "bad", label: label("forget", "Forget") })}</button>
       </div>
     </div>
   </details>`;
 };
 
-const group = (ctx: Ctx, type: string, memories: Memory[], work: Work) => html`
-  <div class="space-y-1.5">
-    <h2 class="px-4 text-xs font-medium uppercase tracking-wide t-muted">${TYPE_LABELS[type] ?? type}</h2>
-    <div class="t-group">${memories.map((memory) => card(ctx, memory, work))}</div>
-  </div>`;
+const section = (ctx: Ctx, type: string, memories: Memory[], work: Work) => html`
+  <div>${sectionLabel(TYPE_LABELS[type] ?? type)}${group(memories.map((memory) => card(ctx, memory, work)))}</div>`;
 
 export default async (ctx: Ctx) => {
   const memories = listMemories();
-  if (!memories) return html`<p class="t-group-lined p-5 t-muted">Memory isn't available from the site right now.</p>`;
-  if (!memories.length) return html`<p class="t-group-lined p-5 t-muted">Nothing remembered yet. Tell Claude in the chat what to remember and it shows up here.</p>`;
+  if (!memories) return emptyCard({ title: "Memory isn't available", text: "Memory isn't available from the site right now.", icon: "info" });
+  if (!memories.length) return emptyCard({ title: "Nothing remembered yet", text: "Tell Claude in the chat what to remember and it shows up here.", icon: "sparkle" });
   const runs: Run[] = await job.runs(JOB, RUNS_LOOKED_AT).catch(() => []);
   const work: Work = { busy: new Map(), failed: new Map() };
   const seen = new Set<string>();
@@ -84,7 +80,7 @@ export default async (ctx: Ctx) => {
     <div class="space-y-6" ${live(ctx)}>
       ${types.map((type) => {
         const inType = memories.filter((memory) => memory.type === type);
-        return inType.length ? group(ctx, type, inType, work) : "";
+        return inType.length ? section(ctx, type, inType, work) : "";
       })}
     </div>`;
 };
