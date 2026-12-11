@@ -68,9 +68,9 @@ function tasksCard(index: number) {
   const table = rows.length ? html`<div class="h2-table" style="--cols:1.5rem minmax(0,1fr) auto auto 1rem">
     <div class="h2-th"><span></span><span>Task</span><span class="h2-hide">Due</span><span>Priority</span><span></span></div>
     ${rows.map(({ todo, group }, n) => html`<div class="h2-row h2-task" data-task="${todo.id}" style="--n:${n}">
-      <input type="checkbox" class="t-check" aria-label="Done" data-on:change="ravel.haptic('success'); ${action(PAGE, "doneTask", { id: todo.id })}; el.closest('.h2-row').classList.add('h2-done')" />
+      <input type="checkbox" class="bt-check" aria-label="Done" data-on:change="ravel.haptic('success'); ${action(PAGE, "doneTask", { id: todo.id })}; el.closest('.h2-row').classList.add('h2-done')" />
       <a class="h2-name" href="/todo" data-on:click="evt.preventDefault(); ${TAP}; ${openTaskSheet(todo.id)}"><b>${plain(todo.body)}</b></a>
-      <span class="h2-hide t-muted">${todo.due ? formatDay(todo.due) : ""}</span>
+      <span class="h2-hide bt-muted">${todo.due ? formatDay(todo.due) : ""}</span>
       <span class="h2-chip ${SECTION_CHIP[group]}">${SECTIONS[group]}</span>
       <span></span>
     </div>`)}

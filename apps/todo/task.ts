@@ -7,7 +7,8 @@ import { clientScript, styles } from "@ravel/client.ts";
 import { ref } from "@ravel/slot.ts";
 import { items } from "./index.ts";
 import { editor, saveListeners } from "./view.ts";
-import { richScript, richSignals } from "@app/design-system/api.ts";
+import { screen } from "@ravel/ui/base.ts";
+import { richScript, richSignals } from "@ravel/ui/rich_field.ts";
 import { remove, save, setTag, tickLinkedTask } from "./index.ts";
 export { remove, save, setTag, tickLinkedTask } from "./index.ts";
 
@@ -22,11 +23,11 @@ export default async (ctx: Ctx) => {
   return html`
     ${own ? html`${await clientScript(import.meta.resolve("./todo.client.ts"), { id: "todo-view", "data-task": ref(import.meta, "./task") })}${await richScript()}` : ""}
     ${styles(import.meta.resolve("./todo.css"))}
-    <section class="space-y-4" ${state("_todos", items())} ${open} data-signals__ifmissing="{${richSignals}, sec: '', tagsAll: false}">
+    ${screen({ kind: "phone", bg: "wash", inline: true, children: html`<section class="space-y-4 px-[var(--ui-gutter)] pb-6" ${state("_todos", items())} ${open} data-signals__ifmissing="{${richSignals}, sec: '', tagsAll: false}">
       ${bar({ title: "Task", toolbar: [barButton({ label: "Close", icon: "x-mark", on: "ravel.haptic('tap'); todoView.isBlank($_todos, $open) && ($_todos[$open].gone = true, dispatchEvent(new CustomEvent('todo-remove', {detail: {id: $open}}))); ravel.close()" })] })}
       ${editor(ctx)}
       ${own ? saveListeners(ctx) : ""}
-    </section>`;
+    </section>` } as Parameters<typeof screen>[0])}`;
 };
 
 export const actions = { remove, save, setTag, tickLinkedTask };
