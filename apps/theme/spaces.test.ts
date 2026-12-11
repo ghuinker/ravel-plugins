@@ -5,10 +5,13 @@ const withSite = async (fn: (dir: string) => Promise<void>) => {
   const dir = await Deno.makeTempDir();
   await Deno.mkdir(`${dir}/theme`);
   await Deno.writeTextFile(`${dir}/app.ts`, "export default {};\n");
+  const previous = Deno.env.get("RAVEL_SITE");
   Deno.env.set("RAVEL_SITE", dir);
   try {
     await fn(dir);
   } finally {
+    if (previous === undefined) Deno.env.delete("RAVEL_SITE");
+    else Deno.env.set("RAVEL_SITE", previous);
     await Deno.remove(dir, { recursive: true });
   }
 };
