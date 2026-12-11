@@ -231,7 +231,7 @@ export function editor(ctx: Ctx) {
         <textarea id="todo-title" rows="1" placeholder="Task" data-effect="el.value = ${openField("body")} ?? ''; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'"
           data-on:input="el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; ${edit("body", "el.value")}" data-on:input__debounce.600ms="${saveOpen}" data-on:blur="${saveOpen}"
           data-on:keydown="if (evt.key === 'Enter') { evt.preventDefault(); el.blur() }"
-          class="block w-full resize-none overflow-hidden bg-transparent text-[24px] leading-[1.25] font-semibold ${k.ink} outline-none"></textarea>
+          class="block w-full resize-none overflow-hidden bg-transparent min-h-[1.7em] text-[24px] leading-[1.35] font-semibold ${k.ink} outline-none"></textarea>
         ${notesEditor()}
       </div>
       ${photoCard()}

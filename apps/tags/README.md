@@ -20,7 +20,7 @@ Tags are ordered by how alive they are, not by age. `rank.ts` gives each tag a `
 - `items.ts`: what can be tagged (`KINDS`). Each app plugs its kinds in with `tags: "./tag-items"` in its `app.ts`, a file exporting `tagKinds` (`{ [kind]: { label, plural, icon, list } }`): Todo (`todo`), Notes (`note`), Chats (`chat`, judged once it has a summary), Calendar (`event`), Setup and Branding (`app`). Kinds two apps share are listed together. Tests add their own with `addKind`.
 - `rank.ts`, `rank-job.ts`: heat per tag and the nightly job that saves it.
 - `lines.ts`: `tagLines()`, what the assistant is told about each live tag (open tasks, read through the `todo` kind's items; quiet for N days).
-- `tags.css`: the idea cards' look.
+- `tags.css`: the look of the Settings pane's fields, switch and colour slider.
 - `chat.client.ts`: defines `ravelAsk(button, kind, id)`, used by every "Ask AI" menu option: opens a new chat tab (`ravelChat.ask`) with a draft that references the thing. Plugged into `apps/ai` (`ai` in `plugs`), which runs it next to the chat panel.
 
 ## For whoever merges updates

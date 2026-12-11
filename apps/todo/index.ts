@@ -167,7 +167,7 @@ export default async (ctx: Ctx) => {
     ${await clientScript(CLIENT, { id: "todo-view", "data-task": ref(import.meta, "./task") })}
     ${await richScript()}
     ${styles(import.meta.resolve("./todo.css"))}
-    ${screen({ kind: "desktop", bg: "wash", inline: true, children: content } as Parameters<typeof screen>[0])}
+    ${screen({ kind: "desktop", bg: "wash", inline: true, children: content })}
   `;
 };
 

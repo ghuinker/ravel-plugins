@@ -27,7 +27,7 @@ export default async (ctx: Ctx) => {
       ${bar({ title: "Task", toolbar: [barButton({ label: "Close", icon: "x-mark", on: "ravel.haptic('tap'); todoView.isBlank($_todos, $open) && ($_todos[$open].gone = true, dispatchEvent(new CustomEvent('todo-remove', {detail: {id: $open}}))); ravel.close()" })] })}
       ${editor(ctx)}
       ${own ? saveListeners(ctx) : ""}
-    </section>` } as Parameters<typeof screen>[0])}`;
+    </section>` })}`;
 };
 
 export const actions = { remove, save, setTag, tickLinkedTask };

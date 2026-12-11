@@ -1,5 +1,12 @@
 import { action, argNumber, argText, js, signalText } from "@ravel/action.ts";
+import { styles } from "@ravel/client.ts";
 import { html } from "@ravel/html.ts";
+import { k } from "@ravel/ui/base.ts";
+import { button } from "@ravel/ui/controls.ts";
+import { icon as glyph } from "@ravel/ui/icons.ts";
+import { group } from "@ravel/ui/list.ts";
+import { swatchDot } from "@ravel/ui/pickers.ts";
+import { emptyCard } from "@ravel/ui/sections.ts";
 import type { Ctx } from "@ravel/types.ts";
 import { addTag, deleteTag, getTag, linksIn, listTags, mergeTags, renameTag, setEmoji, setHue, setPinned, isDormant } from "./db.ts";
 import { queueSweep } from "./queue.ts";
@@ -64,31 +71,31 @@ export function add(ctx: Ctx) {
 }
 
 
-// One tag is a row in a rounded group (emoji, name, item count); tapping it slides its details open: rename, emoji, color, merge, delete.
+// One tag is a row in a rounded group (colour dot, name, item count); tapping it slides its details open: rename, color, pin, merge, delete.
 function row(ctx: Ctx, tag: ReturnType<typeof listTags>[number], others: typeof tag[]) {
   const count = linksIn(tag.id).length;
   return html`
     <details class="group" data-signals="${JSON.stringify({ [`tagname${tag.id}`]: tag.name, [`taghue${tag.id}`]: tag.hue, [`tagmerge${tag.id}`]: "" })}">
-      <summary class="flex list-none items-center gap-3 px-4 py-3 t-hover" data-on:click="ravel.haptic('tap')">
-        <span class="size-3 shrink-0 rounded-full" style="background: hsl(${tag.hue} 85% 62%)" aria-hidden="true"></span>
-        <span class="min-w-0 flex-1 truncate font-medium">${tag.name}</span>
-        <span class="shrink-0 text-sm t-muted">${isDormant(tag) ? "dormant · " : ""}${count}</span>
-        <span class="text-xl leading-none t-muted transition-transform group-open:rotate-90">›</span>
+      <summary class="flex min-h-[var(--ui-row,52px)] cursor-pointer list-none items-center gap-3 px-[var(--ui-gutter,16px)] hover:bg-[var(--ui-wash)]" data-on:click="ravel.haptic('tap')">
+        ${swatchDot(`hsl(${tag.hue} 85% 62%)`, 12)}
+        <span class="min-w-0 flex-1 truncate ${k.body} font-medium ${k.ink}">${tag.name}</span>
+        <span class="shrink-0 ${k.small} ${k.mute}">${isDormant(tag) ? "dormant · " : ""}${count}</span>
+        <span class="${k.faint} transition-transform group-open:rotate-90">${glyph("chevronRight", "", 14)}</span>
       </summary>
-      <div class="space-y-3 px-4 pb-4">
-        <input data-bind:tagname${tag.id} maxlength="${NAME_MAX}" aria-label="Tag name" data-on:change="${action(ctx, "rename", { id: tag.id })}" class="t-field w-full rounded-xl border t-input px-3 py-2 font-semibold" />
-        <label class="flex items-center gap-3 text-xs t-muted">Color
-          <input type="range" min="0" max="${HUE_MAX}" data-bind:taghue${tag.id} data-on:change="${action(ctx, "recolor", { id: tag.id })}" class="flex-1 accent-[var(--accent)]" />
+      <div class="space-y-3 px-[var(--ui-gutter,16px)] pb-4">
+        <input data-bind:tagname${tag.id} maxlength="${NAME_MAX}" aria-label="Tag name" data-on:change="${action(ctx, "rename", { id: tag.id })}" class="tg-field w-full font-semibold ${k.body}" />
+        <label class="flex items-center gap-3 ${k.small} ${k.mute}">Color
+          <input type="range" min="0" max="${HUE_MAX}" data-bind:taghue${tag.id} data-on:change="${action(ctx, "recolor", { id: tag.id })}" class="tg-hue flex-1" />
         </label>
-        <label class="flex items-center justify-between gap-3 text-sm">Pin to the top
-          <input type="checkbox" class="t-switch" ${tag.pinned ? "checked" : ""} aria-label="Pin to the top" data-on:change="ravel.haptic('select'); ${action(ctx, "pin", { id: tag.id, on: js("el.checked ? 1 : 0") })}" />
+        <label class="flex items-center justify-between gap-3 ${k.body} ${k.ink}">Pin to the top
+          <input type="checkbox" class="tg-switch" ${tag.pinned ? "checked" : ""} aria-label="Pin to the top" data-on:change="ravel.haptic('select'); ${action(ctx, "pin", { id: tag.id, on: js("el.checked ? 1 : 0") })}" />
         </label>
         <div class="flex flex-wrap items-center gap-2">
-          ${others.length ? html`<select data-bind:tagmerge${tag.id} aria-label="Merge into" data-on:change="$tagmerge${tag.id} && confirm('Merge this tag into the one you picked?') ? ${action(ctx, "merge", { id: tag.id })} : $tagmerge${tag.id} = ''" class="t-pill rounded-full border t-input px-3 py-1.5 text-sm">
+          ${others.length ? html`<select data-bind:tagmerge${tag.id} aria-label="Merge into" data-on:change="$tagmerge${tag.id} && confirm('Merge this tag into the one you picked?') ? ${action(ctx, "merge", { id: tag.id })} : $tagmerge${tag.id} = ''" class="tg-field ${k.small}">
             <option value="">Merge into…</option>
             ${others.map((other) => html`<option value="${other.id}">${tagLabel(other)}</option>`)}
           </select>` : ""}
-          <button type="button" data-on:click="confirm('Delete this tag? Its items stay, just untagged.') && (ravel.haptic('warning'), ${action(ctx, "remove", { id: tag.id })})" class="ml-auto text-sm t-accent">Delete</button>
+          <button type="button" data-on:click="confirm('Delete this tag? Its items stay, just untagged.') && (ravel.haptic('warning'), ${action(ctx, "remove", { id: tag.id })})" class="ml-auto ${k.small} font-medium ${k.bad}">Delete</button>
         </div>
       </div>
     </details>`;
@@ -97,12 +104,13 @@ function row(ctx: Ctx, tag: ReturnType<typeof listTags>[number], others: typeof 
 export default (ctx: Ctx) => {
   const tags = listTags();
   return html`
+    ${styles(import.meta.resolve("./tags.css"))}
     <div class="space-y-4" data-signals="${JSON.stringify({ newtag: "", ...initialValues(settings) })}">
-      ${tags.length ? html`<div class="t-group">${tags.map((tag) => row(ctx, tag, tags.filter((other) => other.id !== tag.id)))}</div>`
-        : html`<div class="t-group-lined p-4 text-sm t-muted">No tags yet. Add one, or Claude will suggest some overnight.</div>`}
+      ${tags.length ? group(tags.map((tag) => row(ctx, tag, tags.filter((other) => other.id !== tag.id))))
+        : emptyCard({ title: "No tags yet", text: "Add one, or Claude will suggest some overnight.", icon: "tag" })}
       <form data-on:submit__prevent="ravel.haptic('success'); ${action(ctx, "add")}" class="flex gap-2">
-        <input data-bind:newtag maxlength="${NAME_MAX}" placeholder="New tag…" class="t-pill min-w-0 flex-1 rounded-full border t-input px-4 py-2.5" />
-        <button class="t-pill rounded-full t-accent-bg px-5 py-2.5 font-semibold">Add</button>
+        <input data-bind:newtag maxlength="${NAME_MAX}" placeholder="New tag…" aria-label="New tag" class="tg-field tg-pill min-w-0 flex-1 ${k.body}" />
+        <button class="border-0 bg-transparent p-0">${button({ kind: "primary", label: "Add", icon: "plus" })}</button>
       </form>
       ${settingsPanel(ctx, settings, "Limits")}
     </div>`;
