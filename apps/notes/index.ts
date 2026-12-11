@@ -8,7 +8,9 @@ import * as notes from "./db.ts";
 import { listTags, queueSweep, tagLabel, tagsOf, toggleTag } from "@app/tags/api.ts";
 import { composeButtons, editor, leftBar } from "./view.ts";
 import { bar } from "@ravel/nav.ts";
-import { richScript, richSignals } from "@app/design-system/api.ts";
+import { screen } from "@ravel/ui/base.ts";
+import { richScript, richSignals } from "@ravel/ui/rich_field.ts";
+import { largeTitle } from "@ravel/ui/phone.ts";
 
 const CLIENT = new URL("./notes.client.ts", import.meta.url);
 const ID = /^[a-z][a-z0-9]*$/;
@@ -81,6 +83,7 @@ function toItem(note: notes.Note) {
   };
 }
 
+const FRAME = { kind: "desktop", bg: "wash", inline: true } as const; // inline keeps the palette and scale inside the site frame
 const NOTE_ID = /^[a-z][a-z0-9]*$/;
 const blankNote = (at: number) => ({ body: "", auto: "", pinned: false, trashed: false, updated: at, tags: [] });
 
@@ -97,20 +100,23 @@ export default async (ctx: Ctx) => {
   // A morphed-in <script> doesn't run, so a changed version makes the page evaluate the new one and redraw.
   const rerun = `(0, eval)(document.getElementById('notes-view').textContent); $_build = ${clientVersion(CLIENT)}`;
   const restoreView = noteId ? `$open = '${noteId}'` : inApp ? "$open = ''" : "const saved = notesView.savedView($_notes); $view = saved.view; $open = saved.open";
-  const header = noteId ? bar({}) : bar({ title: "Notes" });
+  // The app draws its own title in the native bar; a browser gets a large title that gives way to the open note on a phone.
+  const header = inApp || noteId ? bar({}) : html`<div class="max-md:pr-14" data-class="{'max-md:hidden': $open}">${largeTitle("Notes")}</div>`;
   return html`
     ${await clientScript(CLIENT, { id: "notes-view" })}
     ${await richScript()}
     ${styles(import.meta.resolve("./notes.css"))}
-    <section class="notes-page t-stagger space-y-3" ${state("_notes", items)} data-signals__ifmissing="${signals}">
+    ${screen({ ...FRAME, children: html`
+    <section class="notes-page space-y-4${inApp && !noteId ? " notes-app-list" : ""}" ${state("_notes", items)} data-signals__ifmissing="${signals}">
       <div hidden data-init="${rerun}"></div>
       <div data-init="${restoreView}" ${inApp ? "" : html`data-effect="notesView.saveView($open, $view)"`}></div>
       ${header}
-      <div class="grid gap-4 md:grid-cols-[20rem_minmax(0,1fr)]">
+      <div class="grid items-start gap-5 md:grid-cols-[22rem_minmax(0,1fr)]">
         <div class="min-w-0" data-class="{hidden: $open, 'md:block': $open}">${leftBar(tags)}</div>
         <div class="min-w-0" data-class="{hidden: !$open, 'md:block': !$open}">${editor(ctx, tags, Boolean(noteId))}</div>
       </div>
     </section>
+    ` })}
     ${composeButtons()}
   `;
 };

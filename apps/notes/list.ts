@@ -1,7 +1,12 @@
 // The notes list in the browser (bundled by notes.client.ts as `notesView`): rendering, filtering and editing the open note.
 import { dateGroup, firstLineLong, isBlank, longDate, notePreview, noteTitle, shortDate, splitBody } from "./format.ts";
-import { escapeHtml, list, section } from "@app/design-system/api.ts";
-import { countTag, itemHasTag, itemNoTags, itemTagNames, matchesTag, type PickedTag, pickTag } from "../../lib/tag-pick.ts";
+import { html } from "@ravel/html.ts";
+import { k } from "@ravel/ui/base.ts";
+import { chip } from "@ravel/ui/controls.ts";
+import { icon } from "@ravel/ui/icons.ts";
+import { group, row as listRow, sectionLabel } from "@ravel/ui/list.ts";
+import { emptyCard } from "@ravel/ui/sections.ts";
+import { countTag, itemHasTag, itemNoTags, itemTagNames, matchesTag, type PickedTag, pickTag, tagsOf } from "../../lib/tag-pick.ts";
 
 /** A note as the page holds it in `$_notes` (see `toItem` in index.ts). */
 export type NoteItem = {
@@ -44,7 +49,7 @@ const shown = (note: NoteItem) => !note.gone && !isBlank(note.body);
 export function dropBlank(notes: Notes, id: string) {
   if (!id || field(notes, id, "body") === undefined) return false;
   const note = notes[id];
-  if (!isBlank(note.body) || note.pinned || note.trashed || note.tags?.length) return false;
+  if (!isBlank(note.body) || note.pinned || note.trashed || tagsOf(note).length) return false;
   note.gone = true;
   return Boolean(note.sent);
 }
@@ -69,7 +74,7 @@ export function addTitle(notes: Notes, open: string) {
 export const CHECKLIST_TAG = "Checklist";
 
 export function isChecklist(notes: Notes, id: string) {
-  return typeof notes[id] === "object" && Boolean(notes[id].tags?.some((tag) => tag.label === CHECKLIST_TAG));
+  return typeof notes[id] === "object" && tagsOf(notes[id]).some((tag) => tag.label === CHECKLIST_TAG);
 }
 
 /** The text with every ticked box (`- [x]`) cleared; the rest is untouched. */
@@ -125,20 +130,19 @@ export function tagValue(notes: Notes, id: string) {
   return itemTagNames(notes[id]);
 }
 
-const PIN_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-4 top-3.5 size-3.5 opacity-70" aria-label="Pinned"><path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>`;
-
-/** `gutter`: the list has pinned notes, so every title leaves room for the pin icon, like iOS Notes. */
-function row(id: string, note: NoteItem, open: string, now: Date, gutter: boolean, withTags: boolean) {
+/** One note in the list: title, then date and the first line of text, a pin when pinned, and tag chips when a tag filter is on. */
+function row(id: string, note: NoteItem, open: string, now: Date, withTags: boolean) {
   const { title, text } = splitBody(note.body);
   const written = note.auto && firstLineLong(note.body) ? note.auto : "";
   const heading = written || noteTitle(title);
   const preview = notePreview(written ? note.body : text);
-  return `<a href="/notes/${id}" data-on:click="ravel.haptic('tap'); evt.preventDefault(); $open = '${id}'" class="notes-row block w-full min-w-0 py-3 ${gutter ? "pl-11" : "pl-4"} pr-4 text-left ${id === open ? "t-active" : "t-hover"}">
-    ${note.pinned ? PIN_ICON : ""}
-    <div class="truncate font-semibold">${escapeHtml(heading)}</div>
-    <div class="flex gap-2 text-sm opacity-70"><span class="shrink-0">${escapeHtml(shortDate(new Date(note.updated), now))}</span><span class="truncate">${escapeHtml(preview)}</span></div>
-    ${withTags && note.tags?.length ? `<div class="mt-1 flex flex-wrap gap-1">${note.tags.map((tag) => `<span class="rounded-full t-pill t-accent-tint px-2.5 py-0.5 text-[11px] font-medium">${escapeHtml(tag.label)}</span>`).join("")}</div>` : ""}
-  </a>`;
+  const line = listRow({
+    title: heading,
+    sub: html`<span class="font-medium">${shortDate(new Date(note.updated), now)}</span> ${preview}`,
+    trail: note.pinned ? icon("pin", k.accent, 14) : undefined,
+    children: withTags && tagsOf(note).length ? tagsOf(note).map((tag) => chip({ label: tag.label, size: "sm" })) : undefined,
+  });
+  return html`<a href="/notes/${id}" data-on:click="ravel.haptic('tap'); evt.preventDefault(); $open = '${id}'" class="block no-underline ${id === open ? "bg-[var(--ui-accent-soft)]" : "hover:bg-[var(--ui-wash)]"}">${line}</a>`;
 }
 
 export function listHTML(notes: Notes, view: string, q: string, open: string, now = new Date(), tag: string | number = "all") {
@@ -147,16 +151,15 @@ export function listHTML(notes: Notes, view: string, q: string, open: string, no
     .filter(([id, note]) => ID.test(id) && shown(note) && inView(note, view) && matches(note, query, tag))
     .sort(([, a], [, b]) => Number(b.pinned) - Number(a.pinned) || b.updated - a.updated);
   if (!found.length) {
-    const empty = query ? "No results." : view === "trash" ? "Nothing deleted." : "No notes yet.";
-    return `<p class="px-3 t-muted">${empty}</p>`;
+    const empty = query ? { title: "No results", text: "Try another word.", icon: "search" as const } : view === "trash" ? { title: "Nothing deleted", text: "Deleted notes stay here for 30 days.", icon: "trash" as const } : { title: "No notes yet", text: "Tap the new note button to write one.", icon: "edit" as const };
+    return emptyCard(empty).value;
   }
-  const gutter = found.some(([, note]) => note.pinned);
-  const groups = new Map<string, string[]>();
+  const groups = new Map<string, ReturnType<typeof row>[]>();
   for (const [id, note] of found) {
     const label = note.pinned ? PINNED : query ? "Results" : dateGroup(new Date(note.updated), now);
-    groups.set(label, [...(groups.get(label) ?? []), row(id, note, open, now, gutter, tag !== "all")]);
+    groups.set(label, [...(groups.get(label) ?? []), row(id, note, open, now, tag !== "all")]);
   }
-  return [...groups].map(([label, rows]) => section(label, list(rows)).value).join("");
+  return [...groups].map(([label, rows]) => html`${sectionLabel(label)}${group(rows)}`.value).join("");
 }
 
 export function editedAt(notes: Notes, open: string) {

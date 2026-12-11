@@ -1,10 +1,10 @@
 # chats
 
-`/chats`: past chats from `chats/*.jsonl`, styled like iOS. `page.ts` is the route (a plain wide page with a back link to Home, outside the Settings frame) and slots in `index.ts`, the list itself.
+`/chats`: past chats from `chats/*.jsonl`, built from RavelUI. `page.ts` is the route (a `screen({ inline: true })` page with a large title) and slots in `index.ts`, the list itself.
 
-- **Hero** (`hero.ts`): this week vs last, messages sent, active time, cost, a 12-week heatmap of messages per day (hover or tap a day for the chats you wrote in; tap one to open it), and the page's one ⋮ menu (Refresh, Ask AI).
-- **List** (`list.ts`): a search box (title, summary and the start of the chat's text) and a funnel dropdown (All, Pinned, Changed the site, Had an error, each tag, System, Hidden). Rows sit in flat `t-group`s under Pinned, Today, Yesterday, This week, then a group per month. A row shows title, summary (or last reply), time, and chips for its tag and the apps it changed. Rows come from `apps/design-system/row-actions.ts`: on a phone tap opens the chat in the `ai` panel and swipes give Pin, Tag (chips slide open), Ask AI, Hide; with a mouse the same list is a ⋮ on the row, and tap picks the chat for the preview card.
-- **Aside** (`preview.ts`, `hero.ts`): while no chat is picked, bars for the apps chats changed most; when one is picked, a card with the first ask, last reply, facts, toggle chips for its tags, Continue, and its ⋮ menu (Pin, Ask AI, Hide).
+- **Hero** (`hero.ts`): a `panel` with `statRow` (this week vs last, messages sent, active time, cost), a 12-week heatmap of messages per day (each day with chats is a `menu`: a sheet on a phone, a popover on a computer; pick a chat to open it), and the page's one ⋮ `menu` (Refresh, Ask AI).
+- **List** (`list.ts`): a search box (title, summary and the start of the chat's text) and a filter `menu` (All, Pinned, Changed the site, Had an error, each tag, System, Hidden, each with its count). Rows are `swipeRow`s in a `swipeList` under `sectionLabel`s: Pinned, Today, Yesterday, This week, then a group per month. A row shows title, summary (or last reply), time, and chips for its tags and the apps it changed. On a phone tap opens the chat in the `ai` panel and swipes give Pin, Tag (chips slide open), Ask AI, Hide; with a mouse the same list is a ⋮ on the row, and tap picks the chat for the preview card.
+- **Aside** (`preview.ts`, `hero.ts`): while no chat is picked, `barRow`s for the apps chats changed most; when one is picked, a card with the first ask, last reply, facts, toggle chips for its tags, Continue, and its ⋮ menu (Pin, Ask AI, Hide).
 - Filtering is in the browser (`chats.client.ts`, `convView.show` per row, `data-show`); pin, hide and tag are actions in `index.ts`.
 - `usage-log.ts`: reads `usage/*.jsonl` (entries, totals, per-day sums).
 - `stats.ts`: reads each chat once per change (`analyze`): messages sent, apps changed (from Edit/Write tool lines), active minutes (gaps over 5 minutes don't count), errors (a "Stopped." is not one), per-day counts; cost comes from `usage/` (`kind: chat`).
@@ -19,4 +19,4 @@
 ## For whoever merges updates
 
 - `api.ts` is the contract with other apps (assistant): keep its names and shapes, or update every caller.
-- Requires `tags`, `settings` (`enabledJobs`) and `design-system`.
+- Requires `tags` and `settings` (`enabledJobs`).
