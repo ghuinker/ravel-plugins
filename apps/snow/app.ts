@@ -9,6 +9,7 @@ export const plugs = {
     { id: "powder", label: "Powder alerts", hint: "When a big storm is forecast for one of your resorts in the next 24 hours (the amount is set in Settings → Snow).", fallback: true },
   ] satisfies NotificationSpec[],
   settings: "./settings",
+  home: "./home",
 };
 
 export default app({

@@ -1,5 +1,6 @@
 // Pieces the overview and the resort page share: day tiles, the cold gauge against the baseline, the verdict line and a plain row.
 import { html } from "@ravel/html.ts";
+import { row as uiRow } from "@ravel/ui/list.ts";
 import { addDays } from "../../lib/time.ts";
 import { inches } from "./charts.ts";
 import type { Snapshot } from "./snapshot.ts";
@@ -15,14 +16,14 @@ export const degrees = (low: number | null, high: number | null) => (low === nul
 export const dateText = (day: string) => MONTH_DAY.format(new Date(`${day}T12:00:00Z`));
 export const tripDates = (start: string, end: string) => (start === end ? dateText(start) : `${dateText(start)} – ${start.slice(0, 7) === end.slice(0, 7) ? end.slice(8).replace(/^0/, "") : dateText(end)}`);
 
-/** A plain row for inside `list()`: a title and note on the left, a value on the right. */
-export function row(title: string, note: string, value: Html | string = "", extra: Html | "" = ""): Html {
-  return html`<div class="sn-row"><div class="min-w-0 flex-1"><div class="sn-row-title">${title}</div>${note ? html`<div class="sn-row-note t-muted">${note}</div>` : ""}${extra}</div>${value ? html`<div class="sn-row-value">${value}</div>` : ""}</div>`;
+/** A RavelUI row for inside a group: a title and note on the left, a value on the right, anything under the note. */
+export function row(title: Html | string, note: Html | string, value: Html | string = "", extra: Html | "" = ""): Html {
+  return uiRow({ title, sub: note || undefined, trail: value || undefined, children: extra || undefined });
 }
 
 export function dayTile(day: DayOutlook, best: boolean): Html {
   return html`<div class="sn-dayt ${best ? "sn-best" : ""}">
-    <div class="sn-dayt-top"><span class="sn-dayt-name">${cap(WEEKDAY_SHORT.format(new Date(`${day.day}T12:00:00Z`)))}</span><span class="text-[11px] t-muted">${day.snow >= 0.5 ? `${inches(day.snow)} new` : ""}</span></div>
+    <div class="sn-dayt-top"><span class="sn-dayt-name">${cap(WEEKDAY_SHORT.format(new Date(`${day.day}T12:00:00Z`)))}</span><span class="text-[11px] sn-mute">${day.snow >= 0.5 ? `${inches(day.snow)} new` : ""}</span></div>
     <div class="sn-dayt-label">${day.label}</div>
     <div class="sn-dayt-meta">${degrees(day.lo, day.hi)}</div>
   </div>`;
@@ -32,7 +33,7 @@ export function dayTile(day: DayOutlook, best: boolean): Html {
 export function partTile(part: DayPart): Html {
   const range = part.lo === null || part.hi === null ? "" : Math.round(part.lo) === Math.round(part.hi) ? `${Math.round(part.lo)}°` : degrees(part.lo, part.hi);
   return html`<div class="sn-dayt">
-    <div class="sn-dayt-top"><span class="sn-dayt-name">${part.name}</span><span class="text-[11px] t-muted">${part.span}</span></div>
+    <div class="sn-dayt-top"><span class="sn-dayt-name">${part.name}</span><span class="text-[11px] sn-mute">${part.span}</span></div>
     <div class="sn-dayt-label">${range}</div>
     <div class="sn-dayt-meta">${[part.sky, part.snow >= 0.1 ? `${inches(part.snow)} new` : "", `gusts ${Math.round(part.gust)}`].filter(Boolean).join(" · ")}</div>
   </div>`;

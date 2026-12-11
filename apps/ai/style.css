@@ -8,7 +8,7 @@ button:disabled { cursor: not-allowed; }
 @keyframes think-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 /* Closed, the panel stays laid out but hidden; the button in the top bar (chatButton in api.ts) opens it. */
 #claude-wrap:not(:has(#claude-panel.open)) { pointer-events: none; visibility: hidden; transition: visibility 0s .35s; } /* hidden once the close animation ends, so the empty box over the page isn't a layer on top of it */
-#claude-panel { position: relative; --w: min(calc(100vw - 1.5rem), 32rem); width: var(--w); height: min(70vh, calc(100vh - 6.5rem)); border-radius: 1rem; overflow: hidden; visibility: hidden; opacity: 0; scale: .94; transform-origin: top right;
+#claude-panel { position: relative; background: var(--ui-card); color: var(--ui-ink); border: 1px solid var(--ui-line); box-shadow: 0 8px 28px rgba(var(--ui-shadow, 0 0 0), .16); --w: min(calc(100vw - 1.5rem), 32rem); width: var(--w); height: min(70vh, calc(100vh - 6.5rem)); border-radius: calc(var(--ui-card-r, 14px) + 2px); overflow: hidden; visibility: hidden; opacity: 0; scale: .94; transform-origin: top right;
   transition: opacity .25s, scale .35s cubic-bezier(.32,.72,0,1), visibility 0s .35s, box-shadow .3s; }
 #claude-panel.open { visibility: visible; opacity: 1; scale: 1; box-shadow: 0 16px 48px rgb(0 0 0 / .2); transition: opacity .25s, scale .35s cubic-bezier(.32,.72,0,1), visibility 0s; }
 #claude-close { display: none; }
@@ -26,12 +26,12 @@ button:disabled { cursor: not-allowed; }
 }
 #claude-content { display: flex; flex-direction: column; height: 100%; width: 100%; }
 #claude-content ravel-chat { flex: 1; }
-#claude-panel ravel-chat { --ravel-chat-accent: var(--accent); --ravel-chat-on-accent: var(--accent-ink); }
-#claude-panel .ravel-chat-bar { border-color: var(--border); }
-#claude-panel .ravel-chat-tab:not([data-current]) { background: var(--skeleton); color: var(--muted); }
-#claude-panel .ravel-chat-row { border-color: var(--border); background: var(--input); border-radius: .75rem; }
-#claude-panel .ravel-chat-popup { border-color: var(--border); background: var(--card); color: var(--ink); }
-#claude-panel .ravel-chat-suggestion { border-color: var(--border); background: var(--chip); }
+#claude-panel ravel-chat { --ravel-chat-accent: var(--ui-accent); --ravel-chat-on-accent: #fff; }
+#claude-panel .ravel-chat-bar { border-color: var(--ui-line); }
+#claude-panel .ravel-chat-tab:not([data-current]) { background: var(--ui-wash); color: var(--ui-mute); }
+#claude-panel .ravel-chat-row { border-color: var(--ui-line); background: var(--ui-card); border-radius: .75rem; }
+#claude-panel .ravel-chat-popup { border-color: var(--ui-line); background: var(--ui-card); color: var(--ui-ink); }
+#claude-panel .ravel-chat-suggestion { border-color: var(--ui-line); background: var(--ui-chip); }
 #claude-panel .ravel-chat-log::-webkit-scrollbar { width: 8px; }
 #claude-panel .ravel-chat-log::-webkit-scrollbar-thumb { border-radius: 4px; background: color-mix(in srgb, currentColor 25%, transparent); }
 #claude-offline { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; padding: 1.25rem; text-align: center; }
@@ -57,10 +57,10 @@ button:disabled { cursor: not-allowed; }
 /* Empty chat: the recent chats (`chat.empty` in main.ts). */
 #claude-panel .ravel-chat-empty-recent { max-width: none; }
 #claude-panel .ravel-chat-empty-recent .ravel-chat-menu-label { padding: 0 0.25rem 0.5rem; font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; text-transform: none; letter-spacing: normal; color: inherit; }
-/* One rounded group with no lines between rows, like t-group (the core draws the markup, so the classes can't be added). */
-#claude-panel .ravel-chat-empty-recent .ravel-chat-recent { gap: 0; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-card); overflow: hidden; }
+/* One rounded group with no lines between rows, like a RavelUI group (the core draws the markup, so the classes can't be added). */
+#claude-panel .ravel-chat-empty-recent .ravel-chat-recent { gap: 0; background: var(--ui-card); border: 1px solid var(--ui-line); border-radius: var(--ui-card-r,14px); overflow: hidden; }
 #claude-panel .ravel-chat-empty-recent .ravel-chat-recent-item { position: relative; border: 0; border-radius: 0; background: transparent; padding: 0.75rem 1rem; }
-#claude-panel .ravel-chat-empty-recent .ravel-chat-recent-item:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+#claude-panel .ravel-chat-empty-recent .ravel-chat-recent-item:hover { background: color-mix(in srgb, var(--ui-accent) 8%, transparent); }
 #claude-panel .ravel-chat-recent-item[hidden] { display: none; }
 /* Hover shows only the loop and greeting; the recent chats stay out until the panel opens, then fade up as it grows. */
 #claude-panel:not(.open) .ravel-chat-empty-recent { display: none; }
@@ -70,14 +70,14 @@ button:disabled { cursor: not-allowed; }
 #claude-panel .ravel-chat-empty-recent .ravel-chat-date { display: none; }
 
 /* Markdown tables in replies: the core draws bare <table>s, which Tailwind's reset leaves borderless. */
-#claude-panel .ravel-chat-entry table { display: block; max-width: 100%; overflow-x: auto; border-collapse: separate; border-spacing: 0; margin: 0.5rem 0; font-size: 0.85em; border: 1px solid var(--border); border-radius: 0.5rem; }
-#claude-panel .ravel-chat-entry th, #claude-panel .ravel-chat-entry td { padding: 0.35rem 0.6rem; text-align: left; vertical-align: top; border-top: 1px solid var(--border); }
-#claude-panel .ravel-chat-entry th { background: var(--chip); font-weight: 600; border-top: 0; }
-#claude-panel .ravel-chat-entry td + td, #claude-panel .ravel-chat-entry th + th { border-left: 1px solid var(--border); }
+#claude-panel .ravel-chat-entry table { display: block; max-width: 100%; overflow-x: auto; border-collapse: separate; border-spacing: 0; margin: 0.5rem 0; font-size: 0.85em; border: 1px solid var(--ui-line); border-radius: 0.5rem; }
+#claude-panel .ravel-chat-entry th, #claude-panel .ravel-chat-entry td { padding: 0.35rem 0.6rem; text-align: left; vertical-align: top; border-top: 1px solid var(--ui-line); }
+#claude-panel .ravel-chat-entry th { background: var(--ui-chip); font-weight: 600; border-top: 0; }
+#claude-panel .ravel-chat-entry td + td, #claude-panel .ravel-chat-entry th + th { border-left: 1px solid var(--ui-line); }
 
-/* The chat's ⋮ matches every other menu on the site (apps/design-system/kebab.ts): an accent ellipsis in a circle. The built-in SVG is hidden and the icon drawn with a mask. */
-#claude-panel .ravel-chat-menu-button { color: var(--accent); }
-#claude-panel .ravel-chat-menu-button:hover, #claude-panel .ravel-chat-menu-button[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+/* The chat's ⋮ matches the RavelUI menu trigger: an accent ellipsis in a circle. The built-in SVG is hidden and the icon drawn with a mask. */
+#claude-panel .ravel-chat-menu-button { color: var(--ui-accent); }
+#claude-panel .ravel-chat-menu-button:hover, #claude-panel .ravel-chat-menu-button[aria-expanded="true"] { background: color-mix(in srgb, var(--ui-accent) 16%, transparent); }
 #claude-panel .ravel-chat-menu-button svg { display: none; }
 #claude-panel .ravel-chat-menu-button::before {
   content: ""; display: block; width: 1.5rem; height: 1.5rem; background: currentColor;

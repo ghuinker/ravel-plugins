@@ -1,6 +1,6 @@
 // One resort as an app page: the map on top (tap it for the full-screen map), then a sheet of lists: how skiing is today, the days ahead, getting there, the mountain, your own history and the snow story.
 import { html, raw } from "@ravel/html.ts";
-import { chartOnly, disclosure, list, nothing, section, stats } from "@app/design-system/api.ts";
+import { card, chartOnly, disclosure, figures, nothing, rowGroup, sect } from "./ui.ts";
 import { addDays } from "../../lib/time.ts";
 import { midFt, type Band } from "./db.ts";
 import { dayBars, hourBars, inches, ring, seasonLines, type Hour } from "./charts.ts";
@@ -45,15 +45,15 @@ function modelsBody(snap: Snapshot): Html {
   const found = new Map(snap.models.map((row) => [`${row.day}|${row.model}`, row.snow_in]));
   if (!snap.models.length) return nothing("No model forecasts yet.");
   const scale = Math.max(1, ...snap.models.map((row) => row.snow_in));
-  const header = html`<span></span>${days.map((day) => html`<span class="sn-mh t-muted">${dayOf(day)}</span>`)}`;
+  const header = html`<span></span>${days.map((day) => html`<span class="sn-mh sn-mute">${dayOf(day)}</span>`)}`;
   const rows = MODELS.map((model) => html`<span class="sn-ml">${model.label}</span>${days.map((day) => {
     const value = found.get(`${day}|${model.id}`);
-    return value === undefined ? html`<span class="sn-cell t-muted">–</span>` : html`<span class="sn-cell" style="--a:${Math.min(1, value / scale).toFixed(2)}">${Math.round(value * 10) / 10}</span>`;
+    return value === undefined ? html`<span class="sn-cell sn-mute">–</span>` : html`<span class="sn-cell" style="--a:${Math.min(1, value / scale).toFixed(2)}">${Math.round(value * 10) / 10}</span>`;
   })}`);
   const mean = html`<span class="sn-ml">Range</span>${days.map((day) => {
     const values = MODELS.flatMap((model) => found.get(`${day}|${model.id}`) ?? []);
     const { min, max } = spread(values);
-    return html`<span class="sn-cell sn-range t-muted">${values.length ? (max - min < 0.5 ? inches(max) : `${Math.round(min)}–${Math.round(max)}`) : "–"}</span>`;
+    return html`<span class="sn-cell sn-range sn-mute">${values.length ? (max - min < 0.5 ? inches(max) : `${Math.round(min)}–${Math.round(max)}`) : "–"}</span>`;
   })}`;
   return html`<div class="sn-models" style="--n:${MODEL_DAYS}">${header}${rows}${mean}</div>`;
 }
@@ -65,8 +65,8 @@ function packBody(snap: Snapshot): Html {
   return html`<div class="sn-pack">
     ${ring(pack.percent, pack.percent === null ? "–" : `${pack.percent}%`)}
     <div class="sn-packnums">
-      ${pack.depth !== null ? html`<div><b>${Math.round(pack.depth)}″</b> <span class="t-muted">deep</span></div>` : ""}
-      ${pack.swe !== null ? html`<div><b>${pack.swe}″</b> <span class="t-muted">of water</span></div>` : ""}
+      ${pack.depth !== null ? html`<div><b>${Math.round(pack.depth)}″</b> <span class="sn-mute">deep</span></div>` : ""}
+      ${pack.swe !== null ? html`<div><b>${pack.swe}″</b> <span class="sn-mute">of water</span></div>` : ""}
     </div></div>`;
 }
 
@@ -79,7 +79,7 @@ function bandsBody(snap: Snapshot): Html {
     const wind = now?.wind_mph != null ? `wind ${Math.round(now.wind_mph)} mph` : "";
     const detail = [feetText(feet), wind, next24 > 0 ? `${inches(next24)} in 24h` : ""].filter(Boolean).join(" · ");
     return html`<div class="sn-mk" style="top:${MARKER_TOP[band]}">
-      <div class="sn-mk-text"><div class="sn-mk-name">${BAND_LABEL[band]}</div><div class="sn-mk-detail t-muted">${detail}</div></div>
+      <div class="sn-mk-text"><div class="sn-mk-name">${BAND_LABEL[band]}</div><div class="sn-mk-detail sn-mute">${detail}</div></div>
       <span class="sn-mk-line"></span><b class="sn-mk-temp">${!now || now.temp_f === null ? "–" : `${Math.round(now.temp_f)}°`}</b><span class="sn-mk-dot"></span>
     </div>`;
   });
@@ -99,13 +99,12 @@ function reportBody(snap: Snapshot): Html {
     { label: "Last 48 hours", big: inchesOrNull(report.in48) }, { label: "Season total", big: inchesOrNull(report.seasonIn) },
   ];
   if (items.every((item) => item.big === null)) return nothing("The resort's page didn't report any numbers.");
-  return stats(items.map((item) => ({ label: item.label, big: html`${item.big ?? "–"}` })));
+  return figures(items.map((item) => ({ label: item.label, value: item.big ?? "–" })));
 }
 
 
 const temp = (value: number | null) => (value === null ? "–" : `${Math.round(value)}°`);
 const chartBox = (body: Html) => html`<div class="sn-chartbox">${body}</div>`;
-const card = (body: Html, cls = "") => html`<div class="t-widget sn-pad ${cls}">${body}</div>`;
 
 /** Hour by hour for one ski day, 8am to 4pm: temperature, gusts and snow. */
 function hourStrip(snap: Snapshot): Html | "" {
@@ -114,8 +113,8 @@ function hourStrip(snap: Snapshot): Html | "" {
   const hours = snap.hours.filter((row) => row.time.startsWith(day) && Number(row.time.slice(11, 13)) >= 8 && Number(row.time.slice(11, 13)) <= 16);
   if (!hours.length) return "";
   const label = (time: string) => { const hour = Number(time.slice(11, 13)); return `${(hour + 11) % 12 + 1}${hour < 12 ? "a" : "p"}`; };
-  return html`<div class="sn-hours" role="list">${hours.map((hour) => html`<div class="sn-h" role="listitem"><span class="sn-h-t t-muted">${label(hour.time)}</span><b>${temp(hour.temp_f)}</b><span class="sn-h-w t-muted">${hour.gust_mph === null ? "" : Math.round(hour.gust_mph)}</span><span class="sn-h-s">${hour.snow_in >= 0.05 ? inches(hour.snow_in) : ""}</span></div>`)}</div>
-    <div class="sn-h-key t-muted"><span>Temp</span><span>Gusts mph</span></div>`;
+  return html`<div class="sn-hours" role="list">${hours.map((hour) => html`<div class="sn-h" role="listitem"><span class="sn-h-t sn-mute">${label(hour.time)}</span><b>${temp(hour.temp_f)}</b><span class="sn-h-w sn-mute">${hour.gust_mph === null ? "" : Math.round(hour.gust_mph)}</span><span class="sn-h-s">${hour.snow_in >= 0.05 ? inches(hour.snow_in) : ""}</span></div>`)}</div>
+    <div class="sn-h-key sn-mute"><span>Temp</span><span>Gusts mph</span></div>`;
 }
 
 /** How skiing is today (or tomorrow, or this weekend): the parts of the day, how cold, hour by hour. */
@@ -125,26 +124,26 @@ function todaySection(snap: Snapshot): Html {
   const best = weekend?.best;
   const tiles = focus ? focus.parts.map(partTile) : (weekend?.days ?? []).map((day) => dayTile(day, day.day === best?.day));
   const arrive = arrivalLine(snap);
-  return section(title, html`<div class="t-widget sn-pad sn-today">
-    ${tiles.length ? html`<div class="sn-dayts">${tiles}</div>` : html`<p class="text-sm t-muted">The weekend isn't in the forecast yet.</p>`}
+  return sect(title, card(html`
+    ${tiles.length ? html`<div class="sn-dayts">${tiles}</div>` : html`<p class="text-sm sn-mute">The weekend isn't in the forecast yet.</p>`}
     ${coldBlock(feelsFor(snap), snap)}
     ${hourStrip(snap)}
-    <div class="sn-arrive"><b>${arrive.text}</b><span class="t-muted">${arrive.note}</span></div>
-  </div>`);
+    <div class="sn-arrive"><b>${arrive.text}</b><span class="sn-mute">${arrive.note}</span></div>
+  `, "sn-today"));
 }
 
 /** The days ahead, one row each: what skiing is like, snow and temperatures. */
 function daysSection(snap: Snapshot): Html | "" {
   if (!snap.outlook.length) return "";
   const best = snap.best?.day;
-  return section("Next days", list(snap.outlook.slice(0, 7).map((day) => row(day.day === snap.today ? "Today" : `${dayOf(day.day, true)} ${dateText(day.day)}`, day.label,
-    html`<span class="${day.day === best ? "t-accent font-semibold" : ""}">${day.snow >= 0.1 ? html`<b>${inches(day.snow)}</b> ` : ""}<span class="t-muted">${day.hi !== null && day.lo !== null ? `${Math.round(day.hi)}°/${Math.round(day.lo)}°` : ""}</span></span>`))));
+  return sect("Next days", rowGroup(snap.outlook.slice(0, 7).map((day) => row(day.day === snap.today ? "Today" : `${dayOf(day.day, true)} ${dateText(day.day)}`, day.label,
+    html`<span class="${day.day === best ? "sn-accent font-semibold" : ""}">${day.snow >= 0.1 ? html`<b>${inches(day.snow)}</b> ` : ""}<span class="sn-mute">${day.hi !== null && day.lo !== null ? `${Math.round(day.hi)}°/${Math.round(day.lo)}°` : ""}</span></span>`))));
 }
 
 /** Where to park (price on the right, the rule under it), the road to check, and the map saved on the device. */
 function gettingSection(snap: Snapshot, map: RunMap | null): Html {
   const { resort, lots } = snap;
-  const link = (href: string, title: string, note: string, value: string) => html`<a class="sn-row sn-row-link" href="${href}" target="_blank" rel="noopener" data-on:click="ravel.haptic('tap')"><div class="min-w-0 flex-1"><div class="sn-row-title">${title}</div><div class="sn-row-note t-muted">${note}</div></div><div class="sn-row-value t-accent">${value}</div></a>`;
+  const link = (href: string, title: string, note: string, value: string) => html`<a href="${href}" target="_blank" rel="noopener" data-on:click="ravel.haptic('tap')" class="block text-inherit no-underline">${row(title, note, html`<span class="sn-accent">${value}</span>`)}</a>`;
   const rows: Html[] = [
     ...lots.map((lot) => row(lot.name, lot.note, html`<span class="${/^free/i.test(lot.price) ? "sn-free" : ""}">${lot.price}</span>`)),
   ];
@@ -154,8 +153,8 @@ function gettingSection(snap: Snapshot, map: RunMap | null): Html {
   ];
   const trip = snap.nextTrip && daysUntil(snap.nextTrip, snap.today) <= AUTO_SAVE_DAYS;
   const box = map ? mapBox(map) : null;
-  const offline = box ? [html`<div class="sn-row sn-offline" data-slug="${resort.slug}" data-box="${box.join(",")}" data-auto="${trip ? "1" : "0"}" data-init="snowMap.offlineRow(el)"><div class="min-w-0 flex-1"><div class="sn-row-title">Map for no signal</div><div class="sn-row-note t-muted sn-offline-note">Not saved on this device yet</div></div><button type="button" class="sn-btn t-pill" data-on:click="snowMap.saveOffline(el); ravel.haptic('tap')">Save</button></div>`] : [];
-  return section("Getting there", list([rows, [...links, ...offline]].filter((part) => part.length)));
+  const offline = box ? [html`<div class="sn-offline" data-slug="${resort.slug}" data-box="${box.join(",")}" data-auto="${trip ? "1" : "0"}" data-init="snowMap.offlineRow(el)">${row("Map for no signal", html`<span class="sn-offline-note">Not saved on this device yet</span>`, html`<button type="button" class="sn-btn" data-on:click="snowMap.saveOffline(el); ravel.haptic('tap')">Save</button>`)}</div>`] : [];
+  return sect("Getting there", rowGroup(rows, links, offline));
 }
 
 /** Lifts and runs open, what the resort reports, the snowpack. */
@@ -168,12 +167,12 @@ function mountainSection(snap: Snapshot): Html {
   const rows: Html[] = [
     ...(share !== null ? [row(`${resort.runs_open} of ${resort.runs_total} runs open`, share < 0.01 ? "Not open yet" : `${Math.round(share * 100)}% of the mountain`, "", html`<div class="sn-bar"><span style="width:${share > 0 ? Math.max(2, Math.round(share * 100)) : 0}%"></span></div>`)] : []),
     ...(report && (report.baseIn !== null || report.in24 !== null || report.seasonIn !== null) ? [row("Reported by the resort", [report.baseIn !== null ? `${report.baseIn}″ base` : "", report.in24 !== null ? `${report.in24}″ in 24h` : "", report.in48 !== null ? `${report.in48}″ in 48h` : "", report.seasonIn !== null ? `${report.seasonIn}″ season` : ""].filter(Boolean).join(" · "))] : []),
-    ...(pack ? [row("Snowpack", `${pack.depth !== null ? `${Math.round(pack.depth)}″ deep · ` : ""}${pack.swe !== null ? `${pack.swe}″ of water` : ""}`, pack.percent === null ? "" : html`<b>${pack.percent}%</b> <span class="t-muted">of median</span>`)] : []),
+    ...(pack ? [row("Snowpack", `${pack.depth !== null ? `${Math.round(pack.depth)}″ deep · ` : ""}${pack.swe !== null ? `${pack.swe}″ of water` : ""}`, pack.percent === null ? "" : html`<b>${pack.percent}%</b> <span class="sn-mute">of median</span>`)] : []),
     row("Season", `${inches(totals.last7)} this week`, html`<b>${Math.round(totals.season)}″</b>`),
   ];
-  const lifts = snap.lifts.length ? html`<div data-signals="{snlifts: false}">${disclosure({ title: "Lifts", note: snap.chairs ? `Chairs ${snap.chairs.first} – ${snap.chairs.last}` : "", value: `'${open} of ${snap.lifts.length} open'`, open: "$snlifts", toggle: "$snlifts = !$snlifts", chevron: true,
-    body: html`<div class="sn-liftlist">${snap.lifts.map((lift) => html`<div class="sn-lift ${lift.open ? "" : "sn-lift-closed"}"><span class="sn-lift-name">${lift.name}</span><span class="sn-lift-state t-muted">${lift.open ? lift.hours || "Open" : "Closed"}</span></div>`)}</div>` })}</div>` : "";
-  return section("On the mountain", list([rows, ...(lifts ? [[lifts]] : [])]));
+  const lifts = snap.lifts.length ? html`<div data-signals="{snlifts: false}">${disclosure({ title: "Lifts", note: snap.chairs ? `Chairs ${snap.chairs.first} – ${snap.chairs.last}` : "", value: `${open} of ${snap.lifts.length} open`, open: "$snlifts", toggle: "$snlifts = !$snlifts",
+    body: html`<div class="sn-liftlist">${snap.lifts.map((lift) => html`<div class="sn-lift ${lift.open ? "" : "sn-lift-closed"}"><span class="sn-lift-name">${lift.name}</span><span class="sn-lift-state sn-mute">${lift.open ? lift.hours || "Open" : "Closed"}</span></div>`)}</div>` })}</div>` : "";
+  return sect("On the mountain", rowGroup(rows, lifts ? [lifts] : []));
 }
 
 const MONTHS = ["Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun"];
@@ -190,8 +189,8 @@ function lastYearSection(snap: Snapshot): Html | "" {
   const XMAX = 240;
   const chart = seasonLines([{ points: curve(snap.lastPackRows, lastStart).filter((point) => point.x <= XMAX), faint: true, name: "Last year" }, { points: curve(snap.packRows, start), name: "This year" }], XMAX,
     MONTHS.slice(0, 8).map((text, index) => ({ x: dayIndex(`${Number(start.slice(0, 4)) + (index < 3 ? 0 : 1)}-${String(((index + 9) % 12) + 1).padStart(2, "0")}-01`, start), text })));
-  const compare = (title: string, now: number | null, then: number | null) => now === null || then === null ? [] : [row(title, `${Math.round(then * 10) / 10}″ a year ago`, html`<b>${Math.round(now * 10) / 10}″</b> <span class="t-muted">${signed(now - then)}</span>`)];
-  return section("Snowpack vs last year", html`${list([[...compare("Snow depth", cmp.depth, cmp.lastDepth), ...compare("Water in the pack", cmp.swe, cmp.lastSwe)]])}${card(chartBox(chart))}`, { menu: dateText(cmp.day) });
+  const compare = (title: string, now: number | null, then: number | null) => now === null || then === null ? [] : [row(title, `${Math.round(then * 10) / 10}″ a year ago`, html`<b>${Math.round(now * 10) / 10}″</b> <span class="sn-mute">${signed(now - then)}</span>`)];
+  return sect("Snowpack vs last year", html`<div class="flex flex-col gap-3">${rowGroup(compare("Snow depth", cmp.depth, cmp.lastDepth), compare("Water in the pack", cmp.swe, cmp.lastSwe))}${card(chartBox(chart))}</div>`, { note: dateText(cmp.day) });
 }
 
 /** Your Garmin ski days here: days, vertical, how much of the mountain you've skied. */
@@ -199,21 +198,21 @@ function youSection(history: SkiHistory, hasMap: boolean): Html | "" {
   if (!history.days.length) return "";
   const share = (part: { skied: number; total: number }) => (part.total ? Math.round(part.skied / part.total * 100) : 0);
   const rows = [
-    row(`${history.days.length} ${history.days.length === 1 ? "day" : "days"} skied here`, `${history.miles} mi on the watch`, html`<b>${history.verticalFt.toLocaleString("en-US")}</b> <span class="t-muted">ft vertical</span>`),
+    row(`${history.days.length} ${history.days.length === 1 ? "day" : "days"} skied here`, `${history.miles} mi on the watch`, html`<b>${history.verticalFt.toLocaleString("en-US")}</b> <span class="sn-mute">ft vertical</span>`),
     ...(history.runs.total ? [row(`${history.runs.skied} of ${history.runs.total} runs skied`, "Runs your tracks followed downhill", "", html`<div class="sn-bar"><span style="width:${Math.max(2, share(history.runs))}%"></span></div>`)] : []),
     ...(history.lifts.total ? [row(`${history.lifts.skied} of ${history.lifts.total} lifts ridden`, "", "", html`<div class="sn-bar"><span style="width:${Math.max(2, share(history.lifts))}%"></span></div>`)] : []),
-    ...(hasMap ? [html`<button type="button" class="sn-row sn-row-link w-full text-left" data-on:click="snowMap.open(el, 'skied')"><div class="min-w-0 flex-1"><div class="sn-row-title t-accent">See where you've skied</div></div><div class="sn-row-value t-accent">Map ›</div></button>`] : []),
+    ...(hasMap ? [html`<button type="button" class="block w-full text-left" data-on:click="snowMap.open(el, 'skied')">${row(html`<span class="sn-accent">See where you've skied</span>`, "", html`<span class="sn-accent">Map ›</span>`)}</button>`] : []),
   ];
-  const days = history.days.slice(0, 4).map((day) => html`<a class="sn-row sn-row-link" href="/workouts/${day.id}" data-on:click="ravel.haptic('tap')"><div class="min-w-0 flex-1"><div class="sn-row-title">${dateText(day.day)}</div><div class="sn-row-note t-muted">${day.miles} mi</div></div><div class="sn-row-value">${day.verticalFt.toLocaleString("en-US")} ft</div></a>`);
-  return section("You here", list([rows, days]));
+  const days = history.days.slice(0, 4).map((day) => html`<a href="/workouts/${day.id}" data-on:click="ravel.haptic('tap')" class="block text-inherit no-underline">${row(dateText(day.day), `${day.miles} mi`, `${day.verticalFt.toLocaleString("en-US")} ft`)}</a>`);
+  return sect("You here", rowGroup(rows, days));
 }
 
 /** The longer-range story: next 10 days, the hours, the weather models, up the mountain. */
 function storySection(snap: Snapshot): Html {
-  return html`${section("Next 10 days", card(chartBox(forecastBody(snap))), { menu: `${inches(snap.totals.next10)} total` })}
-    ${section("Hour by hour", card(chartBox(hourlyBody(snap))))}
-    ${section("Weather models", card(modelsBody(snap)), { menu: "inches a day" })}
-    ${section("Up the mountain", card(html`<div class="sn-bandbox">${bandsBody(snap)}</div>`))}`;
+  return html`${sect("Next 10 days", card(chartBox(forecastBody(snap))), { note: `${inches(snap.totals.next10)} total` })}
+    ${sect("Hour by hour", card(chartBox(hourlyBody(snap))))}
+    ${sect("Weather models", card(modelsBody(snap)), { note: "inches a day" })}
+    ${sect("Up the mountain", card(html`<div class="sn-bandbox">${bandsBody(snap)}</div>`))}`;
 }
 
 /** [south, west, north, east] around everything on the map, with a margin, for saving tiles. */
@@ -227,7 +226,7 @@ export function mapBox(map: RunMap): [number, number, number, number] {
 function hero(snap: Snapshot, map: RunMap | null, history: SkiHistory): Html {
   const trip = snap.nextTrip;
   const chip = trip ? html`<span class="sn-chip ${snap.here ? "sn-chip-on" : ""}">${snap.here ? "Here now" : daysUntil(trip, snap.today) === 0 ? "Trip starts today" : `Trip in ${daysUntil(trip, snap.today)} days`} · ${tripDates(trip.start, trip.end)}</span>` : "";
-  if (!map) return html`<div class="sn-hero sn-hero-plain t-accent-grad">${scenery(Math.max(snap.totals.next24, snap.totals.last24))}<div class="sn-hero-chips">${chip}</div></div>`;
+  if (!map) return html`<div class="sn-hero sn-hero-plain sn-grad">${scenery(Math.max(snap.totals.next24, snap.totals.last24))}<div class="sn-hero-chips">${chip}</div></div>`;
   const data = JSON.stringify(mapPayload(snap.resort.id, map, history)).replace(/</g, "\\u003c");
   return html`<div class="sn-hero"><div class="sn-mapwrap"><button type="button" class="sn-mapopen" aria-label="Open the map" data-on:click="snowMap.open(el)">${runMapSvg(map, true)}<span class="sn-mapexpand" aria-hidden="true">⤢</span></button>
     <script type="application/json" class="sn-mapdata">${raw(data)}</script></div><div class="sn-hero-chips">${chip}${map.unknown && map.runs.length ? html`<span class="sn-chip">Every run shown · open status not published</span>` : ""}</div></div>`;
@@ -240,7 +239,7 @@ export function resortPage(snap: Snapshot, history: SkiHistory): Html {
   return html`<div class="sn-split">
     ${hero(snap, map, history)}
     <div class="sn-sheet">
-      <div class="sn-verdict"><h2 class="sn-verdict-title">${line.title}</h2>${line.sub ? html`<p class="sn-verdict-sub t-muted">${line.sub}</p>` : ""}</div>
+      <div class="sn-verdict"><h2 class="sn-verdict-title">${line.title}</h2>${line.sub ? html`<p class="sn-verdict-sub sn-mute">${line.sub}</p>` : ""}</div>
       ${todaySection(snap)}
       ${daysSection(snap)}
       ${gettingSection(snap, map)}

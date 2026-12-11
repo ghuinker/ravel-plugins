@@ -12,4 +12,4 @@ export const chatButton = () => html`<button type="button" id="claude-fab" aria-
 </button>`;
 
 /** The frosted pill in the top right that holds the chat button and, beside it, whatever else belongs there (Today). */
-export const topGroup = (...more: unknown[]) => html`${styles(import.meta.resolve("./group.css"))}<div class="top-group t-nav">${chatButton()}${more}</div>`;
+export const topGroup = (...more: unknown[]) => html`${styles(import.meta.resolve("./group.css"))}<div class="top-group">${chatButton()}${more}</div>`;

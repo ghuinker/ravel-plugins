@@ -2,7 +2,8 @@
 import { html } from "@ravel/html.ts";
 import { action, argText } from "@ravel/action.ts";
 import type { Ctx } from "@ravel/types.ts";
-import { kebab, list, section } from "@app/design-system/api.ts";
+import { menu } from "@ravel/ui/menu.ts";
+import { rowGroup, sect } from "./ui.ts";
 import { readNote, readNotes, splitBody, upsertNote } from "@app/notes/api.ts";
 import { tagLabel, tagsOf } from "@app/tags/api.ts";
 
@@ -51,16 +52,16 @@ function checklistBlock(ctx: Ctx, note: { id: string; body: string }) {
       const on = box[2] !== " ";
       const label = raw.slice(box[0].length).trim();
       const post = action(ctx, "tick", { id: note.id, line: String(line), on: on ? "0" : "1" });
-      return [html`<label class="flex items-center gap-3 px-4 py-3"><input type="checkbox" class="t-check" ${on ? "checked" : ""} data-on:change="ravel.haptic('select'); ${post}" /><span class="flex-1">${label}</span></label>`];
+      return [html`<label class="flex min-h-[var(--ui-row,48px)] items-center gap-3 px-[var(--ui-gutter,16px)] py-2"><input type="checkbox" class="sn-check" ${on ? "checked" : ""} data-on:change="ravel.haptic('select'); ${post}" /><span class="flex-1">${label}</span></label>`];
     }
     const heading = raw.replace(/[*_#]/g, "").trim();
-    return heading ? [html`<div class="px-4 pt-3 pb-1 text-sm font-medium t-muted">${heading}</div>`] : [];
+    return heading ? [html`<div class="px-[var(--ui-gutter,16px)] pb-1 pt-3 text-sm font-medium sn-mute">${heading}</div>`] : [];
   });
-  const menu = kebab(`pack-${note.id}`, [
-    { label: "Reset checklist", icon: "arrow-uturn-left", run: `ravel.haptic('success'); ${action(ctx, "tick", { id: note.id, line: "-1", on: "0" })}` },
-    { label: "Open in Notes", icon: "document-text", href: `/notes/${note.id}` },
-  ]);
-  return section(title || "Checklist", list(rows), { count: total ? (done === total ? "All packed" : `${done} of ${total}`) : "", menu });
+  const more = menu({ key: `pack-${note.id}`, title: title || "Checklist", options: [
+    { label: "Reset checklist", icon: "repeat", run: `ravel.haptic('success'); ${action(ctx, "tick", { id: note.id, line: "-1", on: "0" })}` },
+    { label: "Open in Notes", icon: "note", href: `/notes/${note.id}` },
+  ] });
+  return sect(title || "Checklist", rowGroup(rows), { note: total ? (done === total ? "All packed" : `${done} of ${total}`) : "", menu: more });
 }
 
 export function checklistSection(ctx: Ctx) {

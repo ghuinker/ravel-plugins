@@ -156,7 +156,19 @@ function offlineRow(row: HTMLElement) {
   if (row.dataset.auto === "1" && stale && navigator.onLine && !row.dataset.busy) saveOffline(row);
 }
 
+type MapHandle = { finish: () => void; mode: (next: "today" | "skied") => void; locate: () => void };
+let activeMap: MapHandle | null = null;
+// The native bar's Close, Today / Skied and locate buttons read these signals, which the page binds to hidden inputs.
+const setSignal = (name: string, value: boolean | string) => {
+  const input = document.querySelector<HTMLInputElement>(`[data-bind\\:${name}], [data-bind-${name}]`);
+  if (!input) return;
+  if (input.type === "checkbox") input.checked = value === true; else input.value = String(value);
+  input.dispatchEvent(new Event("input", { bubbles: true })); input.dispatchEvent(new Event("change", { bubbles: true }));
+};
+
 function openMap(_button: HTMLElement, start: "today" | "skied" = "today") {
+  if (activeMap) return;
+  const native = !!document.querySelector("[data-native-map]");
   const raw = document.querySelector(".sn-mapdata")?.textContent;
   if (!raw) return;
   const data = JSON.parse(raw) as MapData;
@@ -183,6 +195,7 @@ function openMap(_button: HTMLElement, start: "today" | "skied" = "today") {
   const modes = make("div", "sn-fs-modes");
   const modeButtons = (["today", "skied"] as const).map((mode) => { const node = make("button", "sn-fs-mode", mode === "today" ? "Today" : "Skied"); node.type = "button"; node.dataset.mode = mode; return node; });
   if (data.tracks.length) modes.append(...modeButtons);
+  if (native) root.classList.add("sn-fs-native");
   root.append(view, close, modes, zoomBox, card);
   document.body.append(root);
   document.documentElement.classList.add("sn-fs-open");
@@ -231,7 +244,7 @@ function openMap(_button: HTMLElement, start: "today" | "skied" = "today") {
   });
 
   let mode: "today" | "skied" = "today";
-  const setMode = (next: "today" | "skied", reframe = false) => { mode = next; if (reframe) fit(next === "skied" && skiedPoints.length > 1 ? skiedPoints : everything); root.classList.toggle("sn-fs-m-skied", next === "skied"); for (const node of modeButtons) node.classList.toggle("sn-fs-mode-on", node.dataset.mode === next); render(); };
+  const setMode = (next: "today" | "skied", reframe = false) => { mode = next; setSignal("snmode", next); if (reframe) fit(next === "skied" && skiedPoints.length > 1 ? skiedPoints : everything); root.classList.toggle("sn-fs-m-skied", next === "skied"); for (const node of modeButtons) node.classList.toggle("sn-fs-mode-on", node.dataset.mode === next); render(); };
 
   // The view is a centre (0-1 across the world) and a zoom; everything is placed from those two.
   // Frame what is running and the lots, like the small map; with nothing running, frame everything.
@@ -315,7 +328,7 @@ function openMap(_button: HTMLElement, start: "today" | "skied" = "today") {
   for (const node of modeButtons) node.addEventListener("click", () => setMode(node.dataset.mode as "today" | "skied", true));
   // "Where am I": GPS works with no signal, so the dot lands on the saved map too.
   let watch = -1;
-  locate.addEventListener("click", () => {
+  const doLocate = () => {
     if (!navigator.geolocation) return;
     if (watch >= 0) { if (mine) { [cx, cy] = mine; zoom = Math.max(zoom, 15.5); render(); } return; }
     let first = true;
@@ -324,8 +337,10 @@ function openMap(_button: HTMLElement, start: "today" | "skied" = "today") {
       if (first) { first = false; [cx, cy] = mine; zoom = Math.max(zoom, 15.5); }
       render();
     }, () => { watch = -1; card.replaceChildren(make("b", "sn-fs-card-name", "Can't find you"), make("p", "sn-fs-card-note", "Location is off or not available. Allow location for this site to see where you are on the map.")); card.classList.add("sn-fs-card-on"); }, { enableHighAccuracy: true });
-  });
+  };
+  locate.addEventListener("click", doLocate);
   const finish = () => {
+    activeMap = null; setSignal("snmap", false);
     document.removeEventListener("keydown", onKey); resize.disconnect(); if (watch >= 0) navigator.geolocation.clearWatch(watch);
     for (const node of tileNodes.values()) drop(node);
     root.remove(); document.documentElement.classList.remove("sn-fs-open");
@@ -335,6 +350,8 @@ function openMap(_button: HTMLElement, start: "today" | "skied" = "today") {
   close.addEventListener("click", finish);
   const resize = new ResizeObserver(render);
   resize.observe(view);
+  activeMap = { finish, mode: (next) => { if (next === "today" || data.tracks.length) setMode(next, true); }, locate: doLocate };
+  setSignal("snhas", data.tracks.length > 0); setSignal("snmap", true);
   setMode(start === "skied" && data.tracks.length ? "skied" : "today", true);
 }
 
@@ -382,4 +399,4 @@ if (!(globalThis as any).snowHoverOn) {
   document.addEventListener("pointerleave", () => document.querySelectorAll(".sn-guide").forEach((node) => node.remove()), true);
 }
 
-Object.assign(globalThis, { snowFall: { start }, snowMap: { open: openMap, preview, saveOffline, offlineRow } });
+Object.assign(globalThis, { snowFall: { start }, snowMap: { open: openMap, close: () => activeMap?.finish(), mode: (next: "today" | "skied") => activeMap?.mode(next), locate: () => activeMap?.locate(), preview, saveOffline, offlineRow } });
