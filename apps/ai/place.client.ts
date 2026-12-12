@@ -5,7 +5,7 @@ const GAP = 12, TOP = 16; // px below the group; px from the top of the screen o
 
 function place() {
   const wrap = document.getElementById("claude-wrap"), group = document.querySelector(".top-group");
-  if (!wrap || !group) return;
+  if (!wrap || !group || document.querySelector("[data-immersive^=bottom]")) return;
   const wide = matchMedia("(min-width: 768px)").matches;
   wrap.style.top = wide ? `${Math.max(TOP, group.getBoundingClientRect().bottom + GAP)}px` : "";
 }

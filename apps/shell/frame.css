@@ -48,3 +48,8 @@ body:has(#back-pill:not([hidden])) [data-space-bar] { display: none; }
 [data-sub-row] a { flex: none; display: inline-flex; align-items: center; height: 2rem; padding: 0 .9rem; border-radius: 9999px; font-size: 13px; font-weight: 500; text-decoration: none; color: var(--ui-mute); background: var(--ui-card); box-shadow: 0 0 0 1px var(--ui-line); }
 [data-sub-row] a[aria-current=page] { background: var(--ui-accent-soft); color: var(--ui-accent-deep); box-shadow: none; font-weight: 600; }
 @media (min-width: 768px) { [data-sub-row] { display: none; } }
+
+/* A page with [data-immersive] owns the whole screen: no sidebar, bars or sub-row, and the page pane has no padding. The AI button and a back button stay as corner pills (apps/ai/group.css). */
+body:has([data-immersive]) :is([data-shell-side], nav[data-tab-bar], [data-space-bar], [data-sub-row]) { display: none !important; }
+body:has([data-immersive]) [data-page-pane] { padding: 0; min-height: 100dvh; }
+body:has([data-immersive]) .top-group > :not(#claude-fab):not([data-immersive-back]) { display: none; }

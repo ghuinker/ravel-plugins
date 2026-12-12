@@ -8,3 +8,11 @@ body:has(ravel-chat[data-busy]) .fab-busy { display: inline-block; }
 .ai-btn { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 9999px; color: inherit; transition: scale .15s, background .2s; }
 .ai-btn:hover, .top-group .td-btn:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 .ai-btn:active { scale: .92; }
+/* Immersive pages (data-immersive on the page, see apps/shell/README.md): the group shrinks to the chat button and the back button as small pills. They sit top right by default; data-immersive="bottom-left" or "bottom-right" moves them to a bottom corner, clear of a header at the top and a sticky call to action above the bottom. */
+body:has([data-immersive]) .top-group { top: max(.75rem, env(safe-area-inset-top)); right: max(.75rem, env(safe-area-inset-right)); padding: .125rem; opacity: .85; }
+body:has([data-immersive]) .ai-btn { width: 2.25rem; height: 2.25rem; }
+body:has([data-immersive]) .fab-idle-loader { width: 1.3rem; height: 1.3rem; }
+body:has([data-immersive^=bottom]) .top-group { top: auto; bottom: max(.75rem, env(safe-area-inset-bottom)); }
+body:has([data-immersive=bottom-left]) .top-group { right: auto; left: max(.75rem, env(safe-area-inset-left)); }
+.top-group [data-immersive-back] { display: none; order: -1; }
+body:has([data-immersive]) .top-group [data-immersive-back] { display: grid; }

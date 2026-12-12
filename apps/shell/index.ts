@@ -1,6 +1,7 @@
 import { aiPanel, topGroup } from "@app/ai/api.ts";
 import { styles } from "@ravel/client.ts";
 import { html, raw } from "@ravel/html.ts";
+import { icon } from "@ravel/icons.ts";
 import { ref, slot } from "@ravel/slot.ts";
 import type { LayoutCtx } from "@ravel/types.ts";
 import { backPill } from "./back.ts";
@@ -9,6 +10,9 @@ import { navScript } from "./nav.ts";
 
 const TOP = ref(import.meta, "./top");
 const ACCOUNT = ref(import.meta, "./account");
+
+// Shown only on pages with data-immersive (frame.css): back in history after in-site navigation, otherwise home.
+const immersiveBack = html`<button type="button" data-immersive-back aria-label="Back" class="ai-btn" data-on:click="ravel.haptic('tap'); document.referrer.startsWith(location.origin) && history.length > 1 ? history.back() : (location.href = '/')">${icon("chevron-left", "size-5")}</button>`;
 
 // Visitors get the page alone. In the iOS app the tab bar and the chat are native, so the page leaves out its own.
 export default async (ctx: LayoutCtx) => {
@@ -19,7 +23,7 @@ export default async (ctx: LayoutCtx) => {
     ${inApp ? html`<style>[data-page-pane] { padding-top: max(env(safe-area-inset-top), 1rem); padding-left: max(env(safe-area-inset-left), 1rem); padding-right: max(env(safe-area-inset-right), 1rem); padding-bottom: calc(env(safe-area-inset-bottom) + 1.5rem); } [data-page-pane]:has([data-bleed]) { padding-top: 0; }</style>` : ""}
     ${styles(import.meta.resolve("./frame.css"))}
     <div data-page-pane data-tab-style="${style}" class="min-h-dvh bg-[var(--ui-canvas,var(--ui-wash))] text-[var(--ui-ink)] ${inApp ? "" : "p-4 pb-32 md:pb-8"}">${inApp ? "" : subRows(ctx)}${ctx.page}</div>
-    ${inApp ? "" : html`${style === "sidebar" ? side(ctx) : ""}${tabs(ctx)}${spaceBar(ctx)}${topGroup(slot(TOP, {}, { skeleton: raw("") }), slot(ACCOUNT, {}, { skeleton: raw("") }))}${await backPill()}${await navScript()}`}
+    ${inApp ? "" : html`${style === "sidebar" ? side(ctx) : ""}${tabs(ctx)}${spaceBar(ctx)}${topGroup(immersiveBack, slot(TOP, {}, { skeleton: raw("") }), slot(ACCOUNT, {}, { skeleton: raw("") }))}${await backPill()}${await navScript()}`}
     ${inApp ? "" : slot(aiPanel, {}, { skeleton: raw("") })}
   `;
 };

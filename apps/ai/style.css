@@ -89,3 +89,11 @@ button:disabled { cursor: not-allowed; }
 #claude-panel .ravel-chat-bar, #claude-panel .ravel-chat-input { flex-shrink: 0; }
 #claude-panel .ravel-chat-empty { min-height: 0; overflow-y: auto; }
 #claude-panel .ravel-chat-field { max-height: min(160px, 25vh); }
+
+/* Immersive pages with a bottom corner pill: the open chat grows upward from it on a computer. */
+@media (min-width: 768px) {
+  body:has([data-immersive^=bottom]) #claude-wrap { top: auto !important; bottom: 4rem; }
+  body:has([data-immersive=bottom-left]) #claude-wrap { left: .75rem; right: auto; }
+  body:has([data-immersive^=bottom]) #claude-panel { transform-origin: bottom right; height: min(70vh, calc(100vh - 6rem)); }
+  body:has([data-immersive=bottom-left]) #claude-panel { transform-origin: bottom left; }
+}
