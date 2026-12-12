@@ -145,7 +145,7 @@ function notesEditor() {
       <input placeholder="+ Add subtask" data-on:keydown="${addSubtask}" class="w-full bg-transparent py-1 ${k.small} ${k.ink} outline-none" />
       <div class="pt-3"><span class="${k.tiny} font-semibold uppercase tracking-[.04em] ${k.faint}">Notes</span></div>
       <div data-ignore-morph>
-        ${richField({ id: "todo-notes", placeholder: "Notes and subtasks", text: `${openField("notes")} ?? ''`, key: "$open", onChange: "todoView.setNotes($_todos, $open, evt.detail.md, evt.detail.toggled)", onBlur: saveOpen, className: "todo-notes", attrs: `data-on:rich-change__debounce.600ms="${saveOpen}"` })}
+        ${richField({ id: "todo-notes", placeholder: "Notes and subtasks", text: `${openField("notes")} ?? ''`, key: "$open", onChange: "todoView.setNotes($_todos, $open, evt.detail.md, evt.detail.toggled)", onBlur: saveOpen, class: "todo-notes", attrs: `data-on:rich-change__debounce.600ms="${saveOpen}"` })}
       </div>
       ${richBar("todo-notes")}
     </div>`;

@@ -445,7 +445,7 @@ function row(id: string, item: TodoItem, now: string) {
         ${meta(item, now)}${chips(item)}
       </div>
     </div>`;
-  return swipeRow({ key: `todo-${id}`, actions, ask: { kind: "todo", id }, content: raw(content), contentClass: k.gutter, className: "todo-row ask-item" }).value;
+  return swipeRow({ key: `todo-${id}`, actions, ask: { kind: "todo", id }, content: raw(content), contentClass: k.gutter, class: "todo-row ask-item" }).value;
 }
 
 function sorted(key: string, entries: Entry[], now: string): Entry[] {
