@@ -1,0 +1,46 @@
+import { appNames } from "@ravel/apps.ts";
+import { secrets } from "@ravel/secrets.ts";
+import type { Facts } from "./steps.ts";
+
+const site = () => (Deno.env.get("RAVEL_SITE") ?? Deno.cwd()).replace(/\/+$/, "");
+const ID = /^[A-Za-z0-9-]{8,64}$/;
+
+const BASE = new Set(["settings", "theme", "tags", "ai", "shell", "todo", "notes", "chats", "notifications", "updates", "settings-page", "home", "start", "gallery", "setup"]);
+
+const read = (path: string) => {
+  try {
+    return Deno.readTextFileSync(`${site()}/${path}`);
+  } catch {
+    return "";
+  }
+};
+
+export const readAboutText = () => read("about.md");
+
+export const noteExists = (member: string) => ID.test(member) && read(`about/people/${member}.md`) !== "";
+
+export const setupDone = () => !appNames().includes("setup");
+
+function noteCount(): number {
+  try {
+    return [...Deno.readDirSync(`${site()}/about/people`)].filter((entry) => entry.isFile && entry.name.endsWith(".md")).length;
+  } catch {
+    return 0;
+  }
+}
+
+/** True when the root app.ts lists a page other than the front page under `access`. */
+export function accessShared(source: string): boolean {
+  const block = /access:\s*\{([\s\S]*?)\n\s*\}/.exec(source)?.[1] ?? /access:\s*\{([^}]*)\}/.exec(source)?.[1] ?? "";
+  return [...block.matchAll(/["'](\/[^"']*)["']\s*:/g)].some((match) => match[1] !== "/");
+}
+
+export async function readFacts(): Promise<Facts> {
+  const list = await secrets.list().catch(() => []);
+  return {
+    connected: list.filter((secret) => secret.status === "saved").map((secret) => secret.key),
+    extraApps: appNames().filter((name) => !BASE.has(name)).length,
+    noted: noteCount(),
+    shared: accessShared(read("app.ts")),
+  };
+}
