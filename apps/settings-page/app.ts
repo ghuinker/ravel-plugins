@@ -16,5 +16,5 @@ export default app({
     "/settings/background/:job": "./index.JobRuns",
   },
   jobs: enabledJobs(jobs),
-  nav: { path: "/settings", label: "Settings", icon: "cog-6-tooth", order: 6 },
+  nav: { path: "/settings", label: "Settings", icon: "cog-6-tooth" },
 });

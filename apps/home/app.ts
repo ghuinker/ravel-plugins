@@ -4,5 +4,5 @@ import { app } from "@ravel/app.ts";
 export default app({
   path: "/",
   routes: { "": "./index" },
-  nav: { label: "Home", icon: "home", order: 1 },
+  nav: { label: "Home", icon: "home" },
 });

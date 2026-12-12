@@ -9,5 +9,5 @@ export default app({
   path: "/chats",
   routes: { "": "./page" },
   jobs: enabledJobs(jobs),
-  nav: { label: "Chats", icon: "chat-bubble-left-right", order: 7, extra: true },
+  nav: { label: "Chats", icon: "chat-bubble-left-right" },
 });

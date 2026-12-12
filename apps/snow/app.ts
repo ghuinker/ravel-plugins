@@ -15,6 +15,6 @@ export const plugs = {
 export default app({
   path: "/snow",
   routes: { "": "./index", "/:slug(slug)": "./index.Resort" },
-  nav: { label: "Snow", icon: "cloud", order: 5.7 },
+  nav: { label: "Snow", icon: "cloud" },
   jobs: enabledJobs(jobs),
 });

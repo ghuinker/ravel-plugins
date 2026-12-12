@@ -9,6 +9,6 @@ export default app({
   path: "/todo",
   routes: { "": "./index" },
   jobs: enabledJobs(jobs),
-  nav: { label: "TODO", icon: "check-circle", order: 3 },
+  nav: { label: "TODO", icon: "check-circle" },
   widgets: [{ id: "today", title: "Today", slot: "./widget" }],
 });

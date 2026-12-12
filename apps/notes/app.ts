@@ -6,5 +6,5 @@ export default app({
   path: "/notes",
   jobs: { "notes-title": "./title" },
   routes: { "": "./index", "/:id": "./index" },
-  nav: { label: "Notes", icon: "document-text", order: 2 },
+  nav: { label: "Notes", icon: "document-text" },
 });
