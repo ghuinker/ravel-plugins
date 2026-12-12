@@ -1,0 +1,9 @@
+# start
+
+A "Start here" card on Home (`plugs.home`, order 5, full width): four to six next steps for the member looking at it. Each member has their own ticks; "Hide this card" dismisses it for them.
+
+- `steps.ts`: pure. `parseAbout` reads `about.md` loosely (kind from "What this site is for", people, tools, wants). `pickSteps` chooses the steps: Connect the first tool (work or both), Invite (team site, owner), Build your first dashboard (the wants mention one), Track something every day (life or both), then always Get the phone app, Ask for a change from any page, Share a page and See what Ravel can do (`/gallery`). `done` decides the tick, `shouldWelcome` the first-chat trigger.
+- `facts.ts`: what the site shows. Connect ticks when `secrets.list()` has a saved key named like the tool; dashboard and track tick when an app beyond the base ones exists; Invite ticks when `about/people/` holds more than one note (a site's members cannot be listed from page code); Share ticks when root `app.ts` `access` lists a page other than `/`. Phone and Ask for a change have a Done button.
+- `state.ts`: table `start_state(member, key, at)` with keys `done:<step>`, `dismissed` and `welcomed`.
+- `home.ts`: the `StartCard` component and its actions `tick`, `dismiss`, `welcomed`. A step with a prepared sentence opens a new chat with it. Invite posts `/_team/invites` from the browser (page code has no member session to call it) and shows the link.
+- `welcome.client.ts`: `startWelcome.run`. On a team site, once setup is over, a member with no `about/people/<id>.md` and no `welcomed` row gets a first chat: a hidden `[Ravel welcome]` message asks Claude to greet them, ask who they are, write their note and point at this card. The action writes `welcomed` first so a second tab sends nothing. Personal sites skip it.
