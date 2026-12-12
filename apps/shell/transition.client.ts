@@ -3,16 +3,17 @@
 // animated here: `ravel-navigate` starts the exit and the swap starts the entrance. A full page load keeps the fade in base.css.
 const tabs: string[][] = [];
 
-/** Every tab's paths, in nav order (the bar lists each tab once before its More copies). */
+/** Every top-level node's paths (its own and its children's), in nav order; the bar's copies of one node (More, popover) share its index. */
 function readTabs() {
   if (tabs.length) return tabs;
-  const seen = new Set<string>();
-  for (const link of document.querySelectorAll<HTMLAnchorElement>("nav[data-tab-bar] a[href]")) {
-    const path = new URL(link.href).pathname;
-    if (seen.has(path)) continue;
-    seen.add(path);
-    tabs.push([path, ...(link.dataset.navAlso ?? "").split(" ").filter(Boolean)]);
+  const nodes = new Map<number, Set<string>>();
+  for (const el of document.querySelectorAll<HTMLElement>("nav[data-tab-bar] [data-tab-node]")) {
+    const i = Number(el.dataset.tabNode);
+    const set = nodes.get(i) ?? new Set<string>();
+    for (const p of (el.dataset.navWithin ?? "").split(" ").filter(Boolean)) set.add(p);
+    nodes.set(i, set);
   }
+  for (const [, set] of [...nodes].sort((a, b) => a[0] - b[0])) tabs.push([...set]);
   return tabs;
 }
 
