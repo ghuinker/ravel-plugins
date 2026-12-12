@@ -1,6 +1,6 @@
 export type Kind = "work" | "life" | "both";
 export type Group = "solo" | "team" | "family" | "clients";
-export type About = { kind?: Kind; group?: Group; people: string[]; tools: string[]; wants: string; shares: boolean };
+export type About = { name?: string; kind?: Kind; group?: Group; people: string[]; tools: string[]; wants: string; shares: boolean };
 
 const KEYS: Record<string, Kind> = { work: "work", business: "work", company: "work", team: "work", life: "life", personal: "life", home: "life", family: "life", both: "both" };
 
@@ -27,10 +27,19 @@ function lines(text: string): string[] {
 const NOT_NAMES = new Set(["just", "her", "his", "their", "my", "our", "the", "a", "an", "about", "mostly", "only", "no", "nobody", "everyone", "some", "two", "three"]);
 const NAME = /^[A-Z][\p{L}'’-]+(?: [A-Z][\p{L}'’-]+)?$/u;
 
+const OWNER = /\((?:the\s+|site\s+)?owner\b|\(me\)|\(you\)|\(that'?s me\)/i;
+
+/** The owner's own name: the opening name in the Who section ("Maya. Runs a shop" or "Dana, call me Dana"). */
+function ownerName(text: string): string | undefined {
+  const first = (lines(text)[0] ?? "").split(/\s[-–—]\s|[(:,.]|\s(?:and|runs|is|here)\b/)[0].trim();
+  return NAME.test(first) && !NOT_NAMES.has(first.split(" ")[0].toLowerCase()) ? first : undefined;
+}
+
 /** First names in a People section: the bullet's text up to a dash, bracket, colon, comma or full stop. */
 function names(text: string): string[] {
   const out: string[] = [];
   for (const line of text.split("\n").filter((line) => BULLET.test(line))) {
+    if (OWNER.test(line)) continue;
     const name = line.replace(BULLET, "").split(/\s[-–—]\s|[(:,.]/)[0].trim();
     if (NAME.test(name) && !NOT_NAMES.has(name.split(" ")[0].toLowerCase())) out.push(name);
   }
@@ -74,5 +83,5 @@ export function parseAbout(markdown: string): About {
   const peopleText = section("people");
   const people = names(peopleText);
   const wants = section("what they want first").trim();
-  return { kind, group: groupOf(peopleText, people.length), people, tools: tools(section("tools")), wants, shares: SHARES.test(`${purpose} ${peopleText} ${wants}`.toLowerCase()) };
+  return { name: ownerName(section("who")), kind, group: groupOf(peopleText, people.length), people, tools: tools(section("tools")), wants, shares: SHARES.test(`${purpose} ${peopleText} ${wants}`.toLowerCase()) };
 }

@@ -18,8 +18,37 @@ const read = (): Record<string, SpaceDef> | undefined => {
   }
 };
 
+/** The apps with an app.ts, by folder name. */
+const installed = (): string[] => {
+  try {
+    return [...Deno.readDirSync(`${site()}/apps`)].filter((e) => e.isDirectory && exists(`${site()}/apps/${e.name}/app.ts`)).map((e) => e.name).sort();
+  } catch {
+    return [];
+  }
+};
+
+const exists = (path: string) => {
+  try {
+    return Deno.statSync(path).isFile;
+  } catch {
+    return false;
+  }
+};
+
+/** A site with one space holds every app in it: an app no one listed (a new one) joins that space without anyone editing spaces.json. With several spaces an unlisted app stays shared by all of them. */
+const withUnlisted = (all: Record<string, SpaceDef>): Record<string, SpaceDef> => {
+  const ids = Object.keys(all);
+  if (ids.length !== 1) return all;
+  const only = all[ids[0]];
+  const extra = installed().filter((name) => !only.apps.includes(name));
+  return extra.length ? { [ids[0]]: { ...only, apps: [...only.apps, ...extra] } } : all;
+};
+
 /** For the root app.ts: `spaces: spaces()`. Undefined (no file) leaves the site with its implicit space. */
-export const spaces = read;
+export const spaces = (): Record<string, SpaceDef> | undefined => {
+  const all = read();
+  return all && withUnlisted(all);
+};
 
 /** The spaces the theme pane edits: the file's, or the implicit one. */
 export const editable = (): Record<string, SpaceDef> => read() ?? IMPLICIT;

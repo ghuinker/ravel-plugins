@@ -7,6 +7,7 @@ import type { LayoutCtx } from "@ravel/types.ts";
 import { backPill } from "./back.ts";
 import { side, spaceBar, subRows, tabs } from "./frame.ts";
 import { navScript } from "./nav.ts";
+import { ordered } from "./order.ts";
 
 const TOP = ref(import.meta, "./top");
 const ACCOUNT = ref(import.meta, "./account");
@@ -15,7 +16,8 @@ const ACCOUNT = ref(import.meta, "./account");
 const immersiveBack = html`<button type="button" data-immersive-back aria-label="Back" class="ai-btn" data-on:click="ravel.haptic('tap'); document.referrer.startsWith(location.origin) && history.length > 1 ? history.back() : (location.href = '/')">${icon("chevron-left", "size-5")}</button>`;
 
 // Visitors get the page alone. In the iOS app the tab bar and the chat are native, so the page leaves out its own.
-export default async (ctx: LayoutCtx) => {
+export default async (base: LayoutCtx) => {
+  const ctx = { ...base, nav: ordered(base.nav) };
   if (!ctx.owner) return ctx.page;
   const inApp = ctx.client === "ios";
   const style = ctx.page.theme.nav === "tabs" ? "tabs" : "sidebar";

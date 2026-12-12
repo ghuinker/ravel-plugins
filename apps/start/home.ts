@@ -41,7 +41,7 @@ export const StartCard = component(async (ctx: Ctx) => {
   if (!member || has(member.id, "dismissed")) return html``;
   const about = parseAbout(readAboutText());
   const facts = await readFacts();
-  const steps = pickSteps(about, { name: member.name, team: teamSite(ctx), owner: member.role === "owner" }, facts.stems);
+  const steps = pickSteps(about, { name: member.name, email: member.email, team: teamSite(ctx), owner: member.role === "owner" }, facts.stems);
   const manual = ticked(member.id);
   const marks = steps.map((step) => done(step, facts, manual, about));
   const left = marks.filter((ok) => !ok).length;

@@ -33,7 +33,7 @@ export type Facts = {
   stems: string[];
 };
 
-export type Who = { name: string; team: boolean; owner: boolean };
+export type Who = { name: string; email?: string; team: boolean; owner: boolean };
 
 const MAX = 6;
 
@@ -73,7 +73,8 @@ export function pickSteps(about: About, who: Who, stems: string[] = []): Step[] 
   if (tool) {
     steps.push({ id: "connect", tool, title: `Connect ${tool}`, hint: "So Ravel can read it and build on it.", ask: `Connect ${tool} to this site. Follow contract/connect/ if it has a file for it.`, more: { label: "See all connections", href: "/connections" } });
   }
-  const others = about.people.filter((person) => !same(person, who.name));
+  const selves = [who.name, about.name ?? "", who.email ?? "", who.email?.split("@")[0] ?? ""];
+  const others = about.people.filter((person) => !selves.some((self) => same(person, self)));
   if (who.owner && who.team) {
     steps.push({ id: "invite", title: others[0] ? `Invite ${others[0]}` : "Invite someone", hint: "Make a link they sign up with.", invite: true });
   } else if (who.owner && about.group && about.group !== "solo") {

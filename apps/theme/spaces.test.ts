@@ -49,6 +49,20 @@ Deno.test({ name: "an empty theme clears the space's theme", ignore: !canWrite, 
   assertEquals(spaces()?.main.theme, undefined);
 }) });
 
+Deno.test({ name: "with one space an app no one listed joins it; with several it stays shared", ignore: !canWrite, fn: () => withSite(async (dir) => {
+  for (const name of ["notes", "partners"]) {
+    await Deno.mkdir(`${dir}/apps/${name}`, { recursive: true });
+    await Deno.writeTextFile(`${dir}/apps/${name}/app.ts`, "export default {};\n");
+  }
+  await Deno.mkdir(`${dir}/apps/empty`);
+  await Deno.writeTextFile(`${dir}/theme/spaces.json`, JSON.stringify({ main: { label: "Home", apps: ["notes"], theme: { preset: "work" } } }));
+  assertEquals(spaces()?.main.apps, ["notes", "partners"]);
+  assertEquals(spaces()?.main.theme, { preset: "work" });
+  assertEquals(editable().main.apps, ["notes"]);
+  await Deno.writeTextFile(`${dir}/theme/spaces.json`, JSON.stringify({ main: { label: "Home", apps: ["notes"] }, play: { label: "Play", apps: [] } }));
+  assertEquals(spaces()?.main.apps, ["notes"]);
+}) });
+
 Deno.test("a bad theme or space is refused and nothing is written", () => withoutFiles(async (dir) => {
   assertStringIncludes((await saveTheme("main", { radius: 99 }))!, "radius");
   assertEquals(await saveTheme("nope", {}), "no such space");

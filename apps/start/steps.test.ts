@@ -34,7 +34,7 @@ Deno.test("about.md is read for kind, people, tools and wants", () => {
   assert.deepEqual(about.people, ["Priya", "Sam"]);
   assert.deepEqual(about.tools, ["Shopify", "Klaviyo"]);
   assert.match(about.wants, /dashboard/);
-  assert.deepEqual(parseAbout("Not filled in yet."), { kind: undefined, group: undefined, people: [], tools: [], wants: "", shares: false });
+  assert.deepEqual(parseAbout("Not filled in yet."), { name: undefined, kind: undefined, group: undefined, people: [], tools: [], wants: "", shares: false });
 });
 
 Deno.test("a team owner at a work site gets connect and invite first, then the steps for everyone", () => {
@@ -139,4 +139,43 @@ Deno.test("the welcome runs once, on a team site, after setup, for a member with
   assert.equal(shouldWelcome({ ...base, welcomed: true }), false);
   assert.equal(shouldWelcome({ ...base, member: false }), false);
   assert.match(welcomeMessage("dana", "abc"), /^\[Ravel welcome\].*about\/people\/abc\.md/);
+});
+
+const STARTUP = `# About the owner
+
+## Who
+Maya. Runs a skincare brand with three teammates (cofounders, roughly), who will all use this site. Prefers to be called Maya.
+
+## What this site is for
+Mostly work. First, organizing the brand ambassador program: tracking each ambassador's discount code and the orders and revenue it brings in, then applications.
+
+## People
+- Maya (owner)
+- Three teammates, who will use the site too
+- Brand ambassadors: people approved to promote the brand and send content.
+
+## Tools they use
+- Shopify (source of truth for orders)
+- Google Sheets
+
+## What they want first
+Stop the monthly half-day of tracking discount codes and sales by hand, pulled from Shopify automatically.
+`;
+
+Deno.test("the owner never gets a step to add herself", () => {
+  const about = parseAbout(STARTUP);
+  assert.equal(about.name, "Maya");
+  assert.deepEqual(about.people, []);
+  const steps = pickSteps(about, { name: "gabe", email: "gabe@example.com", team: false, owner: true }, STEMS);
+  const people = steps.find((step) => step.id === "people");
+  assert.equal(people?.title, "Add your people");
+  assert.doesNotMatch(JSON.stringify(steps), /Maya/);
+});
+
+Deno.test("the signed-in member's own name or email is skipped, others are named", () => {
+  const about = parseAbout("## Who\nDana.\n## People\n- Dana\n- Priya - runs the program\n- Sam (my partner)\n- Jo");
+  assert.equal(about.name, "Dana");
+  const steps = pickSteps(about, { name: "jo", email: "jo@x.com", team: false, owner: true }, STEMS);
+  assert.equal(steps.find((step) => step.id === "people")?.title, "Add Priya and 1 more");
+  assert.match(steps.find((step) => step.id === "people")!.ask!, /^Add Priya, Sam as/);
 });
