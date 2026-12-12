@@ -12,13 +12,13 @@ const kv = state(import.meta);
 export const schedule = cron("*/10 * * * *");
 
 // The same check the job runs; the root app.ts calls it when the app reports the device's time zone, since the scheduled job has stopped for hours before.
-export async function followSun() {
+export async function followSun(opts: { force?: boolean } = {}) {
   if (!settings.get("auto")) return { changed: false };
   const period = isNight(Date.now(), userZone()) ? "night" : "day";
-  if (kv.get("period") === period) return { changed: false, period };
+  if (!opts.force && kv.get("period") === period) return { changed: false, period };
   kv.set("period", period);
   setPick("mode", period === "day" ? "light" : "dark");
-  writeTheme();
+  await writeTheme();
   return { changed: true, period };
 }
 

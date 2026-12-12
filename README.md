@@ -9,7 +9,7 @@ Every other app here assumes these are installed:
 
 - `settings`: the settings store, time zones and job switches.
 - `tags`: tags on tasks, notes and chats, filed by Haiku, with nightly tag ideas.
-- `shell`: the layout every page renders in, built from RavelUI (sidebar, tab bar with More, space switcher, back button).
+- `shell`: the layout every page renders in, built from RavelUI (sidebar, tab bar with More, space switcher, back button) and the top-right avatar with the account menu. Apps add to it through the `account` plug (menu sections) and the `top` plug (buttons beside the avatar).
 - `theme`: space themes, site mode, dials, the backdrop and the `theme/` writer.
 - `ai`: the chat panel on every page.
 
@@ -19,7 +19,7 @@ Every other app here assumes these are installed:
 - `todo`: tasks with tags, swipe rows and quick add.
 - `notes`: notes with rich text and tags.
 - `chats`: the `/chats` page, past chats and usage.
-- `notifications`: notification types, the gate and quiet hours.
+- `notifications`: notification types, the gate, quiet hours and the inbox (`/notifications`, also in the account menu).
 - `updates`: the nightly `plugin-update` job that merges upstream changes into the installed apps and lib files.
 - `settings-page`: the `/settings` hub.
 - `snow`: ski resorts' forecasts, snowpack, runs open, parking and a run map, with powder alerts and ski checklists (needs `notes`). Reads ski trips from a `calendar` app and ski days from a `workouts` app when those exist.

@@ -6,6 +6,7 @@ export const jobs = { "theme-schedule": "./schedule" };
 
 export const plugs = {
   settings: "./settings",
+  account: "./account",
 };
 
 // Ravel loads every app.ts when the worker starts, so a fresh start (or a changed file here) brings theme/ up to date.

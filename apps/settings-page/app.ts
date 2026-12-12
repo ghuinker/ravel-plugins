@@ -5,6 +5,7 @@ export const jobs = { "memory-change": "./memory-change" };
 
 export const plugs = {
   settings: "./settings",
+  account: "./account-menu",
 };
 
 export default app({

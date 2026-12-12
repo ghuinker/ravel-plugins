@@ -18,7 +18,7 @@ nav[data-tab-bar] [data-menu] { position: absolute; right: 0; bottom: calc(100% 
 nav[data-tab-bar] [data-menu] a { flex-direction: row; gap: 10px; padding: 8px 10px; border-radius: var(--ui-control-r, 8px); font-size: 14px; }
 nav[data-tab-bar] [data-menu] [data-over] { display: flex; }
 
-[data-space-bar] { position: fixed; z-index: 20; top: 1rem; left: 50%; translate: -50% 0; height: 3.25rem; display: flex; align-items: center; max-width: calc(100vw - 10rem); overflow-x: auto; }
+[data-space-bar] { position: fixed; z-index: 20; top: 1rem; left: 50%; translate: -50% 0; height: 3.25rem; display: flex; align-items: center; max-width: calc(100vw - 15rem); overflow-x: auto; }
 body:has(#back-pill:not([hidden])) [data-space-bar] { display: none; }
 @media (min-width: 768px) {
   [data-space-bar] { display: none; }
