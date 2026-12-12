@@ -35,6 +35,17 @@ export function accessShared(source: string): boolean {
   return [...block.matchAll(/["'](\/[^"']*)["']\s*:/g)].some((match) => match[1] !== "/");
 }
 
+const TRACKER = /habit|track|workout|streak|spend|budget|money|journal|routine|mood|sleep|log|fitness|health/i;
+
+/** The platform files Ravel ships for Claude, as file stems. */
+function connectStems(): string[] {
+  try {
+    return [...Deno.readDirSync(`${site()}/.ravel/connect`)].filter((entry) => entry.isFile && entry.name.endsWith(".md")).map((entry) => entry.name.slice(0, -3));
+  } catch {
+    return [];
+  }
+}
+
 export async function readFacts(): Promise<Facts> {
   const list = await secrets.list().catch(() => []);
   return {
@@ -42,5 +53,7 @@ export async function readFacts(): Promise<Facts> {
     extraApps: appNames().filter((name) => !BASE.has(name)).length,
     noted: noteCount(),
     shared: accessShared(read("app.ts")),
+    trackers: appNames().filter((name) => !BASE.has(name) && TRACKER.test(name)).length,
+    stems: connectStems(),
   };
 }

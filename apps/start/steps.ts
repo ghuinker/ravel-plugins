@@ -1,10 +1,13 @@
-export type Kind = "work" | "life" | "both";
-export type About = { kind?: Kind; people: string[]; tools: string[]; wants: string };
+import type { About } from "./about.ts";
+export { parseAbout } from "./about.ts";
+export type { About, Group, Kind } from "./about.ts";
 
 export type Step = {
   id: string;
   title: string;
   hint: string;
+  /** The tool a connect step is for. */
+  tool?: string;
   /** The sentence the step sends to a new chat. */
   ask?: string;
   link?: string;
@@ -24,63 +27,74 @@ export type Facts = {
   noted: number;
   /** The root app.ts lists a page in `access`. */
   shared: boolean;
+  /** Apps beyond the base ones whose name says they log something daily (habits, workouts, spending, a journal). */
+  trackers: number;
+  /** The platform files in contract/connect/, by file stem. */
+  stems: string[];
 };
 
 export type Who = { name: string; team: boolean; owner: boolean };
 
-const KEYS: Record<string, Kind> = { work: "work", business: "work", company: "work", team: "work", life: "life", personal: "life", home: "life", family: "life", both: "both" };
-
-function sections(markdown: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  let name = "";
-  for (const line of markdown.split("\n")) {
-    const heading = /^#{2,}\s+(.+?)\s*$/.exec(line);
-    if (heading) out[name = heading[1].toLowerCase()] = "";
-    else if (name) out[name] += line + "\n";
-  }
-  return out;
-}
-
-const items = (text: string) =>
-  text.split("\n").flatMap((line) => line.replace(/^\s*(?:[-*+]|\d+\.)\s*/, "").split(/,|;/)).map((item) => item.trim().replace(/[.:]+$/, "")).filter(Boolean);
-
-/** What about.md says, read loosely: the headings are fixed, the text under them is the owner's words. */
-export function parseAbout(markdown: string): About {
-  const found = sections(markdown);
-  const section = (start: string) => Object.entries(found).find(([key]) => key.startsWith(start))?.[1] ?? "";
-  const purpose = section("what this site is for").toLowerCase();
-  const words = purpose.match(/[a-z]+/g) ?? [];
-  const hits = new Set(words.map((word) => KEYS[word]).filter(Boolean));
-  const kind: Kind | undefined = hits.has("both") || (hits.has("work") && hits.has("life")) ? "both" : hits.has("work") ? "work" : hits.has("life") ? "life" : undefined;
-  const who = (line: string) => line.split(/\s[-–—(:]|[(:]/)[0].trim();
-  const people = items(section("people")).map(who).filter(Boolean);
-  return { kind, people, tools: items(section("tools")), wants: section("what they want first").trim() };
-}
-
 const MAX = 6;
 
-export function pickSteps(about: About, who: Who): Step[] {
+const norm = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+const GENERIC = /\b(paper|notebook|journal|notes?|phone|photos?|texts?|messages?|checks?|cash|fridge|weather|bank'?s?|spreadsheets?|email|sms|whatsapp|imessage|memory|head)\b/i;
+
+const TRACKS = /habit|workout|streak|spend|budget|journal|routine|mood|sleep|every day|daily/i;
+
+/** The tool to connect first: the first one the owner named that Ravel has a platform file for or that their first request names; notes, paper and phone apps have nothing to connect. */
+export function connectTool(about: About, stems: string[]): string | undefined {
+  const wants = norm(about.wants);
+  return about.tools.find((name) => {
+    const t = norm(name);
+    if (t.length < 3 || GENERIC.test(name)) return false;
+    return wants.includes(t) || stems.some((stem) => (norm(stem).length > 4 ? t.includes(norm(stem)) : t === norm(stem)) || norm(stem).includes(t));
+  });
+}
+
+const same = (a: string, b: string) => {
+  const x = a.toLowerCase(), y = b.toLowerCase();
+  return !!x && !!y && (x === y || x.startsWith(y + " ") || y.startsWith(x + " "));
+};
+
+const GROUP_WORD = { team: "people", family: "family", clients: "clients" } as const;
+
+export function galleryLink(about: About): string {
+  const q = new URLSearchParams();
+  if (about.kind === "work" || about.kind === "life") q.set("kind", about.kind);
+  if (about.group) q.set("people", about.group);
+  return `/gallery${q.size ? `?${q}` : ""}`;
+}
+
+export function pickSteps(about: About, who: Who, stems: string[] = []): Step[] {
   const steps: Step[] = [];
-  const tool = about.tools[0];
-  if (tool && about.kind !== "life") {
-    steps.push({ id: "connect", title: `Connect ${tool}`, hint: "So Ravel can read it and build on it.", ask: `Connect ${tool} to this site. Follow contract/connect/ if it has a file for it.`, more: { label: "See all connections", href: "/connections" } });
+  const tool = connectTool(about, stems);
+  if (tool) {
+    steps.push({ id: "connect", tool, title: `Connect ${tool}`, hint: "So Ravel can read it and build on it.", ask: `Connect ${tool} to this site. Follow contract/connect/ if it has a file for it.`, more: { label: "See all connections", href: "/connections" } });
   }
-  const other = about.people.find((person) => person.toLowerCase() !== who.name.toLowerCase());
-  if (who.team && who.owner) {
-    steps.push({ id: "invite", title: other ? `Invite ${other}` : "Invite someone", hint: "Make a link they sign up with.", invite: true });
+  const others = about.people.filter((person) => !same(person, who.name));
+  if (who.owner && who.team) {
+    steps.push({ id: "invite", title: others[0] ? `Invite ${others[0]}` : "Invite someone", hint: "Make a link they sign up with.", invite: true });
+  } else if (who.owner && about.group && about.group !== "solo") {
+    const title = others.length ? `Add ${others[0]}${others.length > 1 ? ` and ${others.length - 1} more` : ""}` : `Add your ${GROUP_WORD[about.group]}`;
+    const list = others.length ? others.join(", ") : `my ${GROUP_WORD[about.group]}`;
+    steps.push({ id: "people", title, hint: "They sign in with an email code and see the pages you pick.", manual: true, ask: `Add ${list} as people who can sign in to this site with their email. Ask me for their emails and which pages each should see. Follow contract/people.md.` });
   }
   if (/dashboard|report|numbers|sales|growth/i.test(about.wants)) {
     steps.push({ id: "dashboard", title: "Build your first dashboard", hint: "The numbers you look at most.", ask: "Build my first dashboard from what you know about me." });
   }
-  if (about.kind === "life" || about.kind === "both") {
+  if ((about.kind === "life" || about.kind === "both") && TRACKS.test(about.wants)) {
     steps.push({ id: "track", title: "Track something every day", hint: "A habit, a workout, a spend. Pick one.", ask: "Help me pick one thing to track every day and build it." });
   }
   const everyone: Step[] = [
     { id: "phone", title: "Get the phone app", hint: "Ravel on your home screen, with notifications.", manual: true, ask: "How do I get Ravel on my phone?" },
     { id: "change", title: "Ask for a change from any page", hint: "The chat button is on every page.", manual: true, ask: "Show me how to ask for a change to the page I'm looking at." },
-    { id: "share", title: "Share a page", hint: "Let someone see a page without signing in.", ask: "Show me how to share one of my pages with someone." },
-    { id: "gallery", title: "See what Ravel can do", hint: "Examples you can ask for in one sentence.", link: "/gallery" },
   ];
+  if (about.group !== "solo" || about.shares) {
+    everyone.push({ id: "share", title: "Share a page", hint: "Let someone see a page without signing in.", ask: "Show me how to share one of my pages with someone." });
+  }
+  everyone.push({ id: "gallery", title: "See what Ravel can do", hint: "Examples you can ask for in one sentence.", link: galleryLink(about) });
   return [...steps.slice(0, MAX - everyone.length), ...everyone];
 }
 
@@ -88,12 +102,13 @@ export function done(step: Step, facts: Facts, manual: Set<string>, about: About
   if (manual.has(step.id)) return true;
   switch (step.id) {
     case "connect": {
-      const tool = (about.tools[0] ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
-      return !!tool && facts.connected.some((key) => key.toLowerCase().replace(/[^a-z0-9]/g, "").includes(tool));
+      const tool = norm(step.tool ?? about.tools[0] ?? "");
+      return !!tool && facts.connected.some((key) => norm(key).includes(tool));
     }
     case "dashboard":
-    case "track":
       return facts.extraApps > 0;
+    case "track":
+      return facts.trackers > 0;
     case "invite":
       return facts.noted > 1;
     case "share":

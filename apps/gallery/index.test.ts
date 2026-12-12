@@ -53,3 +53,11 @@ Deno.test("the page lists sections, asks and respects the filter", async () => {
 Deno.test("visitors see nothing", async () => {
   assert.equal((await page(fakeCtx({ owner: false }))).value.trim(), "");
 });
+
+Deno.test("every screenshot an item names ships in img/ at 200 KB or less", () => {
+  for (const item of ITEMS) {
+    if (!item.img) continue;
+    const size = Deno.statSync(new URL(`./img/${item.img}`, import.meta.url)).size;
+    assert.ok(size <= 200 * 1024, `${item.img} is ${size} bytes`);
+  }
+});

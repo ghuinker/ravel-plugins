@@ -42,7 +42,7 @@ export const SECTIONS: Section[] = [
 export const ITEMS: Item[] = [
   {
     id: "habits",
-    img: "goal-detail.png",
+    img: "phone-log.png",
     section: "life",
     title: "Habit streaks",
     text: "A grid of days for each habit, with streaks, a reminder and a weekly look back.",
@@ -64,7 +64,7 @@ export const ITEMS: Item[] = [
   },
   {
     id: "money",
-    img: "phone-log.png",
+    img: "goal-detail.png",
     section: "life",
     title: "Money and budget",
     text: "Spending by category, a monthly budget and what is left to spend.",
@@ -108,7 +108,7 @@ export const ITEMS: Item[] = [
   },
   {
     id: "week",
-    img: "month-calendar.png",
+    img: "family-week.png",
     section: "home",
     title: "The family week",
     text: "Everyone on one schedule: school, practice, appointments and chores.",
@@ -140,6 +140,7 @@ export const ITEMS: Item[] = [
   },
   {
     id: "hobby",
+    img: "garden.png",
     section: "home",
     title: "Hobby log",
     text: "Garden beds, ski days, a reading list: whatever you keep track of for fun.",
@@ -150,7 +151,7 @@ export const ITEMS: Item[] = [
   },
   {
     id: "portfolio",
-    img: "activity-profile.png",
+    img: "portfolio.png",
     section: "show",
     title: "Portfolio",
     text: "Tiles in mixed sizes grouped by kind of work, public for anyone with the link.",
@@ -182,7 +183,8 @@ export const ITEMS: Item[] = [
   },
   {
     id: "study",
-    section: "show",
+    img: "school.png",
+    section: "life",
     title: "Study space",
     text: "Courses, deadlines and flashcards in one place.",
     ask: "Make a study app: my courses, assignment deadlines on a calendar, and flashcards I add as I go.",
@@ -203,7 +205,7 @@ export const ITEMS: Item[] = [
   },
   {
     id: "invoices",
-    img: "orders-table.png",
+    img: "records-list.png",
     section: "business",
     title: "Quotes and invoices",
     text: "Build a quote, send it, mark it paid and see who owes you.",
@@ -225,7 +227,7 @@ export const ITEMS: Item[] = [
   },
   {
     id: "ambassadors",
-    img: "records-list.png",
+    img: "ambassadors.png",
     section: "business",
     title: "Ambassador and partner program",
     text: "An application form, approvals, monthly submissions with feedback and a leaderboard.",
@@ -258,6 +260,7 @@ export const ITEMS: Item[] = [
   },
   {
     id: "growth",
+    img: "growth.png",
     section: "dash",
     title: "Growth dashboard",
     text: "Traffic, signups and campaigns side by side, with what changed this week.",
@@ -310,6 +313,7 @@ export const ITEMS: Item[] = [
   },
   {
     id: "strava",
+    img: "activity-profile.png",
     section: "connect",
     title: "Strava and fitness",
     text: "Runs, rides and sleep from the tools you already wear.",
@@ -320,6 +324,7 @@ export const ITEMS: Item[] = [
   },
   {
     id: "phone",
+    img: "schedule-phone.png",
     section: "every",
     title: "Phone app",
     text: "The same site as a real app, with push notifications and widgets.",
