@@ -13,7 +13,7 @@ export default async (ctx: LayoutCtx) => {
   const inApp = ctx.client === "ios";
   const style = ctx.page.theme.nav === "tabs" ? "tabs" : "sidebar";
   return html`
-    ${inApp ? html`<style>[data-page-pane] { padding-top: max(env(safe-area-inset-top), 1rem); padding-bottom: calc(env(safe-area-inset-bottom) + 1.5rem); } [data-page-pane]:has([data-bleed]) { padding-top: 0; }</style>` : ""}
+    ${inApp ? html`<style>[data-page-pane] { padding-top: max(env(safe-area-inset-top), 1rem); padding-left: max(env(safe-area-inset-left), 1rem); padding-right: max(env(safe-area-inset-right), 1rem); padding-bottom: calc(env(safe-area-inset-bottom) + 1.5rem); } [data-page-pane]:has([data-bleed]) { padding-top: 0; }</style>` : ""}
     ${styles(import.meta.resolve("./frame.css"))}
     <div data-page-pane data-tab-style="${style}" class="min-h-dvh bg-[var(--ui-canvas,var(--ui-wash))] text-[var(--ui-ink)] ${inApp ? "" : "p-4 pb-32 md:pb-8"}">${ctx.page}</div>
     ${inApp ? "" : html`${style === "sidebar" ? side(ctx) : ""}${tabs(ctx)}${spaceBar(ctx)}${topGroup()}${await backPill()}${await navScript()}`}
