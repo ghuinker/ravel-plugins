@@ -9,7 +9,6 @@ import { settings } from "./settings.ts";
 
 export default (ctx: Ctx) => html`
   <div data-signals="${JSON.stringify(initialValues(settings))}" class="flex flex-col gap-4">
-    ${slot(ref(import.meta, "./space-theme"), {}, { skeleton: html`<div class="h-40"></div>` })}
     ${slot(ref(import.meta, "./picker"), {}, { skeleton: html`<div class="h-40"></div>` })}
     ${themeDials(currentTheme()).length ? html`<div>
       ${sectionLabel(`${themeLabel(currentTheme())} look`)}
