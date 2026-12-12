@@ -40,6 +40,7 @@ Deno.test("a team owner at a work site gets connect and invite first, then the s
   const steps = pickSteps(parseAbout(ABOUT.replace("Mostly work: a small shop, plus the family calendar.", "Work.")), { name: "dana", team: true, owner: true });
   assert.deepEqual(steps.map((step) => step.id), ["connect", "invite", "phone", "change", "share", "gallery"]);
   assert.equal(steps[1].title, "Invite Priya");
+  assert.equal(steps[0].more?.href, "/connections");
 });
 
 Deno.test("a life site on a personal plan gets tracking, no invite and no connect", () => {

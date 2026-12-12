@@ -8,6 +8,8 @@ export type Step = {
   /** The sentence the step sends to a new chat. */
   ask?: string;
   link?: string;
+  /** A second link beside the step's chat button. */
+  more?: { label: string; href: string };
   invite?: boolean;
   /** Ticked by a button the member presses, since nothing on the site shows it. */
   manual?: boolean;
@@ -61,7 +63,7 @@ export function pickSteps(about: About, who: Who): Step[] {
   const steps: Step[] = [];
   const tool = about.tools[0];
   if (tool && about.kind !== "life") {
-    steps.push({ id: "connect", title: `Connect ${tool}`, hint: "So Ravel can read it and build on it.", ask: `Connect ${tool} to this site. Follow contract/connect/ if it has a file for it.` });
+    steps.push({ id: "connect", title: `Connect ${tool}`, hint: "So Ravel can read it and build on it.", ask: `Connect ${tool} to this site. Follow contract/connect/ if it has a file for it.`, more: { label: "See all connections", href: "/connections" } });
   }
   const other = about.people.find((person) => person.toLowerCase() !== who.name.toLowerCase());
   if (who.team && who.owner) {

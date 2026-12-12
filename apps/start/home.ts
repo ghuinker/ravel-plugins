@@ -32,7 +32,7 @@ function row(ctx: Ctx, step: Step, ok: boolean) {
   const manual = step.manual && !ok ? html`<button type="button" class="st-done" data-on:click="${TAP}; ${action(ctx, "tick", { step: step.id })}">Done</button>` : "";
   if (step.link) return html`<li class="st-step"><a class="st-go" href="${step.link}" data-on:click="${TAP}">${tick}${text}</a></li>`;
   if (step.invite) return html`<li class="st-step"><button type="button" class="st-go" data-on:click="${TAP}; ${INVITE}">${tick}${text}</button><code id="st-invite" class="st-link" hidden></code></li>`;
-  return html`<li class="st-step"><button type="button" class="st-go" ${open(ctx, step)}>${tick}${text}</button>${manual}</li>`;
+  return html`<li class="st-step"><button type="button" class="st-go" ${open(ctx, step)}>${tick}${text}</button>${manual}${step.more ? html`<a class="st-more" href="${step.more.href}" data-on:click="${TAP}">${step.more.label}</a>` : ""}</li>`;
 }
 
 /** The Start here card: a few next steps for this member, ticked as the site shows them done. Draws nothing for visitors or once dismissed. */
