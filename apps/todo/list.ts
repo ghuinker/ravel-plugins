@@ -438,9 +438,9 @@ function row(id: string, item: TodoItem, now: string) {
   const gone = `$_todos['${id}'].gone = true; dispatchEvent(new CustomEvent('todo-remove', {detail: {id: '${id}'}}))`;
   const move = (label: string, icon: "sun" | "moon", words: string): RowAction => ({ label, icon, side: "leading", run: `todoView.moveTo($_todos, '${id}', '${words}')` });
   const actions: RowAction[] = [move("Today", "sun", "today"), move("Someday", "moon", "someday"), { label: "Delete", icon: "trash", danger: true, run: gone }];
-  const content = `<div class="flex items-start gap-3 py-[10px]">
-      ${lead(id, item)}
-      <div class="min-w-0 flex-1 cursor-pointer" data-on:click="${open}">
+  const content = `<div class="flex items-stretch gap-3">
+      <div class="pt-[10px]">${lead(id, item)}</div>
+      <div class="min-w-0 flex-1 cursor-pointer py-[10px]" data-row-text data-on:click="${open}">
         <div class="ask-title break-words ${k.body} ${item.done ? k.faint + " line-through" : k.ink}">${title}</div>
         ${meta(item, now)}${chips(item)}
       </div>
