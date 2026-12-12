@@ -2,7 +2,7 @@
 // when it saves the next file, so for the first minute and a half the box says "Working on it" with the Ravel loop and
 // hides the error text. If it is still there after that it becomes "Uh oh" with the error and an ask-AI button.
 // A ⋮ menu is always on the card to ask AI, show the error or copy it.
-declare const chat: RavelChatClient; // passed in by the panel (apps/ai/index.ts) with the abort signal below
+declare const chat: RavelChatClient | undefined; // passed in by the panel (apps/ai/index.ts) with the abort signal below
 declare const signal: AbortSignal;
 
 type Parts = { card: HTMLElement; mark: HTMLElement; head: HTMLElement; sub: HTMLElement; ask: HTMLElement; toggle: HTMLElement };
@@ -60,7 +60,7 @@ function build(box: ErrorBox): Parts {
   ask.textContent = "Ask AI to fix this";
   ask.addEventListener("click", () => {
     globalThis.ravel?.haptic?.("tap");
-    chat.ask(report(box));
+    chat?.ask(report(box));
   });
   text.append(head, sub, ask);
 
@@ -96,7 +96,7 @@ function build(box: ErrorBox): Parts {
     button.textContent = open ? "Hide error" : "Show error";
   });
   menu.append(
-    item("Ask AI for help", () => chat.ask(report(box))),
+    item("Ask AI for help", () => chat?.ask(report(box))),
     toggle,
     item("Copy error", () => navigator.clipboard?.writeText(`${titleOf(box)}\n${detailOf(box)}`)),
   );

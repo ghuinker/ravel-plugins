@@ -32,3 +32,9 @@ Deno.test("panel scripts are bundled without types and run with the chat client 
   (globalThis as unknown as { ravelAsk: (button: null, kind: string, id: string) => void }).ravelAsk(null, "todo", "a1");
   assert.equal(asked[0], "About my todo (id a1, table todos): ");
 });
+
+Deno.test("the panel scripts wait for window.ravelChat instead of running without it", async () => {
+  const page = await render(fakeCtx());
+  assert.match(page, /window\.ravelChat \|\| Date\.now\(\) - t (>|&gt;) 10000/);
+  assert.ok(!page.includes("Promise.resolve({ chat: window.ravelChat })"));
+});

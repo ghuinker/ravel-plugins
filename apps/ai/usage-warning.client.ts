@@ -52,11 +52,13 @@ document.getElementById("claude-panel")?.addEventListener("focusin", check, { si
 document.addEventListener("visibilitychange", () => !document.hidden && check(), { signal });
 
 // Check after a reply finishes, when usage has just changed.
-const running = new Set(chat.running());
-chat.on(({ type, chat: id }) => {
-  if (type !== "status") return;
-  const now = chat.status(id).running;
-  if (running.has(id) && !now) check();
-  if (now) running.add(id);
-  else running.delete(id);
-}, { signal });
+if (chat) {
+  const running = new Set(chat.running());
+  chat.on(({ type, chat: id }) => {
+    if (type !== "status") return;
+    const now = chat.status(id).running;
+    if (running.has(id) && !now) check();
+    if (now) running.add(id);
+    else running.delete(id);
+  }, { signal });
+}

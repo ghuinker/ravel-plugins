@@ -32,7 +32,7 @@ export async function checkUsage(ctx: Ctx) {
 
 // Each script gets the shared chat client and a signal that aborts when the scripts run again.
 const runScripts = [
-  "Promise.resolve({ chat: window.ravelChat }).then((m) => {",
+  "new Promise((done) => { const t = Date.now(); const wait = () => window.ravelChat || Date.now() - t > 10000 ? done({ chat: window.ravelChat }) : setTimeout(wait, 50); wait() }).then((m) => {",
   "window.senAiRun?.abort(); const run = window.senAiRun = new AbortController();",
   "document.querySelectorAll('script.ai-js').forEach((s) => { try { new Function('chat', 'signal', s.textContent)(m.chat, run.signal) } catch (err) { console.error(s.dataset.file, err) } })",
   "})",
