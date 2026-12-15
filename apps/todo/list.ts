@@ -7,7 +7,7 @@ import { badge } from "@ravel/ui/controls.ts";
 import { sectionLabel } from "@ravel/ui/list.ts";
 import { escapeHtml, renderInline } from "@ravel/ui/rich_markdown.ts";
 import { swipeList, swipeRow, type RowAction } from "@ravel/ui/swipe.ts";
-import { itemHasTag, itemNoTags, itemTagNames, matchesTag, type PickedTag, pickTag, toggledTags } from "../../lib/tag-pick.ts";
+import { itemHasTag, itemNoTags, matchesTag, type PickedTag, pickTag, toggledTags } from "../../lib/tag-pick.ts";
 
 /** A task as the page holds it in `$_todos` (see `toItem` in index.ts). */
 export type TodoItem = {
@@ -121,25 +121,25 @@ async function shrink(file: Blob) {
   return new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("no image"))), "image/jpeg", 0.85));
 }
 
-/** Adds the picked files to the open task and saves it. Needs the connection to upload; offline it buzzes. */
-export function addPhotos(todos: Todos, id: string, files: Iterable<File>) {
-  return uploadPhotos(todos, id, files);
+export const IMAGE_LINE = /^\s*!\[[^\]]*\]\([^)]*\)\s*$/;
+
+export function notesWithPhotos(notes: string, paths: string[]) {
+  const pictures = paths.map((path) => `![](/${path})`);
+  return [notes.trimEnd(), ...pictures].filter(Boolean).join("\n");
 }
 
-/** A paste with images in it (a screenshot, a copied picture) becomes photos on the open task; plain text pastes as usual. */
-export function pastePhotos(todos: Todos, id: string, event: ClipboardEvent) {
-  const images = [...(event.clipboardData?.files ?? [])].filter((file) => file.type.startsWith("image/"));
-  if (!images.length) return;
-  event.preventDefault();
-  uploadPhotos(todos, id, images);
-}
+export const withPhotos = <Entry extends { notes?: string }>(entry: Entry, paths: string[] = []) =>
+  paths.length ? { ...entry, notes: notesWithPhotos(entry.notes ?? "", paths) } : entry;
 
-async function uploadPhotos(todos: Todos, id: string, files: Iterable<File>) {
-  const item = todos[id];
-  if (!item) return;
-  const paths = [...(item.images ?? [])];
-  for (const file of [...files]) {
-    if (paths.length >= MAX_PHOTOS) return ravel.haptic("warning");
+export async function upload(input: HTMLInputElement, already = 0) {
+  const files = [...(input.files ?? [])];
+  input.value = "";
+  const paths: string[] = [];
+  for (const file of files) {
+    if (already + paths.length >= MAX_PHOTOS) {
+      ravel.haptic("warning");
+      break;
+    }
     try {
       paths.push(await globalThis.ravelChat!.upload(await shrink(file)));
     } catch {
@@ -147,9 +147,49 @@ async function uploadPhotos(todos: Todos, id: string, files: Iterable<File>) {
       break;
     }
   }
-  edit(todos, id, "images", paths);
-  ravel.haptic("success");
+  if (paths.length) ravel.haptic("success");
+  return paths;
+}
+
+export async function attachPhotos(todos: Todos, id: string, input: HTMLInputElement) {
+  const paths = await upload(input);
+  if (!paths.length || !todos[id]) return;
+  edit(todos, id, "notes", notesWithPhotos(todos[id].notes ?? "", paths));
   save(id);
+}
+
+export function removeNotePhoto(todos: Todos, id: string, box: HTMLElement) {
+  const notes = todos[id]?.notes;
+  if (!notes) return;
+  ravel.haptic("tap");
+  const picture = `](${box.dataset.src})`;
+  edit(todos, id, "notes", notes.split("\n").filter((line) => !(IMAGE_LINE.test(line) && line.includes(picture))).join("\n"));
+  box.remove();
+  save(id);
+}
+
+export function pendingPhotos(paths: string[]) {
+  return paths.map((path, index) => `
+    <div class="todo-photo">
+      <img src="/${escapeHtml(path)}" alt="" />
+      <button type="button" aria-label="Remove photo" data-on:click="evt.stopPropagation(); ravel.haptic('tap'); $newPhotos = $newPhotos.filter((path, at) => at !== ${index})">✕</button>
+    </div>`).join("");
+}
+
+export function fit(field: HTMLTextAreaElement) {
+  const size = () => {
+    field.style.height = "auto";
+    field.style.height = `${field.scrollHeight}px`;
+  };
+  size();
+  if (field.dataset.fit) return;
+  field.dataset.fit = "1";
+  let width = field.clientWidth;
+  new ResizeObserver(() => {
+    if (field.clientWidth === width) return;
+    width = field.clientWidth;
+    requestAnimationFrame(size);
+  }).observe(field);
 }
 
 export function removePhoto(todos: Todos, id: string, path: string) {
@@ -183,7 +223,7 @@ export function subtasks(notes: string) {
 }
 
 function hasNotes(notes: string) {
-  return notes.split("\n").some((line) => line.trim() && !SUBTASK.test(line));
+  return notes.split("\n").some((line) => line.trim() && !SUBTASK.test(line) && !IMAGE_LINE.test(line));
 }
 
 export function addSubtask(todos: Todos, open: string, text: string) {
@@ -271,10 +311,6 @@ export function moveTo(todos: Todos, open: string, words: string, now = today())
   save(open);
 }
 
-export function hasUnsorted(todos: Todos, now = today()) {
-  return Object.values(todos).some((item) => !item.gone && sectionOf(item, now) === "unsorted");
-}
-
 export function setRepeat(todos: Todos, open: string, words: string, now = today()) {
   const repeat = words.trim() ? parseRepeat(words) : "";
   if (repeat === null) return false;
@@ -291,12 +327,6 @@ export function dateValue(todos: Todos, open: string) {
 }
 export function repeatValue(todos: Todos, open: string) {
   return repeatText(field(todos, open, "repeat") ?? "") || "Never";
-}
-export function priorityValue(todos: Todos, open: string) {
-  return ["Low", "Normal", "High"][field(todos, open, "priority") ?? NORMAL];
-}
-export function tagValue(todos: Todos, open: string) {
-  return itemTagNames(todos[open]);
 }
 
 export function repeatInput(todos: Todos, open: string) {
@@ -315,7 +345,9 @@ function cleanTitle(line: string) {
 
 /** One entry per line of text; lines indented under another become its subtasks. Used when a pasted block turns out to be a list. */
 export function splitLines(text: string, now = today(), at = Date.now()): NewTask[] {
-  const lines = text.split("\n").filter((line) => line.trim() && !HEADER_LINE.test(line.trim()));
+  const all = text.split("\n");
+  const pictures = all.filter((line) => IMAGE_LINE.test(line));
+  const lines = all.filter((line) => line.trim() && !IMAGE_LINE.test(line) && !HEADER_LINE.test(line.trim()));
   const base = lines.length ? lineIndent(lines[0]) : 0;
   const found: (ReturnType<typeof parseTask> & { subtasks: string[] })[] = [];
   for (const line of lines) {
@@ -327,7 +359,7 @@ export function splitLines(text: string, now = today(), at = Date.now()): NewTas
   const tasks = found.filter((entry) => entry.body);
   return tasks.map((entry, index) => {
     const priority = entry.priority ?? (tasks.length > 1 && !entry.due ? LOW : NORMAL);
-    const notes = entry.subtasks.map((subtask) => `- [ ] ${subtask}`).join("\n");
+    const notes = [...entry.subtasks.map((subtask) => `- [ ] ${subtask}`), ...(index ? [] : pictures)].join("\n");
     // Earlier lines get later creation times, so a pasted list shows in the order it was written.
     return { body: entry.body, done: false, due: entry.due, soft: entry.soft, repeat: entry.repeat, priority, notes, lane: entry.due || priority === HIGH ? "someday" : "unsorted", auto: false, created: at + tasks.length - index, updated: at };
   });
@@ -428,7 +460,8 @@ function chips(item: TodoItem) {
   const progress = subtasks(item.notes);
   if (progress.total) found.push(pill(`${progress.done}/${progress.total}`));
   if (hasNotes(item.notes)) found.push(pill("≡ notes"));
-  if (item.images?.length) found.push(pill(`${item.images.length} ${item.images.length === 1 ? "photo" : "photos"}`));
+  const pictures = (item.images?.length ?? 0) + item.notes.split("\n").filter((line) => IMAGE_LINE.test(line)).length;
+  if (pictures) found.push(pill(`${pictures} ${pictures === 1 ? "photo" : "photos"}`));
   return found.length ? `<div class="mt-1.5 flex flex-wrap gap-1.5">${found.join("")}</div>` : "";
 }
 

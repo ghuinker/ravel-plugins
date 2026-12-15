@@ -16,8 +16,8 @@ button:disabled { cursor: not-allowed; }
 /* Phones: the open chat fills the screen. */
 @media (max-width: 767px) {
   #claude-wrap:has(#claude-panel.open) { inset: 0; transform: none; translate: none; display: flex; align-items: flex-end; justify-content: center; }
-  #claude-wrap:has(#claude-panel.open) #claude-close { position: absolute; top: max(.75rem, env(safe-area-inset-top)); right: .75rem; z-index: 20; display: flex; padding: .375rem; border-radius: 9999px; }
-  #claude-wrap:has(#claude-panel.open) #claude-close { top: max(.5rem, env(safe-area-inset-top)); right: .5rem; width: 2.75rem; height: 2.75rem; padding: 0; align-items: center; justify-content: center; }
+  #claude-wrap:has(#claude-panel.open) #claude-close { position: absolute; top: max(.75rem, var(--ravel-inset-top)); right: .75rem; z-index: 20; display: flex; padding: .375rem; border-radius: 9999px; }
+  #claude-wrap:has(#claude-panel.open) #claude-close { top: max(.5rem, var(--ravel-inset-top)); right: .5rem; width: 2.75rem; height: 2.75rem; padding: 0; align-items: center; justify-content: center; }
   #claude-panel.open .ravel-chat-tab { min-height: 2.75rem; font-size: .9375rem; }
   #claude-panel.open .ravel-chat-bar { padding-right: 4rem; }
   #claude-panel.open ravel-chat textarea { font-size: 16px; }

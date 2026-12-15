@@ -1,7 +1,7 @@
 // Ski trips from the owner's calendar: events whose title or place names a followed resort (or one of its nicknames, "WP") become trips, and nearby events at the same resort are one trip.
 import { db } from "@ravel/db.ts";
 import { userZone } from "@app/settings/api.ts";
-import { addDays, dateIn } from "../../lib/time.ts";
+import { addDays, dateIn, daysApart } from "../../lib/time.ts";
 import { listResorts, type Resort } from "./db.ts";
 
 export type CalEvent = { uid: string; title: string; location: string; start: number; end: number; allDay: boolean };
@@ -63,4 +63,4 @@ export function upcomingTrips(now = Date.now()): Trip[] {
 }
 
 /** The days to the trip's first day (0 = today; negative once it has started). */
-export const daysUntil = (trip: Trip, today: string) => Math.round((Date.parse(`${trip.start}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+export const daysUntil = (trip: Trip, today: string) => daysApart(today, trip.start);

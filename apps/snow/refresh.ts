@@ -1,8 +1,8 @@
 // Pulls the forecast, the season's snowfall and the measured snowpack for every resort (or one), and sends a powder alert when a big storm is coming.
-import { every } from "@ravel/job.ts";
 import type { JobCtx } from "@ravel/types.ts";
 import { send } from "@app/notifications/api.ts";
-import { addDays } from "../../lib/time.ts";
+import { userZone } from "@app/settings/api.ts";
+import { addDays, dateIn, daysApart, wallToInstant } from "../../lib/time.ts";
 import { BANDS, getResort, hoursBetween, listResorts, markAlerted, markFetched, savePack, saveDays, saveHourly, saveModels, saveRuns, saveReport, type Resort } from "./db.ts";
 import { fetchDays, fetchHourly, fetchModels, fetchPack, fetchReport, MAX_PAST_DAYS } from "./sources.ts";
 import { hourAround, localDay, seasonStart, sumSnow } from "./stats.ts";
@@ -10,12 +10,20 @@ import { fetchFeed } from "./feeds.ts";
 import { refreshPistes, saveRunList } from "./runs.ts";
 import { settings } from "./settings.ts";
 
-export const schedule = every("3h");
+const RUN_HOURS = [5, 12, 17];
+
+export const schedule = (_last: Date | null, now: Date) => {
+  const zone = userZone();
+  const today = dateIn(now.getTime(), zone);
+  const next = [today, addDays(today, 1)]
+    .flatMap((date) => RUN_HOURS.map((hour) => wallToInstant(Date.parse(`${date}T00:00:00Z`) + hour * 3_600_000, zone)))
+    .find((at) => at > now.getTime());
+  return next ? new Date(next) : null;
+};
 
 const PAUSE_MS = 300;
 const ALERT_WINDOW_HOURS = 24;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const daysBetweenDates = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 
 /** Each source runs on its own, so a station that is down doesn't stop the forecast. Returns the failures. */
 export async function refreshResort(resort: Resort, now = Date.now()): Promise<string[]> {
@@ -25,7 +33,7 @@ export async function refreshResort(resort: Resort, now = Date.now()): Promise<s
   };
   const today = localDay(now, resort.tz);
   await attempt("hourly", async () => { for (const band of BANDS) saveHourly(resort.id, await fetchHourly(resort, band)); });
-  await attempt("season", async () => saveDays(resort.id, await fetchDays(resort, Math.min(MAX_PAST_DAYS, daysBetweenDates(seasonStart(today), today)))));
+  await attempt("season", async () => saveDays(resort.id, await fetchDays(resort, Math.min(MAX_PAST_DAYS, daysApart(seasonStart(today), today)))));
   await attempt("models", async () => saveModels(resort.id, await fetchModels(resort)));
   if (resort.snotel) await attempt("snotel", async () => savePack(resort.id, await fetchPack(resort.snotel, seasonStart(today), today)));
   // Last season's whole curve, kept in the same table (its days fall before this season's start) to compare against.

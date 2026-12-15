@@ -213,16 +213,6 @@ export function snowArrival(hours: HourRow[], nowHour: string): Arrival | null {
   return { time: first.time, day: first.time.slice(0, 10), hourWord: partOfDay(first.time), inches: sumSnow(ahead.slice(index, index + STORM_WINDOW_H)) };
 }
 
-export type PackWord = { label: string; level: "good" | "ok" | "low" };
-/** The snowpack in a phrase, from how much water it holds against the median for the date. */
-export function packWord(percent: number | null): PackWord | null {
-  if (percent === null) return null;
-  if (percent >= 120) return { label: "Deep year", level: "good" };
-  if (percent >= 90) return { label: "Healthy base", level: "good" };
-  if (percent >= 60) return { label: "Building", level: "ok" };
-  return { label: "Thin so far", level: "low" };
-}
-
 export type Cold = { feels: number; word: string; position: number };
 const WIND_CHILL_MODERATE_MPH = 20;
 const GAUGE_MIN_F = -10;
@@ -243,8 +233,6 @@ export function coldFromFeels(feels: number | null): Cold | null {
   return { feels, word, position: gaugeSpot(feels) };
 }
 export const gaugeSpot = (feels: number) => Math.min(1, Math.max(0, (feels - GAUGE_MIN_F) / (GAUGE_MAX_F - GAUGE_MIN_F)));
-/** How cold the stretch feels: the coldest low less wind chill, as a word and a 0-1 spot on the gauge (0 = frigid). */
-export const coldGauge = (lo: number | null, gust: number): Cold | null => (lo === null ? null : coldFromFeels(Math.round(lo - chill(gust))));
 
 /** "+3°", "−2°" or "±0°": how a day compares with the baseline outfit. */
 export function vsBaseline(feels: number, baseline: number): string {

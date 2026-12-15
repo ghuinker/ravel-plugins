@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { count, dropBlank, isChecklist, leaving, listHTML, tagCount } from "./list.ts";
+import { count, dropBlank, isChecklist, leaving, listHTML, tagCount, uncheck } from "./list.ts";
 
 const day = (date: number, hour = 9) => new Date(2026, 9, date, hour).getTime();
 const notes = {
@@ -51,4 +51,8 @@ Deno.test("an empty note leaves the list and is dropped when left; the server is
 Deno.test("tags that arrive from another tab as an object keyed by position still read as a list", () => {
   const tagged = { body: "x", tags: { 0: { id: 1, label: "Checklist" } } } as never;
   assert.equal(isChecklist({ ka: tagged } as never, "ka"), true);
+});
+
+Deno.test("resetting a checklist clears ticked boxes and leaves other text", () => {
+  assert.equal(uncheck("Pack [x]\n- [x] tent\n  1. [X] stove\n- [ ] map"), "Pack [x]\n- [ ] tent\n  1. [ ] stove\n- [ ] map");
 });

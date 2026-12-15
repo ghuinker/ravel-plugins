@@ -4,14 +4,14 @@ declare const chat: RavelChatClient; // passed in by the panel (apps/ai/index.ts
 const TITLE_MAX = 80;
 
 const WHERE: Record<string, string> = {
-  chat: "file chats/<id>.jsonl; the chat_meta table holds pin, hidden and summary",
+  chat: "file chats/<id>.jsonl; the chats_meta table holds pin, hidden and summary",
   chats: "apps/chats",
-  todo: "table todos",
+  todo: "table todo",
   note: "table notes",
-  tag: "table tags (items are in item_tags)",
+  tag: "table tags (items are in tags_items)",
   app: "apps folder",
   job: "background job registered in its app's app.ts (jobs)",
-  notification: "apps/notifications (registry in types.ts, table notification_log)",
+  notification: "apps/notifications (types declared in each app's app.ts, table notifications_log)",
   snow: "apps/snow (tables snow_resorts, snow_hourly, snow_days, snow_models, snow_pack)",
 };
 

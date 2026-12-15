@@ -1,4 +1,4 @@
-import { action, argNumber, argText, js, signalText } from "@ravel/action.ts";
+import { action, argNumber, js, signalText } from "@ravel/action.ts";
 import { styles } from "@ravel/client.ts";
 import { html } from "@ravel/html.ts";
 import { k } from "@ravel/ui/base.ts";
@@ -8,9 +8,9 @@ import { group } from "@ravel/ui/list.ts";
 import { swatchDot } from "@ravel/ui/pickers.ts";
 import { emptyCard } from "@ravel/ui/sections.ts";
 import type { Ctx } from "@ravel/types.ts";
-import { addTag, deleteTag, getTag, linksIn, listTags, mergeTags, renameTag, setEmoji, setHue, setPinned, isDormant } from "./db.ts";
+import { addTag, deleteTag, getTag, linksIn, listTags, mergeTags, renameTag, setHue, setPinned, isDormant } from "./db.ts";
 import { queueSweep } from "./queue.ts";
-import { EMOJIS, tagLabel } from "./tags.ts";
+import { tagLabel } from "./tags.ts";
 import { initialValues, saveSetting as save, settingsPanel } from "@app/settings/api.ts";
 import { settings } from "./settings.ts";
 
@@ -39,12 +39,6 @@ export function recolor(ctx: Ctx) {
   if (id && Number.isFinite(hue)) setHue(id, hue);
 }
 
-export function icon(ctx: Ctx) {
-  const id = tagId(ctx);
-  const emoji = argText(ctx, "emoji");
-  if (id && EMOJIS.includes(emoji)) setEmoji(id, emoji);
-}
-
 export function pin(ctx: Ctx) {
   const id = tagId(ctx);
   if (id) setPinned(id, ctx.query.get("on") === "1");
@@ -65,7 +59,7 @@ export function remove(ctx: Ctx) {
 export function add(ctx: Ctx) {
   const name = String(ctx.signals.newtag ?? "").trim().slice(0, NAME_MAX);
   if (!name) return;
-  addTag({ name, emoji: EMOJIS[listTags().length % EMOJIS.length], hue: (DEFAULT_HUE + listTags().length * 47) % 360 });
+  addTag({ name, emoji: "", hue: (DEFAULT_HUE + listTags().length * 47) % 360 });
   ctx.signals.newtag = "";
   void queueSweep(5_000); // a new tag may be where old loose items belong
 }
@@ -116,4 +110,4 @@ export default (ctx: Ctx) => {
     </div>`;
 };
 
-export const actions = { add, icon, merge, pin, recolor, remove, rename, save };
+export const actions = { add, merge, pin, recolor, remove, rename, save };

@@ -11,7 +11,7 @@ import { settings } from "./settings.ts";
 import { logAge, groupByApp } from "./view.ts";
 import { type LogRow, recentLog, setTypeEnabled, typeEnabled } from "./db.ts";
 import { send } from "./send.ts";
-import { type NotificationType, notificationTypes, typeById } from "./types.ts";
+import { type NotificationType, notificationTypes } from "./types.ts";
 
 // Dots are Datastar modifiers, so a type's signal is lowercase with underscores.
 const signalOf = (id: string) => `notify_${id.replace(/[.-]/g, "_")}`;

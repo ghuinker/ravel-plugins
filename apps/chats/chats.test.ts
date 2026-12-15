@@ -12,7 +12,7 @@ Deno.test("touchedApp reads the app from edited paths only", () => {
   assert.equal(touchedApp("Edit /x/space/apps/habits/view.ts"), "habits");
   assert.equal(touchedApp("Write apps/notes/db.ts"), "notes");
   assert.equal(touchedApp("Read apps/notes/db.ts"), null);
-  assert.equal(touchedApp("Edit /x/space/main.ts"), "main");
+  assert.equal(touchedApp("Edit /x/space/app.ts"), "app");
 });
 
 Deno.test("analyze counts messages, apps, active time and errors", () => {

@@ -114,9 +114,6 @@ export function setHue(id: number, hue: number) {
   db.prepare(`UPDATE ${TAGS} SET hue = ? WHERE id = ?`).run(hue, id);
 }
 
-export function setEmoji(id: number, emoji: string) {
-  db.prepare(`UPDATE ${TAGS} SET emoji = ? WHERE id = ?`).run(emoji, id);
-}
 
 /** Every link an item has, the most confident first. */
 export function linksOf(kind: string, itemId: string, state?: LinkState): Link[] {

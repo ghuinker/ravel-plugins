@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { hasTag, isBlank, hasUnsorted, hint, listHTML, matches, noTags, parseLines, splitLines, sectionOf, subtasks, tagValue, toggle, setNotes, toggleTag, type TodoItem, type Todos } from "./list.ts";
+import { hasTag, isBlank, hint, listHTML, matches, noTags, parseLines, splitLines, sectionOf, subtasks, toggle, setNotes, toggleTag, withPhotos, type TodoItem, type Todos } from "./list.ts";
 
 /** Tasks with only the fields a test needs. */
 const asTodos = (items: Record<string, Partial<TodoItem>>) => items as Todos;
@@ -18,6 +18,12 @@ Deno.test("a list splits into low-priority tasks, with indented lines as subtask
   assert.equal(entries[1].notes, "- [ ] milk\n- [ ] eggs");
   assert.equal(entries[2].due, WED);
   assert.ok(entries[0].created > entries[1].created);
+});
+
+Deno.test("a photo in a pasted list stays in the first task's notes", () => {
+  const entries = splitLines("milk\neggs\n![](/private/uploads/a.jpg)", WED, AT);
+  assert.deepEqual(entries.map((entry) => entry.body), ["milk", "eggs"]);
+  assert.deepEqual(entries.map((entry) => entry.notes), ["![](/private/uploads/a.jpg)", ""]);
 });
 
 Deno.test("several pasted lines are one unsorted task: first line the title, the rest its notes", () => {
@@ -41,8 +47,6 @@ Deno.test("tasks sort into high priority, unsorted, today, upcoming, someday or 
   const sections = [item({ due: WED }), item({ due: "2026-10-28" }), item({ due: "2026-10-30" }), item(), item({ priority: 2 }), item({ done: true }), item({ due: "2026-10-01" }), item({ lane: "unsorted" }), item({ lane: "soon" }), item({ due: "2026-12-20" })]
     .map((task) => sectionOf(task, WED));
   assert.deepEqual(sections, ["today", "week", "someday", "someday", "priority", "done", "overdue", "unsorted", "today", "someday"]);
-  assert.equal(hasUnsorted({ a: item({ lane: "unsorted" }) }, WED), true);
-  assert.equal(hasUnsorted({ a: item() }, WED), false);
 });
 
 Deno.test("checking a repeating task moves it on and clears its subtasks; other tasks finish", () => {
@@ -100,13 +104,18 @@ Deno.test("the task sheet shows and changes a task's tags in place", () => {
   assert.equal(toggleTag(todos, "ghost", 1, "🏠 House", 2), "full");
   assert.equal(hasTag(todos, "a", 1), true);
   assert.equal(noTags(todos, "a"), false);
-  assert.equal(tagValue(todos, "a"), "🏠 House");
   assert.equal(toggleTag(todos, "a", 0, "", 2), "off");
-  assert.equal(tagValue(todos, "a"), "None");
+  assert.equal(noTags(todos, "a"), true);
 });
 
 Deno.test("isBlank is true only for an untouched New task", () => {
   const blank = { body: "New task", done: false, priority: 1, notes: "", due: "", soft: false, repeat: "", tags: [] };
   const todos = asTodos({ a: { ...blank }, b: { ...blank, notes: "x" }, c: { ...blank, body: "Milk" } });
   assert.deepEqual([isBlank(todos, "a"), isBlank(todos, "b"), isBlank(todos, "c")], [true, false, false]);
+});
+
+Deno.test("photos picked for a new task go on their own lines in its notes", () => {
+  assert.equal(withPhotos({ notes: "see this\n" }, ["private/uploads/a/1.jpg"]).notes, "see this\n![](/private/uploads/a/1.jpg)");
+  assert.equal(withPhotos({ notes: "" }, ["private/uploads/a/1.jpg"]).notes, "![](/private/uploads/a/1.jpg)");
+  assert.equal(withPhotos({ notes: "as is" }, []).notes, "as is");
 });

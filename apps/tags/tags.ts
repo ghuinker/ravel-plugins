@@ -42,4 +42,3 @@ export function toggleTag(kind: string, itemId: string, tagId: number, on: boole
   return true;
 }
 
-export const EMOJIS = [""];

@@ -40,6 +40,11 @@ const wallOf = (date: string) => Date.parse(`${date}T00:00:00Z`);
 
 export const addDays = (date: string, days: number) => new Date(wallOf(date) + days * DAY_MS).toISOString().slice(0, 10);
 
+export const weekStart = (date: string) => addDays(date, -((new Date(wallOf(date)).getUTCDay() + 6) % 7));
+
+export const shortDay = (date: string) =>
+  new Date(wallOf(date)).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
+
 /** First instant of a calendar day in a time zone. */
 export const dayStart = (date: string, tz: string) => wallToInstant(wallOf(date), tz);
 
@@ -48,3 +53,5 @@ export const formatTime = (instant: number, tz: string) =>
 
 export const formatDay = (date: string) =>
   new Date(wallOf(date)).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long", month: "short", day: "numeric" });
+
+export const daysApart = (from: string, to: string) => Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);

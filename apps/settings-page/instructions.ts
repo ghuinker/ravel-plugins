@@ -5,7 +5,7 @@ import { k } from "@ravel/ui/base.ts";
 import { button } from "@ravel/ui/controls.ts";
 import { TEXTAREA } from "./ui.ts";
 import type { Ctx } from "@ravel/types.ts";
-import { backupInstructions, INSTRUCTIONS_FILE, readInstructions, restoreInstructions, writeInstructions } from "./instructions-file.ts";
+import { backupInstructions, readInstructions, restoreInstructions, writeInstructions } from "./instructions-file.ts";
 
 // Shown once on the next render.
 let notice = "";

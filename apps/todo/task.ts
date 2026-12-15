@@ -23,7 +23,7 @@ export default async (ctx: Ctx) => {
   return html`
     ${own ? html`${await clientScript(import.meta.resolve("./todo.client.ts"), { id: "todo-view", "data-task": ref(import.meta, "./task") })}${await richScript()}` : ""}
     ${styles(import.meta.resolve("./todo.css"))}
-    ${screen({ kind: "phone", bg: "wash", inline: true, children: html`<section class="space-y-4 px-[var(--ui-gutter)] pb-6" ${state("_todos", items())} ${open} data-signals__ifmissing="{${richSignals}, sec: '', tagsAll: false}">
+    ${screen({ kind: "phone", bg: "wash", inline: true, class: ctx.client === "ios" ? "todo-sheet-app" : "", children: html`<section class="space-y-4 px-[var(--ui-gutter)] ${ctx.client === "ios" ? "pt-[calc(var(--ravel-inset-top)+16px)] pb-[calc(var(--ravel-inset-bottom)+16px)]" : "pb-6"}" ${state("_todos", items())} ${open} data-signals__ifmissing="{${richSignals}, sec: '', tagsAll: false}">
       ${bar({ title: "Task", toolbar: [barButton({ label: "Close", icon: "x-mark", on: "ravel.haptic('tap'); todoView.isBlank($_todos, $open) && ($_todos[$open].gone = true, dispatchEvent(new CustomEvent('todo-remove', {detail: {id: $open}}))); ravel.close()" })] })}
       ${editor(ctx)}
       ${own ? saveListeners(ctx) : ""}

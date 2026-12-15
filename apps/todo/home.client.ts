@@ -5,7 +5,7 @@ type Page = typeof globalThis & { bentoAddTask?: (text: string) => void };
   const table = document.querySelector('.h2-addwrap ~ .h2-table');
   if (!table) return;
   const row = document.createElement('div');
-  row.className = 'h2-row h2-task h2-new';
+  row.className = 'h2-row h2-task h2-added';
   row.style.setProperty('--n', '0');
   const mark = document.createElement('input');
   mark.type = 'checkbox';

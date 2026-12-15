@@ -1,6 +1,6 @@
 // Helpers for the git tests: a temp upstream repo and a temp space that is a git repo.
 import { commitPaths } from "./git.ts";
-import { type Installed, readInstalled } from "./installed.ts";
+import { type Installed } from "./installed.ts";
 import type { Deps } from "./space.ts";
 
 export const canRun =

@@ -1,7 +1,7 @@
 # notes
 
 `/notes`: notes in the style of Mac Notes (tags instead of folders, pinning, trash kept 30 days, markdown), styled like iOS Notes.
-Works offline (`.ravel/offline.md`): every note is in the page as `$notes`, and the list,
+Works offline (`.ravel/offline.md`): every note is in the page as `$_notes`, and the list,
 editor render in the browser.
 
 - `index.ts`: actions and the page. Note actions take the note's id in the payload. `save` sends the whole text as `body` and makes the note on the first save that has any text; `discard` removes a note that was emptied; the page load sweeps up leftover blank, untagged, unpinned notes. **A blank note is never kept.**
@@ -14,7 +14,7 @@ editor render in the browser.
 - `notes.client.ts`: the page's `notesView` script, bundled by `clientScript()` (its `clientVersion()` changes on save, so the page re-runs it); the tests import `list.ts` directly.
 - `notes.css`: the editor card, top row, date line and phone button.
 
-- Tags: each note can carry several tags (through `@app/tags/api.ts`): a chip each in the list, a small tags pill right above the text (shown when the note has tags, or from ⋮ → Tags) that opens a menu of toggles, and a filter row in the left bar (`$tag`, matching any of a note's tags). Tagging needs a connection (`setTag` action with `tag` and `on`).
+- Tags: each note can carry several tags (through `@app/tags/api.ts`): a chip each in the list, a small tags pill right above the text (shown when the note has tags, or from ⋮ → Tags) that opens a menu of toggles, and a choice in the filter menu (`$tag`, matching any of a note's tags). Tagging needs a connection (`setTag` action with `tag` and `on`).
 - A note has its own page at `/notes/<id>`: the app pushes it, a browser opens it beside the list. An unknown id gets a blank note, since a new one can open before its create action arrives.
 
 Other apps read notes only through `api.ts` (`@app/notes/api.ts`); `home.ts` is the Notes card on Home (a `home` plug).

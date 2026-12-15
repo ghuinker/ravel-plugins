@@ -6,6 +6,7 @@ import type { Ctx } from "@ravel/types.ts";
 import { k } from "@ravel/ui/base.ts";
 import { button, iconButton } from "@ravel/ui/controls.ts";
 import { icon } from "@ravel/ui/icons.ts";
+import { input } from "@ravel/ui/list.ts";
 import { menu, type MenuOption } from "@ravel/ui/menu.ts";
 import { fab } from "@ravel/ui/phone.ts";
 import { richBar, richField } from "@ravel/ui/rich_field.ts";
@@ -18,31 +19,31 @@ const REPEAT_SUGGESTIONS = ["every day", "every weekday", "every Mon", "every we
 const openField = (name: string) => `todoView.field($_todos, $open, '${name}')`;
 const edit = (name: string, value: string) => `todoView.edit($_todos, $open, '${name}', ${value})`;
 const TAGS_SHOWN = 5;
-const SORT_DELAYS_MS = [1500, 8000];
 const saveOpen = "todoView.save($open)";
 const focus = (id: string) => `setTimeout(() => document.getElementById('${id}').focus())`;
 const pick = (on: string) => `data-class="{'is-on': ${on}}"`;
 const PICK = "todo-pick";
 
-/** Asks the server to place unsorted tasks, if the browser has any. */
-export const sortUnsorted = (ctx: Ctx) => `todoView.hasUnsorted($_todos) && ${post(ctx, "triage")}`;
-
 export function addForm(ctx: Ctx) {
   const entry = add(ctx, "_todos", "add", "entry");
+  const entries = "const entries = todoView.parseLines($todo.trim() || ($newPhotos.length ? 'Photo' : '')).map((entry, at) => todoView.withPhotos(todoView.withExtras(entry, $newDue, $newTags), at ? [] : $newPhotos))";
+  const clear = "$todo = ''; $newDue = ''; $newTags = []; $newPhotos = []";
+  const busy = "if ($newUploading) return ravel.haptic('warning')";
   const submit = [
-    "$todo.trim() && ravel.haptic('success')",
-    "const entries = todoView.parseLines($todo).map((entry) => todoView.withExtras(entry, $newDue, $newTags))",
+    busy,
+    "($todo.trim() || $newPhotos.length) && ravel.haptic('success')",
+    entries,
     `entries.forEach((entry) => ${entry})`,
-    "$todo = ''; $newDue = ''; $newTags = []",
+    clear,
     "matchMedia('(pointer: coarse)').matches && document.getElementById('todo-new').blur()",
-    ...SORT_DELAYS_MS.map((delay) => `setTimeout(() => { ${sortUnsorted(ctx)} }, ${delay})`),
   ].join("; ");
   const more = [
+    busy,
     "ravel.haptic('tap')",
-    "const entries = todoView.parseLines($todo).map((entry) => todoView.withExtras(entry, $newDue, $newTags))",
+    entries,
     "const first = entries[0] ?? {body: 'New task', done: false}",
     `const id = ${add(ctx, "_todos", "add", "first")}`,
-    "$todo = ''; $newDue = ''; $newTags = []; $newFocus = false; $adding = false; $open = id",
+    `${clear}; $newFocus = false; $adding = false; $open = id`,
     "const task = todoView.openTask(id)",
     "task && @get('/_s/' + task)",
   ].join("; ");
@@ -62,8 +63,8 @@ export function addForm(ctx: Ctx) {
       <div class="todo-newrow ${k.card} cursor-text px-[var(--ui-gutter)] py-[10px]" data-on:click="${focus("todo-new")}">
         <div class="flex items-center gap-3">
           <span class="todo-check todo-check-off" aria-hidden="true"></span>
-          <textarea id="todo-new" data-bind:todo rows="1" placeholder="New task" data-on:keydown="${enter}" data-on:focus="$newFocus = true"
-            data-on:blur="$todo.trim() || $newDue || $newTags.length || ($newFocus = false, $adding = false)" aria-label="New task"
+          <textarea id="todo-new" data-bind:todo rows="1" placeholder="New task" data-on:keydown="${enter}" data-on:focus="$newFocus = true; $newPicking = false"
+            data-on:blur="$todo.trim() || $newDue || $newTags.length || $newPhotos.length || $newPicking || $newUploading || ($newFocus = false, $adding = false)" aria-label="New task"
             class="todo-textarea ${k.body} ${k.ink} min-w-0 flex-1 resize-none self-center bg-transparent outline-none [field-sizing:content] max-h-40"></textarea>
         </div>
         <div class="todo-expand" data-class="{'is-open': $newFocus}">
@@ -71,21 +72,35 @@ export function addForm(ctx: Ctx) {
             <div class="flex flex-wrap gap-2 pl-9 pt-3" data-on:mousedown="evt.preventDefault()">
               ${dateChip("Today", "today")}${dateChip("Tomorrow", "tomorrow")}${dateChip("Next week", "next week")}
               ${tags.map(tagChip)}
+              ${newPhotoPicker(ctx)}
               <button data-on:click="${more}" class="${PICK}">More…</button>
             </div>
+            <div class="todo-photos pl-9 pt-3" data-effect="el.innerHTML = todoView.pendingPhotos($newPhotos)"></div>
           </div>
         </div>
       </div>
       <div class="hidden">${keyboardBar({ for: "#todo-new", leading: [hideKeyboard()], trailing: [barButton({ label: "Add task", icon: "arrow-up", on: submit, prominent: true })] },
         barButton({ label: "Today", icon: "sun", on: "ravel.haptic('select'); $newDue = todoView.quickDue('today', $newDue)", checked: "$newDue === todoView.quickDue('today')" }),
-        barButton({ label: "Tomorrow", icon: "calendar", on: "ravel.haptic('select'); $newDue = todoView.quickDue('tomorrow', $newDue)", checked: "$newDue === todoView.quickDue('tomorrow')" }))}</div>
+        barButton({ label: "Tomorrow", icon: "calendar", on: "ravel.haptic('select'); $newDue = todoView.quickDue('tomorrow', $newDue)", checked: "$newDue === todoView.quickDue('tomorrow')" }),
+        photoButton("todo-new-photo"))}</div>
       <div class="px-1 pt-1.5 ${k.small} ${k.mute}" style="display: none" data-show="todoView.hint($todo)" data-text="todoView.hint($todo)"></div>
     </div>`;
 }
 
+const photoButton = (input: string) => barButton({ label: "Add photo", icon: "photo", on: `ravel.haptic('tap'); document.getElementById('${input}').click()` });
+
+const inToolbarOnIos = (ctx: Ctx) => (ctx.client === "ios" ? raw(' style="display: none"') : "");
+
+function newPhotoPicker(ctx: Ctx) {
+  const upload = "$newUploading = true; $newPicking = false; todoView.upload(el, $newPhotos.length).then((paths) => { $newPhotos = [...$newPhotos, ...paths]; $newUploading = false; $newFocus = true; $adding = true })";
+  return html`<label class="${PICK} todo-photo-pick"${inToolbarOnIos(ctx)}>${icon("image", "", 15)}<span data-text="$newUploading ? 'Adding…' : 'Photo'">Photo</span>
+    <input id="todo-new-photo" type="file" accept="image/*" multiple class="sr-only" data-on:click="$newPicking = true" data-on:change="${upload}" />
+  </label>`;
+}
+
 /** The round + on a phone. The new-task field stays collapsed rather than display:none so the focus can raise the keyboard. */
 export const addButton = () =>
-  html`<button type="button" aria-label="New task" class="todo-fab fixed right-4 z-20 md:hidden" data-on:click="ravel.haptic('tap'); document.getElementById('todo-new').focus({preventScroll: true}); $adding = true; scrollTo({top: 0, behavior: 'smooth'})">${fab()}</button>`;
+  fab(icon("plus", "", 22), { label: "New task", class: "md:hidden", on: "ravel.haptic('tap'); document.getElementById('todo-new').focus({preventScroll: true}); $adding = true; scrollTo({top: 0, behavior: 'smooth'})" });
 
 const row = (label: string, value: string, key: string) => {
   const open = `$sec === '${key}'`;
@@ -138,14 +153,18 @@ function priorityButtons() {
     </div>`;
 }
 
-function notesEditor() {
+function notesEditor(ctx: Ctx) {
   const addSubtask = `evt.key === 'Enter' && (evt.preventDefault(), todoView.addSubtask($_todos, $open, el.value), el.value = '')`;
   return html`
     <div class="space-y-2">
-      <input placeholder="+ Add subtask" data-on:keydown="${addSubtask}" class="w-full bg-transparent py-1 ${k.small} ${k.ink} outline-none" />
+      <input id="todo-subtask" placeholder="+ Add subtask" data-on:keydown="${addSubtask}" class="w-full bg-transparent py-1 ${k.small} ${k.ink} outline-none" />
+      <label class="flex cursor-pointer items-center gap-2 py-1 ${k.small} ${k.mute}"${inToolbarOnIos(ctx)}>${icon("image", "", 16)}Add photo
+        <input id="todo-photo" type="file" accept="image/*" multiple class="sr-only" data-on:change="todoView.attachPhotos($_todos, $open, el)" />
+      </label>
+      <div class="hidden">${keyboardBar({ for: "#todo-title, #todo-subtask", leading: [hideKeyboard()] }, photoButton("todo-photo"))}</div>
       <div class="pt-3"><span class="${k.tiny} font-semibold uppercase tracking-[.04em] ${k.faint}">Notes</span></div>
       <div data-ignore-morph>
-        ${richField({ id: "todo-notes", placeholder: "Notes and subtasks", text: `${openField("notes")} ?? ''`, key: "$open", onChange: "todoView.setNotes($_todos, $open, evt.detail.md, evt.detail.toggled)", onBlur: saveOpen, class: "todo-notes", attrs: `data-on:rich-change__debounce.600ms="${saveOpen}"` })}
+        ${richField({ id: "todo-notes", placeholder: "Notes and subtasks", text: `${openField("notes")} ?? ''`, key: "$open", onChange: "todoView.setNotes($_todos, $open, evt.detail.md, evt.detail.toggled)", onBlur: saveOpen, class: "todo-notes", attrs: `data-on:rich-change__debounce.600ms="${saveOpen}" data-on:click="const box = evt.target.closest('.rich-img-x')?.parentElement; box && todoView.removeNotePhoto($_todos, $open, box)"` })}
       </div>
       ${richBar("todo-notes")}
     </div>`;
@@ -192,10 +211,7 @@ export function filterBar() {
   return html`
     <aside data-filter class="space-y-3 md:sticky md:top-4">
       <div class="flex items-center gap-2">
-        <label class="todo-search ${k.body}">
-          ${icon("search", k.mute, 16)}
-          <input data-bind:q type="search" placeholder="Search" aria-label="Search" class="min-w-0 flex-1 bg-transparent outline-none" />
-        </label>
+        ${input({ bind: "q", icon: "search", look: "pill", placeholder: "Search", class: "flex-1 bg-[var(--ui-card)] shadow-[0_0_0_1px_var(--ui-line)]" })}
         ${tags.length ? html`<div class="md:hidden">${menu({ key: "todo-filter", title: "Filter by tag", label: "Filter by tag", options, align: "right", trigger: iconButton({ icon: "filter", kind: "round" }) })}</div>` : ""}
       </div>
       ${tags.length
@@ -228,11 +244,11 @@ export function editor(ctx: Ctx) {
     <div class="todo-editor">
       <div class="todo-main">
       <div class="todo-card ${k.card} space-y-2 px-5 py-4" data-ignore-morph>
-        <textarea id="todo-title" rows="1" placeholder="Task" data-effect="el.value = ${openField("body")} ?? ''; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'"
-          data-on:input="el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; ${edit("body", "el.value")}" data-on:input__debounce.600ms="${saveOpen}" data-on:blur="${saveOpen}"
+        <textarea id="todo-title" rows="1" placeholder="Task" data-effect="el.value = ${openField("body")} ?? ''; todoView.fit(el)"
+          data-on:input="todoView.fit(el); ${edit("body", "el.value")}" data-on:input__debounce.600ms="${saveOpen}" data-on:blur="${saveOpen}"
           data-on:keydown="if (evt.key === 'Enter') { evt.preventDefault(); el.blur() }"
           class="block w-full resize-none overflow-hidden bg-transparent min-h-[1.7em] text-[24px] leading-[1.35] font-semibold ${k.ink} outline-none"></textarea>
-        ${notesEditor()}
+        ${notesEditor(ctx)}
       </div>
       ${photoCard()}
       </div>

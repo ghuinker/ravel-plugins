@@ -60,14 +60,3 @@ export function seasonLines(curves: Curve[], xMax: number, labels: { x: number; 
   const hover = JSON.stringify({ w: WIDTH, h: HEIGHT, curves: curves.map((curve) => ({ name: curve.name ?? "", pts: curve.points.map((point) => [fixed(point.x / xMax * WIDTH), fixed(HEIGHT - LABEL_ROOM - point.y / top * room), fixed(point.y), point.d ?? ""]) })) });
   return raw(`<svg class="sn-svg sn-hover" data-hover='${hover.replace(/'/g, "")}' viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="Snowpack this season against last year"><text class="sn-axis" x="0" y="9">${Math.round(top)}″</text>${lines}${axis}</svg>`);
 }
-
-/** A ring filled to `percent` (it can pass 100); the label sits in the middle. */
-export function ring(percent: number | null, label: string) {
-  const radius = 42;
-  const circumference = 2 * Math.PI * radius;
-  const filled = percent === null ? 0 : Math.min(1, percent / 100) * circumference;
-  return raw(`<svg class="sn-ring" viewBox="0 0 100 100" role="img" aria-label="Snowpack compared with the median">
-    <circle class="sn-ring-track" cx="50" cy="50" r="${radius}"/>
-    <circle class="sn-ring-fill" cx="50" cy="50" r="${radius}" stroke-dasharray="${fixed(filled)} ${fixed(circumference)}" transform="rotate(-90 50 50)"/>
-    <text class="sn-ring-text" x="50" y="${percent === null ? 55 : 52}" text-anchor="middle">${label}</text></svg>`);
-}

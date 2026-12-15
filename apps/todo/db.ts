@@ -1,5 +1,6 @@
 import { db, ensureColumn, table } from "@ravel/db.ts";
 import { newId } from "@ravel/offline.ts";
+import { IMAGE_LINE } from "./list.ts";
 import { UPCOMING_DAYS, addDays, nextDue } from "./dates.ts";
 
 export type Todo = {
@@ -69,7 +70,7 @@ export function addTodo(body: string, id = newId(), at = Date.now(), extra: Part
   const lane = extra.lane ?? "someday";
   const notes = extra.notes ?? "";
   // Notes with text beyond subtask checkboxes on a new unsorted task may be a pasted list.
-  const splitCheck = lane === "unsorted" && notes.split("\n").some((line) => line.trim() && !SUBTASK_LINE.test(line)) ? 1 : 0;
+  const splitCheck = lane === "unsorted" && notes.split("\n").some((line) => line.trim() && !SUBTASK_LINE.test(line) && !IMAGE_LINE.test(line)) ? 1 : 0;
   db.prepare(
     `INSERT OR IGNORE INTO ${TODO} (id, body, due, soft, repeat, priority, notes, lane, auto, created_at, updated_at, split_check, images) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(id, body, extra.due ?? "", extra.soft ? 1 : 0, extra.repeat ?? "", extra.priority ?? NORMAL, notes, lane, extra.auto ? 1 : 0, extra.created ?? at, at, splitCheck, JSON.stringify(extra.images ?? []));

@@ -1,9 +1,10 @@
 import { action as post, js } from "@ravel/action.ts";
-import { html, raw } from "@ravel/html.ts";
+import { html } from "@ravel/html.ts";
 import { action } from "@ravel/offline.ts";
 import type { Ctx } from "@ravel/types.ts";
 import { k } from "@ravel/ui/base.ts";
 import { iconButton } from "@ravel/ui/controls.ts";
+import { input } from "@ravel/ui/list.ts";
 import { icon } from "@ravel/ui/icons.ts";
 import { menu, type MenuOption } from "@ravel/ui/menu.ts";
 import { fab } from "@ravel/ui/phone.ts";
@@ -47,7 +48,7 @@ export function newNote() {
 
 /** The round new-note button on a phone. It sits outside the page section so `fixed` is against the screen. */
 export function composeButtons() {
-  return html`<button type="button" class="notes-fab md:hidden" aria-label="New note" data-on:click="${newNote()}" data-show="!$open">${fab(icon("edit", "", 22))}</button>`;
+  return html`<span data-show="!$open">${fab(icon("edit", "", 22), { label: "New note", class: "md:hidden", on: newNote() })}</span>`;
 }
 
 const current = "$_notes[$open]";
@@ -58,11 +59,7 @@ const noteActions = (ctx: Ctx) => ({
   erase: `ravel.haptic('error'); ${current}.gone = true; ${action(ctx, "erase", "{id: $open}")}`,
 });
 
-const searchBox = html`
-  <label class="flex h-[44px] min-w-0 flex-1 items-center gap-2 rounded-[var(--ui-pill-r,9999px)] px-4 ${k.bgCard} ${k.body} shadow-[0_0_0_1px_var(--ui-line)]">
-    ${icon("search", k.mute, 16)}
-    <input data-bind:q type="search" placeholder="Search" aria-label="Search notes" class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-[var(--ui-faint)]" />
-  </label>`;
+const searchBox = input({ bind: "q", icon: "search", look: "pill", placeholder: "Search", class: "flex-1 bg-[var(--ui-card)] shadow-[0_0_0_1px_var(--ui-line)]" });
 
 export function leftBar(tags: Tag[]) {
   return html`

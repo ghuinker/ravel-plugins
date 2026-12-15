@@ -13,8 +13,7 @@ import { queueTriage } from "./queue.ts";
 import { linkedLabels } from "./links.ts";
 import { sourceChip, tickLinked } from "./linked.ts";
 import { ownerToday } from "./today.ts";
-import { askClaude, sortUnsorted as sortUnsortedTodos } from "./triage.ts";
-import { addButton, addForm, filterBar, saveListeners, sortUnsorted } from "./view.ts";
+import { addButton, addForm, filterBar, saveListeners } from "./view.ts";
 import { bar } from "@ravel/nav.ts";
 export { ownerToday } from "./today.ts";
 
@@ -99,21 +98,6 @@ export function tickLinkedTask(ctx: Ctx) {
   if (ID.test(id)) tickLinked(id, ownerToday(ctx.at));
 }
 
-let sorting = false;
-
-// Plain action: it needs the connection, and the page re-renders afterwards with the tasks in their new sections.
-export async function triage() {
-  if (sorting) return;
-  sorting = true;
-  try {
-    await sortUnsortedTodos(askClaude);
-  } catch (error) {
-    console.error("todo triage failed:", error);
-  } finally {
-    sorting = false;
-  }
-}
-
 function toItem(todo: Todo, plans: ReturnType<typeof linkedLabels>) {
   return {
     plan: plans.get(todo.id)?.label ?? "",
@@ -146,13 +130,12 @@ export default async (ctx: Ctx) => {
   purgeOldDone();
   // A morphed-in <script> doesn't run, so a changed version makes the page evaluate the new one and redraw the list.
   const rerun = `(0, eval)(document.getElementById('todo-view').textContent); $_build = ${clientVersion(CLIENT)}`;
-  const signals = `{open: '', todo: '', ${richSignals}, _build: 0, fp: 'all', q: '', fmenu: false, adding: false, sec: '', tagsAll: false, newFocus: false, newDue: '', newTags: []}`;
+  const signals = `{open: '', todo: '', ${richSignals}, _build: 0, fp: 'all', q: '', adding: false, sec: '', tagsAll: false, newFocus: false, newDue: '', newTags: [], newPhotos: [], newPicking: false, newUploading: false}`;
   const list = "ravel.html(el, todoView.listHTML($_todos, undefined, false, {tag: $fp, query: $q}))";
   const content = html`
-    <section class="todo-page mx-auto w-full max-w-[1100px] space-y-4 pb-24 pt-4" ${live(ctx)} ${state("_todos", items())} data-signals__ifmissing="${signals}">
-      ${bar({ title: "Todo" })}
+    <section class="todo-page mx-auto w-full max-w-[1100px] space-y-4 pb-24 ${ctx.client === "ios" ? "pt-4" : "pt-20 md:pt-16"}" ${live(ctx)} ${state("_todos", items())} data-signals__ifmissing="${signals}">
+      ${ctx.client === "ios" ? "" : bar({})}
       <div hidden data-init="${rerun}"></div>
-      <div data-init="${sortUnsorted(ctx)}"></div>
       <div class="space-y-4 md:grid md:grid-cols-[16rem_minmax(0,1fr)] md:items-start md:gap-6 md:space-y-0">
         ${filterBar()}
         <div class="relative flex flex-col gap-4">
@@ -171,4 +154,4 @@ export default async (ctx: Ctx) => {
   `;
 };
 
-export const actions = { add, remove, save, setTag, tickLinkedTask, triage };
+export const actions = { add, remove, save, setTag, tickLinkedTask };

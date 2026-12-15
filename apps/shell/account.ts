@@ -40,7 +40,7 @@ export default async (ctx: Ctx) => {
       <button type="button" class="ac-btn" aria-label="Account" aria-haspopup="menu" data-attr:aria-expanded="${open} ? 'true' : 'false'" data-on:click__stop="ravel.haptic('tap'); $menu = ${open} ? '' : '${KEY}'; if (${open}) ${raw(onOpen)}">
         ${avatar({ initials: initials(who?.username ?? "", email), tone: "info", size: 34 })}${slot(BADGE, {}, { skeleton: raw("") })}
       </button>
-      <div role="menu" popover="manual" class="ac-pop" data-effect="${open} ? (el.matches(':popover-open') || el.showPopover()) : (el.matches(':popover-open') && el.hidePopover())" data-on:click="evt.target === el && ($menu = '')">
+      <div role="menu" popover="manual" class="ac-pop" data-effect="${open} ? (el.matches(':popover-open') || el.showPopover()) : (el.matches(':popover-open') && el.hidePopover())" data-on:click="(evt.target === el || evt.target.closest('a')) && ($menu = '')">
         <div class="ac-body">
           <div class="ac-head"><b>${name}</b><span>${email}</span></div>
           ${body}

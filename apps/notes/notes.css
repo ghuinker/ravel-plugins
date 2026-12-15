@@ -1,6 +1,3 @@
-/* The round new-note button floats above the phone tab bar. */
-.notes-fab { position: fixed; right: 1.25rem; bottom: calc(6.25rem + env(safe-area-inset-bottom)); z-index: 20; }
-
 /* The open note: on a phone its text sits straight on the page, on a computer it is a card beside the list. A closed editor is collapsed, not display:none, so a new note can take focus inside the tap (iOS). */
 .notes-editor { position: relative; padding: 0.25rem 0.25rem 7rem; }
 .notes-editor.notes-closed { height: 0; padding: 0; overflow: hidden; opacity: 0; pointer-events: none; }
@@ -24,14 +21,10 @@
 
 /* The text fills the page, so a tap anywhere below it lands in it. The first line is the title unless it is a long paragraph. */
 .notes-doc { min-height: 50vh; cursor: text; }
-.notes-doc .rui-rich { min-height: 50vh; }
+.notes-doc .rui-rich { min-height: 50vh; font-size: 1.0625rem; }
 .notes-doc .rui-rich[data-title]:not([data-long]) > div:first-child { font-size: 1.75rem; font-weight: 600; line-height: 1.25; margin-bottom: 0.35rem; }
 .notes-doc .rui-rich[data-title][data-long] > div:first-child { font-size: inherit; font-weight: inherit; line-height: inherit; letter-spacing: 0; margin-bottom: 0; }
 .notes-doc .rui-rich[data-empty] > div:first-child::before { font-weight: 600; font-size: 1.75rem; }
 
-/* In the app the date is left out, and the text is pulled up under the native bar. */
+/* In the app the date is left out. */
 .notes-app .notes-info { display: none; }
-@media (max-width: 767px) {
-  .notes-editor.notes-app.notes-own { margin-top: -1.75rem; }
-}
-.notes-app-list { margin-top: -2rem; }

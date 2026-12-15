@@ -25,7 +25,7 @@ export function touchedApp(toolText: string): string | null {
   if (inApps) return inApps[1];
   const lib = path.match(/(?:^|\/)(lib)\//);
   if (lib) return lib[1];
-  return /(?:^|\/)main\.ts$/.test(path) ? "main" : null;
+  return /(?:^|\/)app\.ts$/.test(path) ? "app" : null;
 }
 
 export function analyze(entries: Entry[], zone = userZone()): Analysis {

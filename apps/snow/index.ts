@@ -78,7 +78,7 @@ export const Resort = component(async (ctx: Ctx) => {
     ${page(html`<div class="sn-wrap ask-item" data-bleed ${ios ? "data-native-map" : ""} data-signals="{snmap: false, snmode: 'today', snhas: false}" ${live(ctx)}>
       <input type="checkbox" hidden data-bind:snmap><input type="checkbox" hidden data-bind:snhas><input type="text" hidden data-bind:snmode><span data-back-to="/snow" hidden></span>
       <h1 class="sr-only ask-title">${resort.name}</h1>
-      ${snap.ready ? html`${resortPage(snap, skiHistory(resort))}${await clientScript(import.meta.resolve("./snow.client.ts"), {}, { always: true })}` : emptyCard({ title: (await busy()) ? "Fetching the forecast…" : "No forecast yet", text: (await busy()) ? undefined : "Use Refresh now in the ⋮ menu.", icon: "snow" })}
+      ${snap.ready ? html`${resortPage(snap, skiHistory(resort), ios)}${await clientScript(import.meta.resolve("./snow.client.ts"), {}, { always: true })}` : emptyCard({ title: (await busy()) ? "Fetching the forecast…" : "No forecast yet", text: (await busy()) ? undefined : "Use Refresh now in the ⋮ menu.", icon: "snow" })}
       <p class="px-4 text-sm sn-mute">${resort.region} · ${status}</p>
     </div>`)}`;
 });

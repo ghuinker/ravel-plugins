@@ -7,7 +7,17 @@ import { writeTheme } from "./write.ts";
 import { isNight } from "./sun.ts";
 import { userZone } from "@app/settings/api.ts";
 
-Deno.test("choosing Auto applies the sun's current mode at once", async () => {
+async function withoutThemeFiles(run: () => Promise<void>) {
+  const real = { mkdirSync: Deno.mkdirSync, writeTextFileSync: Deno.writeTextFileSync, removeSync: Deno.removeSync };
+  Object.assign(Deno, { mkdirSync: () => {}, writeTextFileSync: () => {}, removeSync: () => {} });
+  try {
+    await run();
+  } finally {
+    Object.assign(Deno, real);
+  }
+}
+
+Deno.test("choosing Auto applies the sun's current mode at once", () => withoutThemeFiles(async () => {
   const was = { auto: settings.get("auto"), mode: currentMode() };
   settings.set("auto", true);
   await followSun({ force: true });
@@ -27,4 +37,4 @@ Deno.test("choosing Auto applies the sun's current mode at once", async () => {
   settings.set("auto", was.auto);
   setPick("mode", was.mode);
   await writeTheme();
-});
+}));

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { addDays, dateIn, dayStart, hourIn, isZone, wallToInstant, zoneOffset } from "./time.ts";
+import { addDays, dateIn, dayStart, hourIn, isZone, wallToInstant, zoneOffset, daysApart } from "./time.ts";
 
 const HOUR = 3_600_000;
 
@@ -29,4 +29,9 @@ Deno.test("only real zone names count", () => {
   assert.equal(isZone("Mars/Base"), false);
   assert.equal(isZone(""), false);
   assert.equal(isZone(null), false);
+});
+
+Deno.test("days apart counts calendar days, negative when the second is earlier", () => {
+  assert.equal(daysApart("2026-03-07", "2026-03-09"), 2);
+  assert.equal(daysApart("2027-01-01", "2026-12-31"), -1);
 });

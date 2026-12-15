@@ -2,6 +2,7 @@
 .ac-btn { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 9999px; color: inherit; transition: scale .15s, background .2s; }
 .ac-btn:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 .ac-btn:active { scale: .92; }
+.ac-btn > * { grid-area: 1 / 1; }
 .ac-badge { position: absolute; top: .1rem; right: .05rem; display: grid; place-items: center; min-width: 1.05rem; height: 1.05rem; padding: 0 .25rem; border-radius: 9999px; background: var(--ui-bad); color: #fff; font-size: .65rem; font-weight: 600; line-height: 1; box-shadow: 0 0 0 2px var(--ui-card); }
 .ac-pop { position: fixed; inset: 4.6rem 1rem auto auto; width: 22rem; max-width: calc(100vw - 2rem); max-height: calc(100dvh - 6rem); margin: 0; padding: 0; overflow-y: auto; border: 0; border-radius: 16px; color: var(--ui-ink); background: var(--ui-card); box-shadow: 0 0 0 1px var(--ui-line), 0 12px 32px rgba(var(--ui-shadow), .18); }
 .ac-pop::backdrop { background: transparent; }

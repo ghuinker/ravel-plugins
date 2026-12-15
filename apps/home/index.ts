@@ -23,10 +23,12 @@ export default async (ctx: Ctx) => {
       return html``;
     }
   }));
+  // why: the app's page pane already pads the sides and top, so Home adding its own doubled the space
+  const pad = ctx.client === "ios" ? "pt-2" : "px-4 pt-16 md:px-8 md:pt-10";
   return html`
     ${styles(import.meta.resolve("./home.css"))}
     ${await clientScript(import.meta.resolve("../ai/loader.client.ts"), {}, { always: true })}
-    ${screen({ kind: "desktop", inline: true, bg: "wash", children: html`<div data-ui="home" class="relative mx-auto flex w-full max-w-[78rem] flex-col gap-6 px-4 pb-8 pt-16 md:px-8 md:pt-10">
+    ${screen({ kind: "desktop", inline: true, bg: "wash", children: html`<div data-ui="home" class="relative mx-auto flex w-full max-w-[78rem] flex-col gap-6 pb-8 ${pad}">
       ${buttons.length ? html`<div class="h2-today">${buttons}</div>` : ""}
       ${pageHeader({
         title: top.greeting,

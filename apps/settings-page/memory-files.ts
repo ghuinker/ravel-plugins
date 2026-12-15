@@ -39,9 +39,6 @@ export function parseMemory(file: string, text: string): Memory {
 
 export const validMemoryText = (text: string) => text.startsWith("---\n") && text.length <= MAX_BYTES;
 
-export const withoutIndexLine = (index: string, file: string) =>
-  index.split("\n").filter((line) => !line.includes(`(${file})`)).join("\n");
-
 export function listMemories(dir = memoryDir()): Memory[] | undefined {
   try {
     return [...Deno.readDirSync(dir)]
@@ -53,20 +50,3 @@ export function listMemories(dir = memoryDir()): Memory[] | undefined {
   }
 }
 
-export function saveMemory(file: string, text: string, dir = memoryDir()): boolean {
-  if (!isMemoryFile(file) || !validMemoryText(text)) return false;
-  Deno.writeTextFileSync(`${dir}/${file}`, text.endsWith("\n") ? text : `${text}\n`);
-  return true;
-}
-
-export function deleteMemory(file: string, dir = memoryDir()): boolean {
-  if (!isMemoryFile(file)) return false;
-  try {
-    Deno.removeSync(`${dir}/${file}`);
-    const index = `${dir}/${INDEX}`;
-    Deno.writeTextFileSync(index, withoutIndexLine(Deno.readTextFileSync(index), file));
-  } catch {
-    return false;
-  }
-  return true;
-}

@@ -3,7 +3,7 @@ import { html } from "@ravel/html.ts";
 import { k } from "@ravel/ui/base.ts";
 import { badge, chip, iconButton } from "@ravel/ui/controls.ts";
 import { icon } from "@ravel/ui/icons.ts";
-import { row as listRow, sectionLabel } from "@ravel/ui/list.ts";
+import { input, row as listRow, sectionLabel } from "@ravel/ui/list.ts";
 import { menu, type MenuOption } from "@ravel/ui/menu.ts";
 import { type RowAction, swipeList, swipeRow } from "@ravel/ui/swipe.ts";
 import { maxTags, tagLabel, tagsOf, type Tag } from "@app/tags/api.ts";
@@ -40,10 +40,7 @@ export function filterMenu(rows: ChatRow[], tags: Tag[], tagIds: Map<string, num
 export function toolbar(filters: ReturnType<typeof html>) {
   return html`
     <div class="flex items-center gap-2">
-      <label class="flex h-[44px] min-w-0 flex-1 items-center gap-2 rounded-[var(--ui-pill-r,9999px)] px-4 ${k.bgCard} ${k.body} shadow-[0_0_0_1px_var(--ui-line)]">
-        ${icon("search", k.mute, 16)}
-        <input data-bind:cq type="search" placeholder="Search chats" aria-label="Search chats" class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-[var(--ui-faint)]" />
-      </label>
+      ${input({ bind: "cq", icon: "search", look: "pill", placeholder: "Search chats", class: "flex-1 bg-[var(--ui-card)] shadow-[0_0_0_1px_var(--ui-line)]" })}
       ${filters}
     </div>`;
 }

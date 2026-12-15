@@ -96,18 +96,18 @@ export default async (ctx: Ctx) => {
   const items: Record<string, ReturnType<typeof toItem>> = Object.fromEntries(notes.readNotes().map((note) => [note.id, toItem(note)]));
   // A note made a moment ago on this device can open before its create action arrives.
   if (noteId && !items[noteId]) items[noteId] = blankNote(ctx.at);
-  const signals = `{open: '', view: 'all', tag: 'all', q: '', fmenu: false, tagmenu: false, ${richSignals}, _build: 0}`;
+  const signals = `{open: '', view: 'all', tag: 'all', q: '', tagmenu: false, ${richSignals}, _build: 0}`;
   // A morphed-in <script> doesn't run, so a changed version makes the page evaluate the new one and redraw.
   const rerun = `(0, eval)(document.getElementById('notes-view').textContent); $_build = ${clientVersion(CLIENT)}`;
   const restoreView = noteId ? `$open = '${noteId}'` : inApp ? "$open = ''" : "const saved = notesView.savedView($_notes); $view = saved.view; $open = saved.open";
   // The app draws its own title in the native bar; a browser gets a large title that gives way to the open note on a phone.
-  const header = inApp || noteId ? bar({}) : html`<div class="max-md:pr-14" data-class="{'max-md:hidden': $open}">${largeTitle("Notes")}</div>`;
+  const header = noteId ? bar({}) : inApp ? "" : html`<div class="max-md:pr-14" data-class="{'max-md:hidden': $open}">${largeTitle("Notes")}</div>`;
   return html`
     ${await clientScript(CLIENT, { id: "notes-view" })}
     ${await richScript()}
     ${styles(import.meta.resolve("./notes.css"))}
     ${screen({ ...FRAME, children: html`
-    <section class="notes-page space-y-4${inApp && !noteId ? " notes-app-list" : ""}" ${state("_notes", items)} data-signals__ifmissing="${signals}">
+    <section class="notes-page space-y-4" ${state("_notes", items)} data-signals__ifmissing="${signals}">
       <div hidden data-init="${rerun}"></div>
       <div data-init="${restoreView}" ${inApp ? "" : html`data-effect="notesView.saveView($open, $view)"`}></div>
       ${header}

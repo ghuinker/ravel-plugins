@@ -22,7 +22,10 @@ Every other app here assumes these are installed:
 - `notifications`: notification types, the gate, quiet hours and the inbox (`/notifications`, also in the account menu).
 - `updates`: the nightly `plugin-update` job that merges upstream changes into the installed apps and lib files.
 - `settings-page`: the `/settings` hub.
-- `snow`: ski resorts' forecasts, snowpack, runs open, parking and a run map, with powder alerts and ski checklists (needs `notes`). Reads ski trips from a `calendar` app and ski days from a `workouts` app when those exist.
+- `connections`: the `/connections` page and the Connections section of `/settings`: services, saved logins, email and Claude's tools the site is connected to (no secret values shown), plus tiles to connect something new.
+- `gallery`: `/gallery`, "What Ravel can do": examples grouped by what people do, each with a picture and a button that opens a new chat with the sentence that asks for it.
+- `start`: a "Start here" card on Home with four to six next steps for the member looking at it, each with their own ticks.
+- `snow`: ski resorts' forecasts, snowpack, runs open, parking and a run map, refreshed at 5am, noon and 5pm, with powder alerts and ski checklists (needs `notes`). Reads ski trips from a `calendar` app and ski days from a `workouts` app when those exist.
 
 ## lib
 

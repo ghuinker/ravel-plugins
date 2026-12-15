@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert";
-import { deleteMemory, isMemoryFile, listMemories, memoryDir, parseMemory, saveMemory, validMemoryText, withoutIndexLine } from "./memory-files.ts";
+import { isMemoryFile, memoryDir, parseMemory, validMemoryText } from "./memory-files.ts";
 
 // Needs a temp dir; the test profile only grants read, so it is skipped there.
 const canWrite = Deno.permissions.querySync({ name: "write" }).state === "granted";
@@ -30,18 +30,3 @@ Deno.test("file names are checked", () => {
   assertEquals(isMemoryFile("../x.md"), false);
   assertEquals(validMemoryText("no frontmatter"), false);
 });
-
-Deno.test("removes the index line", () => {
-  assertEquals(withoutIndexLine("- [A](a.md) — x\n- [B](b.md) — y", "a.md"), "- [B](b.md) — y");
-});
-
-Deno.test({ name: "save, list and delete", ignore: !canWrite, fn: () => {
-  const dir = Deno.makeTempDirSync();
-  Deno.writeTextFileSync(`${dir}/MEMORY.md`, "- [Dogs](dogs.md) — dogs\n");
-  assertEquals(saveMemory("dogs.md", SAMPLE, dir), true);
-  assertEquals(saveMemory("../evil.md", SAMPLE, dir), false);
-  assertEquals(listMemories(dir)?.map((memory) => memory.file), ["dogs.md"]);
-  assertEquals(deleteMemory("dogs.md", dir), true);
-  assertEquals(listMemories(dir), []);
-  assertEquals(Deno.readTextFileSync(`${dir}/MEMORY.md`), "");
-} });

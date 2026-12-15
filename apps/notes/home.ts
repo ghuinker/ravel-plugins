@@ -13,7 +13,7 @@ function notesCard(index: number) {
     const [title = "Untitled note", preview = ""] = note.body.split("\n").map(line).filter(Boolean);
     return html`<a class="h2-line" href="/notes/${note.id}" data-on:click="${TAP}"><span class="h2-name"><b>${title}</b>${preview ? html`<small class="h2-mute">${preview}</small>` : ""}</span></a>`;
   });
-  const links = html`<div class="h2-links"><a href="/notes">Notes</a><a href="/chats">Chats</a><a href="/archived">Archived</a><a href="/settings">Settings</a></div>`;
+  const links = html`<div class="h2-links"><a href="/notes">Notes</a><a href="/chats">Chats</a><a href="/settings">Settings</a></div>`;
   return homeCard(index, "Notes", html`<div class="h2-list">${rows.length ? rows : html`<p class="h2-empty">No notes yet.</p>`}</div>${links}`, { href: "/notes" });
 }
 

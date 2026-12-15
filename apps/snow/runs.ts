@@ -161,7 +161,7 @@ const world = ([lat, lon]: Point, zoom: number): [number, number] => {
 };
 
 /** A topographic map (OpenTopoMap tiles) with lifts, the closed runs faint and the open runs in their difficulty colour, named. */
-export function runMapSvg(map: RunMap, fill = false, aspect = 0) {
+export function runMapSvg(map: RunMap, fill = false, aspect = 0, clearTop = 0) {
   // Frame what is running (open runs and lifts); with nothing open, frame everything.
   const running = [...map.runs.filter((run) => run.open), ...map.lifts.filter((lift) => lift.open !== false), ...map.pins].flatMap((line) => line.points);
   const all = running.length > 1 ? running : [...map.runs, ...map.lifts, ...map.pins].flatMap((line) => line.points);
@@ -170,9 +170,9 @@ export function runMapSvg(map: RunMap, fill = false, aspect = 0) {
     const xs = projected.map((point) => point[0]), ys = projected.map((point) => point[1]);
     // At least a screenful (so one lone pin isn't blown up), and the shape of the box it is drawn in when that is known.
     let w = Math.max(Math.max(...xs) - Math.min(...xs) + PAD_PX * 2, MIN_SPAN_PX), h = Math.max(Math.max(...ys) - Math.min(...ys) + PAD_PX * 2, MIN_SPAN_PX * 0.7);
-    if (aspect) { if (w / h < aspect) w = h * aspect; else h = w / aspect; }
+    if (aspect) { const shape = aspect / (1 - clearTop); if (w / h < shape) w = h * shape; else h = w / shape; }
     const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-    return { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
+    return { x0: cx - w / 2, y0: cy + h / 2 - h / (1 - clearTop), x1: cx + w / 2, y1: cy + h / 2 };
   };
   const tileCount = (zoom: number) => { const box = extent(zoom); return (Math.floor(box.x1 / TILE) - Math.floor(box.x0 / TILE) + 1) * (Math.floor(box.y1 / TILE) - Math.floor(box.y0 / TILE) + 1); };
   let zoom = 14; // the tiles print lift and run names from zoom 15; the preview stays below that, names belong to the full map

@@ -1,16 +1,15 @@
 // One resort as an app page: the map on top (tap it for the full-screen map), then a sheet of lists: how skiing is today, the days ahead, getting there, the mountain, your own history and the snow story.
 import { html, raw } from "@ravel/html.ts";
-import { card, chartOnly, disclosure, figures, nothing, rowGroup, sect } from "./ui.ts";
-import { addDays } from "../../lib/time.ts";
-import { midFt, type Band } from "./db.ts";
-import { dayBars, hourBars, inches, ring, seasonLines, type Hour } from "./charts.ts";
+import { card, chartOnly, disclosure, nothing, rowGroup, sect } from "./ui.ts";
+import { addDays, daysApart } from "../../lib/time.ts";
+import { type Band } from "./db.ts";
+import { dayBars, hourBars, inches, seasonLines, type Hour } from "./charts.ts";
 import { MODELS, type ResortReport } from "./sources.ts";
 import { scenery } from "./scenery.ts";
-import { seasonStart, sky, spread } from "./stats.ts";
+import { seasonStart, spread } from "./stats.ts";
 import type { Snapshot } from "./snapshot.ts";
 import type { SkiHistory } from "./garmin.ts";
 import { mapPayload, runMap, runMapSvg, type RunMap } from "./runs.ts";
-import { runsText } from "./text.ts";
 import { arrivalLine, cap, coldBlock, dateText, dayTile, feelsFor, partTile, row, tripDates, verdict, WEEKDAY_SHORT, type Html } from "./parts.ts";
 import { daysUntil } from "./trips.ts";
 
@@ -58,18 +57,6 @@ function modelsBody(snap: Snapshot): Html {
   return html`<div class="sn-models" style="--n:${MODEL_DAYS}">${header}${rows}${mean}</div>`;
 }
 
-function packBody(snap: Snapshot): Html {
-  if (!snap.resort.snotel) return nothing("No SNOTEL station is linked to this resort.");
-  if (!snap.pack) return nothing("Waiting for the first station reading.");
-  const { pack } = snap;
-  return html`<div class="sn-pack">
-    ${ring(pack.percent, pack.percent === null ? "–" : `${pack.percent}%`)}
-    <div class="sn-packnums">
-      ${pack.depth !== null ? html`<div><b>${Math.round(pack.depth)}″</b> <span class="sn-mute">deep</span></div>` : ""}
-      ${pack.swe !== null ? html`<div><b>${pack.swe}″</b> <span class="sn-mute">of water</span></div>` : ""}
-    </div></div>`;
-}
-
 const MOUNTAIN = "0,100 22,52 34,64 60,4 76,38 88,28 100,100";
 const MARKER_TOP: Record<Band, string> = { summit: "6%", mid: "42%", base: "76%" };
 
@@ -85,23 +72,6 @@ function bandsBody(snap: Snapshot): Html {
   });
   return html`<div class="sn-mtn"><svg class="sn-mtn-shape" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="${MOUNTAIN}"/></svg>${markers}</div>`;
 }
-
-/** What the resort itself reports, read from its status page. */
-function reportBody(snap: Snapshot): Html {
-  let report: ResortReport | null = null;
-  try { report = snap.resort.report ? JSON.parse(snap.resort.report) as ResortReport : null; } catch { report = null; }
-  if (!report) return nothing("The resort's page hasn't been read yet.");
-  const count = (value: { open: number; total: number } | null) => (value ? `${value.open} of ${value.total}` : null);
-  const inchesOrNull = (value: number | null) => (value === null ? null : `${value}″`);
-  const items = [
-    { label: "Lifts open", big: count(report.lifts) }, { label: "Runs open", big: count(report.runs) },
-    { label: "Base depth", big: inchesOrNull(report.baseIn) }, { label: "Last 24 hours", big: inchesOrNull(report.in24) },
-    { label: "Last 48 hours", big: inchesOrNull(report.in48) }, { label: "Season total", big: inchesOrNull(report.seasonIn) },
-  ];
-  if (items.every((item) => item.big === null)) return nothing("The resort's page didn't report any numbers.");
-  return figures(items.map((item) => ({ label: item.label, value: item.big ?? "–" })));
-}
-
 
 const temp = (value: number | null) => (value === null ? "–" : `${Math.round(value)}°`);
 const chartBox = (body: Html) => html`<div class="sn-chartbox">${body}</div>`;
@@ -183,7 +153,7 @@ function lastYearSection(snap: Snapshot): Html | "" {
   const cmp = snap.packLast;
   if (!cmp) return "";
   const start = seasonStart(snap.today);
-  const dayIndex = (day: string, from: string) => Math.round((Date.parse(`${day}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
+  const dayIndex = (day: string, from: string) => daysApart(from, day);
   const curve = (rows: Snapshot["packRows"], from: string) => rows.filter((row) => row.depth_in !== null).map((row) => ({ x: dayIndex(row.day, from), y: row.depth_in as number, d: row.day }));
   const lastStart = addDays(start, -365);
   const XMAX = 240;
@@ -223,21 +193,21 @@ export function mapBox(map: RunMap): [number, number, number, number] {
 }
 
 /** The top of the page: the map (a button that opens the full-screen map) with the trip over it; ridges when there is no map. */
-function hero(snap: Snapshot, map: RunMap | null, history: SkiHistory): Html {
+function hero(snap: Snapshot, map: RunMap | null, history: SkiHistory, ios: boolean): Html {
   const trip = snap.nextTrip;
   const chip = trip ? html`<span class="sn-chip ${snap.here ? "sn-chip-on" : ""}">${snap.here ? "Here now" : daysUntil(trip, snap.today) === 0 ? "Trip starts today" : `Trip in ${daysUntil(trip, snap.today)} days`} · ${tripDates(trip.start, trip.end)}</span>` : "";
   if (!map) return html`<div class="sn-hero sn-hero-plain sn-grad">${scenery(Math.max(snap.totals.next24, snap.totals.last24))}<div class="sn-hero-chips">${chip}</div></div>`;
   const data = JSON.stringify(mapPayload(snap.resort.id, map, history)).replace(/</g, "\\u003c");
-  return html`<div class="sn-hero"><div class="sn-mapwrap"><button type="button" class="sn-mapopen" aria-label="Open the map" data-on:click="snowMap.open(el)">${runMapSvg(map, true)}<span class="sn-mapexpand" aria-hidden="true">⤢</span></button>
+  return html`<div class="sn-hero"><div class="sn-mapwrap"><button type="button" class="sn-mapopen" aria-label="Open the map" data-on:click="snowMap.open(el)">${runMapSvg(map, true, ios ? 0.8 : 1, ios ? 0.32 : 0.12)}<span class="sn-mapexpand" aria-hidden="true">⤢</span></button>
     <script type="application/json" class="sn-mapdata">${raw(data)}</script></div><div class="sn-hero-chips">${chip}${map.unknown && map.runs.length ? html`<span class="sn-chip">Every run shown · open status not published</span>` : ""}</div></div>`;
 }
 
 /** The resort page: map over a sheet of lists. */
-export function resortPage(snap: Snapshot, history: SkiHistory): Html {
+export function resortPage(snap: Snapshot, history: SkiHistory, ios = false): Html {
   const map = runMap(snap.resort.id, snap.lots);
   const line = verdict(snap);
   return html`<div class="sn-split">
-    ${hero(snap, map, history)}
+    ${hero(snap, map, history, ios)}
     <div class="sn-sheet">
       <div class="sn-verdict"><h2 class="sn-verdict-title">${line.title}</h2>${line.sub ? html`<p class="sn-verdict-sub sn-mute">${line.sub}</p>` : ""}</div>
       ${todaySection(snap)}

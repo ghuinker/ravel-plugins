@@ -3,7 +3,7 @@ import { html } from "@ravel/html.ts";
 import type { Ctx } from "@ravel/types.ts";
 import { live } from "@ravel/job.ts";
 import { clientScript, styles } from "@ravel/client.ts";
-import { listTags, maxTags, tagsOf, toggleTag } from "@app/tags/api.ts";
+import { listTags, tagsOf, toggleTag } from "@app/tags/api.ts";
 import { isChatId, setHidden, setPinned } from "./db.ts";
 import { appsAside, hero } from "./hero.ts";
 import { filterMenu, sections, toolbar } from "./list.ts";

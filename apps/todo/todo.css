@@ -38,7 +38,6 @@
 .todo-mark-done { background: var(--ui-accent); border-color: var(--ui-accent); color: #fff; }
 
 /* The round + (phones) floats above the bottom bar. */
-.todo-fab { bottom: 6.25rem; }
 
 /* On a phone the new row is collapsed until the + is tapped. It stays rendered (not display:none) so iOS can focus it inside the tap and raise the keyboard. */
 @media (max-width: 767px) {
@@ -66,6 +65,7 @@ details > summary::-webkit-details-marker { display: none; }
   color: var(--ui-ink);
   font-size: var(--ui-small, 14px);
 }
+.todo-photo-pick { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .todo-pick:hover { background: var(--ui-chip); }
 .todo-pick.is-on { background: var(--ui-accent); color: #fff; }
 
@@ -74,7 +74,6 @@ details > summary::-webkit-details-marker { display: none; }
 .todo-expand.is-open { grid-template-rows: 1fr; }
 .todo-expand > div { overflow: hidden; }
 
-.todo-search { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 40px; padding: 0 14px; border-radius: var(--ui-pill-r, 9999px); background: var(--ui-card); box-shadow: 0 0 0 1px var(--ui-line); }
 .todo-filter { display: block; width: 100%; padding: 10px 16px; text-align: left; }
 .todo-filter.is-on { background: var(--ui-accent-soft); color: var(--ui-accent); }
 
@@ -96,6 +95,8 @@ details > summary::-webkit-details-marker { display: none; }
 
 /* The task editor: the title and notes in one card and a details card. On a wide screen the sheet is wider and the details sit in a column beside the notes. */
 .todo-notes { min-height: 8rem; }
+.todo-notes [data-k="img"] { position: relative; width: fit-content; max-width: 100%; }
+.todo-notes .rich-img-x { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; font-size: 13px; line-height: 1; cursor: pointer; }
 .todo-label { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ui-faint); }
 .todo-editor, .todo-main, .todo-side { display: grid; gap: 1rem; align-content: start; min-width: 0; }
 @media (min-width: 900px) {
@@ -104,3 +105,5 @@ details > summary::-webkit-details-marker { display: none; }
   .todo-notes { min-height: 14rem; }
 }
 summary.todo-filter { display: flex; }
+
+.todo-sheet-app { background: transparent !important; }
