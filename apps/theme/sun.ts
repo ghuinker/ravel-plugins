@@ -20,6 +20,12 @@ export function sunTimes(at: number, { lat: LAT, lon: LON }: Place): { rise: num
   return { rise: solarNoon - hour, set: solarNoon + hour };
 }
 
+/** The first sunrise or sunset after `at`, as epoch ms. */
+export function nextCrossing(at: number, zone: string): number {
+  const days = [-1, 0, 1, 2].map((d) => sunTimes(at + d * 86_400_000, placeOf(zone, at + d * 86_400_000)));
+  return Math.min(...days.flatMap(({ rise, set }) => [rise, set]).filter((t) => t > at));
+}
+
 /** True between sunset and the next sunrise. */
 export function isNight(at: number, zone: string): boolean {
   const { rise, set } = sunTimes(at, placeOf(zone, at));

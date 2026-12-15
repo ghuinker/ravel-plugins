@@ -21,7 +21,7 @@ The site's themes, and the writer of `theme/` (`theme.css` and `tokens.json`: th
 
 Every page is themed.
 
-`schedule.ts` (job `theme-schedule`, every 10 minutes, switch `theme.auto` in Settings → Appearance): sets the site-wide mode (the `mode` pick, so every theme) to dark from sunset to sunrise where the owner is (`sun.ts`) and light otherwise. It only acts when sunrise or sunset passes, so a mode picked by hand stays until the next crossing. The scheduled job has stopped for hours at a time before, so the same check (`followSun()`) also runs whenever the app reports the device's time zone (root `app.ts`). 
+`schedule.ts` (job `theme-schedule`, at each sunrise and sunset (`nextCrossing` in `sun.ts`), switch `theme.auto` in Settings → Appearance): sets the site-wide mode (the `mode` pick, so every theme) to dark from sunset to sunrise where the owner is (`sun.ts`) and light otherwise. It only acts when sunrise or sunset passes, so a mode picked by hand stays until the next crossing. The scheduled job has stopped for hours at a time before, so the same check (`followSun()`) also runs whenever the app reports the device's time zone (root `app.ts`). 
 
 A theme sets `--radius-card`, `--radius-field` and `--radius-pill`; a new theme must set the same variables as Ravel (a test checks them).
 
