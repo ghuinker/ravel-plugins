@@ -52,6 +52,9 @@ const hasTests = (dir: string): boolean =>
     : /\.test\.[jt]sx?$/.test(entry.name))
   );
 
+// The job runs with the live site's variables. With RAVEL_SITE set, sdk/db.ts opens the real database, which tests may not write to.
+const LIVE_ENV = ["RAVEL_SITE", "RAVEL_DATA", "RAVEL_CORE_URL", "RAVEL_RUN", "RAVEL_MEMBER"];
+
 /** Runs the tests of an app folder (`deno test -P apps/<name>`) or of `lib/<stem>.test.ts`; with none, it passes. */
 export async function denoTest(
   root: string,
@@ -62,7 +65,11 @@ export async function denoTest(
   if (
     !exists(`${root}/${target}`) || (isApp && !hasTests(`${root}/${target}`))
   ) return { ok: true, out: "" };
-  return await exec(Deno.execPath(), ["test", "-P", target], root);
+  return await exec(
+    "env",
+    [...LIVE_ENV.flatMap((name) => ["-u", name]), Deno.execPath(), "test", "-P", target],
+    root,
+  );
 }
 
 /** Commits just these paths in the space's own repo; does nothing when the space isn't one or none of them changed. */

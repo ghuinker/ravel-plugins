@@ -29,6 +29,8 @@ can be switched off.
   deleted.
 - `installed.ts`: the `installed.json` shapes, `sources()` and `shouldTry()`.
   `git.ts`: the command runner, `denoTest` (`deno test -P apps/<name>`, or
-  `lib/<stem>.test.ts`; no tests passes) and `commitPaths`.
+  `lib/<stem>.test.ts`, without the live site's `RAVEL_` variables, so tests get
+  a throwaway database; no tests passes) and `commitPaths`.
 - Tests: `merge.test.ts` and `schedule.test.ts` run under `deno test -P apps`;
-  `merge.git.test.ts` runs git and needs `deno test -A apps/updates`.
+  `merge.git.test.ts`, `merge.repo.test.ts` and `git.test.ts` run git or deno and
+  need `deno test -A apps/updates`.
