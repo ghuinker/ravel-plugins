@@ -24,6 +24,13 @@ Repo: ${repo}
 
 ${diff.slice(0, 60_000)}`;
 
+/** The job log keeps only the end of a failed test run, so the whole output goes to data/plugin-update/<label>.log. */
+function saveTestOutput(root: string, label: string, out: string) {
+  const dir = `${root}/data/plugin-update`;
+  Deno.mkdirSync(dir, { recursive: true });
+  Deno.writeTextFileSync(`${dir}/${label.replaceAll("/", "_")}.log`, out);
+}
+
 export default async function (ctx: JobCtx) {
   const root = new URL("../../", import.meta.url).pathname.replace(/\/$/, "");
   const report = await updateSpace(root, {
@@ -36,7 +43,11 @@ export default async function (ctx: JobCtx) {
     },
     review: (repo, diff) =>
       claude(reviewPrompt(repo, diff), { model: "sonnet" }),
-    test: (one) => denoTest(root, one.path, one.kind === "app"),
+    test: async (one) => {
+      const result = await denoTest(root, one.path, one.kind === "app");
+      if (!result.ok) saveTestOutput(root, one.label, result.out);
+      return result;
+    },
     commit: (paths, message) => commitPaths(root, paths, message),
   });
   const note = reportText(report);

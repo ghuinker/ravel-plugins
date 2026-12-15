@@ -19,7 +19,9 @@ can be switched off.
   in lib files the space lacks (a restart is then needed), then merges each
   entry in turn. An entry is merged, tested, committed on its own and its `base`
   moved; if anything fails its files are restored from a snapshot and it is
-  marked `diverged`. `reportText` words the notification.
+  marked `diverged`. `reportText` words the notification. A failed test run's
+  whole output is saved to `data/plugin-update/<label>.log` (`update.ts`), since
+  the job log keeps only its end.
 - `merge.ts`: the three-way merge per file with `git merge-file` (base and
   theirs come from `git show` in the clone). A file added upstream arrives
   unless the space has a different one (a conflict); a file deleted upstream
