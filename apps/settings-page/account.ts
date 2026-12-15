@@ -30,7 +30,7 @@ const claudeStatus = async () => {
 
 /** Step 1 gets the sign-in link; step 2 sends the code it shows. The code stays in the page's own script. */
 const claudeStart = `ravel.haptic('tap'); $cbusy = true; $cerr = ''; ravel.claude.login().then((r) => { $curl = r.url; $cstep = 1 }).catch((e) => { $cerr = e.message }).finally(() => { $cbusy = false })`;
-const claudeSend = `const box = document.getElementById('claude-code'); ravel.haptic('tap'); $cbusy = true; $cerr = ''; ravel.claude.submitCode(box.value.trim()).then((r) => { box.value = ''; ravel.haptic('success'); $cstep = 0; $cok = r.loggedIn ? 'Logged in' + (r.email ? ' as ' + r.email : '') + '.' : 'Not logged in.' }).catch((e) => { ravel.haptic('warning'); $cerr = e.message }).finally(() => { $cbusy = false })`;
+const claudeSend = `ravel.haptic('tap'); $cbusy = true; $cerr = ''; ravel.claude.submitCode(document.getElementById('claude-code').value.trim()).then((r) => { document.getElementById('claude-code').value = ''; ravel.haptic('success'); $cstep = 0; $cok = r.loggedIn ? 'Logged in' + (r.email ? ' as ' + r.email : '') + '.' : 'Not logged in.' }).catch((e) => { ravel.haptic('warning'); $cerr = e.message }).finally(() => { $cbusy = false })`;
 
 export default async (ctx: Ctx) => {
   const [{ email, username, url }, claude] = await Promise.all([account(), claudeStatus()]);
