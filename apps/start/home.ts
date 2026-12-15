@@ -18,7 +18,7 @@ const OPEN = (ctx: Ctx, text: string) =>
 const INVITE = `el.disabled = true; fetch('/_team/invites', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).then((r) => r.json()).then((j) => { const out = document.getElementById('st-invite'); out.textContent = j.url || j.message || 'Could not make a link.'; out.hidden = false; el.disabled = false })`;
 
 const memberOf = (ctx: Ctx) => ctx.member ?? null;
-const teamSite = (ctx: Ctx) => ctx.member?.sites.find((site) => site.current)?.kind === "team";
+const teamSite = (ctx: Ctx) => (ctx.member?.sites.find((site) => site.current)?.seats ?? 0) > 1;
 
 /** The button on a step: chat, link, invite link or nothing. */
 function open(ctx: Ctx, step: Step) {
