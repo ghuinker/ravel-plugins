@@ -20,3 +20,9 @@ export function ticked(member: string): Set<string> {
   const rows = db.prepare(`SELECT key FROM ${STATE} WHERE member = ? AND key LIKE 'done:%'`).all(member) as { key: string }[];
   return new Set(rows.map((row) => row.key.slice(5)));
 }
+
+/** Personal step ids this member has opened. */
+export function started(member: string): Set<string> {
+  const rows = db.prepare(`SELECT key FROM ${STATE} WHERE member = ? AND key LIKE 'started:%'`).all(member) as { key: string }[];
+  return new Set(rows.map((row) => row.key.slice(8)));
+}

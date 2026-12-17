@@ -1,5 +1,6 @@
 import { appNames } from "@ravel/apps.ts";
 import { secrets } from "@ravel/secrets.ts";
+import { parsePersonal, type Personal } from "./personal.ts";
 import type { Facts } from "./steps.ts";
 
 const site = () => (Deno.env.get("RAVEL_SITE") ?? Deno.cwd()).replace(/\/+$/, "");
@@ -18,6 +19,9 @@ const read = (path: string) => {
 export const readAboutText = () => read("about.md");
 
 export const noteExists = (member: string) => ID.test(member) && read(`about/people/${member}.md`) !== "";
+
+/** The steps Claude wrote for this member, or undefined for none or a file that fails the checks. */
+export const readPersonal = (member: string): Personal | undefined => (ID.test(member) ? parsePersonal(read(`about/start/${member}.json`)) : undefined);
 
 export const setupDone = () => !appNames().includes("setup");
 

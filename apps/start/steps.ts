@@ -1,4 +1,5 @@
 import type { About } from "./about.ts";
+import type { Personal } from "./personal.ts";
 export { parseAbout } from "./about.ts";
 export type { About, Group, Kind } from "./about.ts";
 
@@ -16,6 +17,8 @@ export type Step = {
   invite?: boolean;
   /** Ticked by a button the member presses, since nothing on the site shows it. */
   manual?: boolean;
+  /** Written by Claude for this member (about/start/<id>.json); its id is p<round>-<id>. */
+  personal?: boolean;
 };
 
 export type Facts = {
@@ -67,21 +70,36 @@ export function galleryLink(about: About): string {
   return `/gallery${q.size ? `?${q}` : ""}`;
 }
 
-export function pickSteps(about: About, who: Who, stems: string[] = []): Step[] {
+/** Invite (a team site's owner) or Add <names> through people (a personal site with other people); none otherwise. */
+function peopleStep(about: About, who: Who): Step | undefined {
+  const selves = [who.name, about.name ?? "", who.email ?? "", who.email?.split("@")[0] ?? ""];
+  const others = about.people.filter((person) => !selves.some((self) => same(person, self)));
+  if (who.owner && who.team) {
+    return { id: "invite", title: others[0] ? `Invite ${others[0]}` : "Invite someone", hint: "Make a link they sign up with.", invite: true };
+  }
+  if (who.owner && about.group && about.group !== "solo") {
+    const title = others.length ? `Add ${others[0]}${others.length > 1 ? ` and ${others.length - 1} more` : ""}` : `Add your ${GROUP_WORD[about.group]}`;
+    const list = others.length ? others.join(", ") : `my ${GROUP_WORD[about.group]}`;
+    return { id: "people", title, hint: "They sign in with an email code and see the pages you pick.", manual: true, ask: `Add ${list} as people who can sign in to this site with their email. Ask me for their emails and which pages each should see. Follow contract/people.md.` };
+  }
+}
+
+const PHONE: Step = { id: "phone", title: "Get the phone app", hint: "Ravel on your home screen, with notifications.", manual: true, ask: "How do I get Ravel on my phone?" };
+
+/** The card's steps. With personal steps: those first, then Invite or Add people when the rules give one, then the phone app. Without: the rules over about.md. */
+export function pickSteps(about: About, who: Who, stems: string[] = [], personal?: Personal): Step[] {
+  if (personal) {
+    const mine = personal.steps.map((step) => ({ ...step, id: `p${personal.round}-${step.id}`, personal: true }));
+    const people = peopleStep(about, who);
+    return [...mine, ...(people ? [people] : []), PHONE];
+  }
   const steps: Step[] = [];
   const tool = connectTool(about, stems);
   if (tool) {
     steps.push({ id: "connect", tool, title: `Connect ${tool}`, hint: "So Ravel can read it and build on it.", ask: `Connect ${tool} to this site. Follow contract/connect/ if it has a file for it.`, more: { label: "See all connections", href: "/connections" } });
   }
-  const selves = [who.name, about.name ?? "", who.email ?? "", who.email?.split("@")[0] ?? ""];
-  const others = about.people.filter((person) => !selves.some((self) => same(person, self)));
-  if (who.owner && who.team) {
-    steps.push({ id: "invite", title: others[0] ? `Invite ${others[0]}` : "Invite someone", hint: "Make a link they sign up with.", invite: true });
-  } else if (who.owner && about.group && about.group !== "solo") {
-    const title = others.length ? `Add ${others[0]}${others.length > 1 ? ` and ${others.length - 1} more` : ""}` : `Add your ${GROUP_WORD[about.group]}`;
-    const list = others.length ? others.join(", ") : `my ${GROUP_WORD[about.group]}`;
-    steps.push({ id: "people", title, hint: "They sign in with an email code and see the pages you pick.", manual: true, ask: `Add ${list} as people who can sign in to this site with their email. Ask me for their emails and which pages each should see. Follow contract/people.md.` });
-  }
+  const people = peopleStep(about, who);
+  if (people) steps.push(people);
   if (/dashboard|report|numbers|sales|growth/i.test(about.wants)) {
     steps.push({ id: "dashboard", title: "Build your first dashboard", hint: "The numbers you look at most.", ask: "Build my first dashboard from what you know about me." });
   }
@@ -89,7 +107,7 @@ export function pickSteps(about: About, who: Who, stems: string[] = []): Step[] 
     steps.push({ id: "track", title: "Track something every day", hint: "A habit, a workout, a spend. Pick one.", ask: "Help me pick one thing to track every day and build it." });
   }
   const everyone: Step[] = [
-    { id: "phone", title: "Get the phone app", hint: "Ravel on your home screen, with notifications.", manual: true, ask: "How do I get Ravel on my phone?" },
+    PHONE,
     { id: "change", title: "Ask for a change from any page", hint: "The chat button is on every page.", manual: true, ask: "Show me how to ask for a change to the page I'm looking at." },
   ];
   if (about.group !== "solo" || about.shares) {
@@ -124,8 +142,13 @@ export function shouldWelcome(input: { member: boolean; team: boolean; setupDone
   return input.member && input.team && input.setupDone && !input.hasNote && !input.welcomed;
 }
 
+/** What the "Show me three more" row sends: asks Claude to write round 2 of this member's steps file. */
+export function refreshMessage(id: string): string {
+  return `I've finished my next steps. Look at what I've built and used on this site and give me three more. Save them as round 2 in about/start/${id}.json, in the same format: {"round": 2, "steps": [{"id": "lower-case-words-with-hyphens", "title": "about six words", "hint": "one short sentence", "ask": "what I'd send you, in my voice"}]}, each doable in one chat. Then tell me in a line that they're on Home.`;
+}
+
 export const WELCOME_MARK = "[Ravel welcome]";
 
 export function welcomeMessage(name: string, id: string): string {
-  return `${WELCOME_MARK} ${name} just opened this site for the first time. Welcome them by name in a line. Read about.md first and skip what it already tells you. Ask in two or three short exchanges, one question at a time, who they are and what they'll use the site for. Then write about/people/${id}.md with their name, role, what they'll use the site for and their tools, and point them at the Start here card on Home.`;
+  return `${WELCOME_MARK} ${name} just opened this site for the first time. Welcome them by name in a line. Read about.md first and skip what it already tells you. Ask in two or three short exchanges, one question at a time, who they are and what they'll use the site for. Then write about/people/${id}.md with their name, role, what they'll use the site for and their tools. Then write about/start/${id}.json with 3 or 4 next steps for them, drawn from their role and what is on the site, each doable in one chat and the first a small win: {"round": 1, "steps": [{"id": "lower-case-words-with-hyphens", "title": "about six words", "hint": "one short sentence", "ask": "what they would send you, in their voice"}]}. Point them at the Start here card on Home.`;
 }
