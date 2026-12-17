@@ -7,6 +7,8 @@
 .st-tick { flex: none; width: 1.3rem; height: 1.3rem; border-radius: 50%; border: 2px solid var(--ui-line); display: grid; place-items: center; }
 .st-tick[data-done="1"] { background: var(--ui-good); border-color: var(--ui-good); }
 .st-tick[data-done="1"]::after { content: ""; width: .35rem; height: .6rem; border: solid #fff; border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -1px; }
+.st-tick[data-done="s"] { border-color: var(--ui-accent); }
+.st-tick[data-done="s"]::after { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--ui-accent); }
 .st-text { display: flex; flex-direction: column; min-width: 0; }
 .st-text b { font-weight: 600; font-size: .95rem; }
 .st-text small { color: var(--ui-mute); font-size: .8rem; }

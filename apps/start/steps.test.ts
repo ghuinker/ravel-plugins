@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { accessShared } from "./facts.ts";
-import { done, type Facts, parseAbout, pickSteps, shouldWelcome, welcomeMessage } from "./steps.ts";
+import { accessShared, readPersonal } from "./facts.ts";
+import { parsePersonal } from "./personal.ts";
+import { done, type Facts, parseAbout, pickSteps, refreshMessage, shouldWelcome, welcomeMessage } from "./steps.ts";
 
 const ABOUT = `# About the owner
 
@@ -139,6 +140,8 @@ Deno.test("the welcome runs once, on a team site, after setup, for a member with
   assert.equal(shouldWelcome({ ...base, welcomed: true }), false);
   assert.equal(shouldWelcome({ ...base, member: false }), false);
   assert.match(welcomeMessage("dana", "abc"), /^\[Ravel welcome\].*about\/people\/abc\.md/);
+  assert.match(welcomeMessage("dana", "abc"), /about\/start\/abc\.json.*"round": 1/);
+  assert.match(refreshMessage("abc"), /about\/start\/abc\.json.*"round": 2/);
 });
 
 const STARTUP = `# About the owner
@@ -178,4 +181,95 @@ Deno.test("the signed-in member's own name or email is skipped, others are named
   const steps = pickSteps(about, { name: "jo", email: "jo@x.com", team: false, owner: true }, STEMS);
   assert.equal(steps.find((step) => step.id === "people")?.title, "Add Priya and 1 more");
   assert.match(steps.find((step) => step.id === "people")!.ask!, /^Add Priya, Sam as/);
+});
+
+const file = (steps: unknown[], round: unknown = 1) => JSON.stringify({ round, steps });
+const mine = [
+  { id: "first-photos", title: "Add your first five photos", hint: "Your gallery is ready for them.", ask: "Help me add my first five photos to the gallery." },
+  { id: "pick-a-cover", title: "Pick a cover photo", hint: "It shows on Home.", ask: "Help me pick a cover photo." },
+  { id: "share-it", title: "Share your gallery", hint: "Send one link.", ask: "Show me how to share my gallery." },
+];
+
+Deno.test("a valid personal file keeps its round and steps in order", () => {
+  const personal = parsePersonal(file(mine));
+  assert.equal(personal?.round, 1);
+  assert.deepEqual(personal?.steps.map((step) => step.id), ["first-photos", "pick-a-cover", "share-it"]);
+  assert.equal(parsePersonal(file(mine, 2))?.round, 2);
+});
+
+Deno.test("a personal file that is not usable is undefined", () => {
+  for (const text of ["", "nope", "[]", "null", "{}", file([]), file([{ id: "x" }]), file(mine, 3), file(mine, "1"), JSON.stringify({ round: 1, steps: "no" })]) {
+    assert.equal(parsePersonal(text), undefined, text);
+  }
+});
+
+Deno.test("malformed and duplicate personal steps are dropped, the rest stay", () => {
+  const bad = [
+    null,
+    "text",
+    { ...mine[0], id: "Has Caps" },
+    { ...mine[0], id: "a".repeat(41) },
+    { ...mine[0], id: "-lead" },
+    { ...mine[0], title: " " },
+    { ...mine[0], ask: 5 },
+    mine[1],
+    { ...mine[1], title: "Same id again" },
+    mine[2],
+  ];
+  const personal = parsePersonal(file(bad));
+  assert.deepEqual(personal?.steps.map((step) => step.id), ["pick-a-cover", "share-it"]);
+  assert.equal(personal?.steps[0].title, "Pick a cover photo");
+});
+
+Deno.test("personal steps are trimmed, capped in length and limited to four", () => {
+  const long = { id: "long", title: "  " + "t".repeat(200), hint: "h".repeat(300), ask: "a".repeat(900) };
+  const personal = parsePersonal(file([long, ...mine, { ...mine[0], id: "fifth" }]));
+  assert.equal(personal?.steps.length, 4);
+  assert.equal(personal?.steps[0].title.length, 80);
+  assert.equal(personal?.steps[0].hint.length, 140);
+  assert.equal(personal?.steps[0].ask?.length, 600);
+});
+
+Deno.test("an unsafe member id reads no personal file", () => {
+  for (const id of ["", "../about", "a/b", "short", "x".repeat(65)]) assert.equal(readPersonal(id), undefined);
+});
+
+const PERSONAL = parsePersonal(file(mine))!;
+const ids = (steps: { id: string }[]) => steps.map((step) => step.id);
+
+Deno.test("personal steps come first, marked and prefixed by round, with phone last", () => {
+  const about = parseAbout("## Who\nIris.\n## What this site is for\nMy photography.\n## People\n- Just me");
+  const steps = pickSteps(about, { name: "iris", team: false, owner: true }, STEMS, PERSONAL);
+  assert.deepEqual(ids(steps), ["p1-first-photos", "p1-pick-a-cover", "p1-share-it", "phone"]);
+  assert.ok(steps.slice(0, 3).every((step) => step.personal && step.ask));
+  const second = pickSteps(about, { name: "iris", team: false, owner: true }, STEMS, parsePersonal(file(mine, 2)));
+  assert.equal(second[0].id, "p2-first-photos");
+});
+
+Deno.test("an owner on a team site gets Invite between the personal steps and phone", () => {
+  const about = parseAbout(ABOUT);
+  const steps = pickSteps(about, { name: "dana", team: true, owner: true }, STEMS, PERSONAL);
+  assert.deepEqual(ids(steps), ["p1-first-photos", "p1-pick-a-cover", "p1-share-it", "invite", "phone"]);
+  const member = pickSteps(about, { name: "lee", team: true, owner: false }, STEMS, PERSONAL);
+  assert.deepEqual(ids(member), ["p1-first-photos", "p1-pick-a-cover", "p1-share-it", "phone"]);
+});
+
+Deno.test("an owner with family on a personal site gets Add people between them and phone", () => {
+  const about = parseAbout("## Who\nIris.\n## People\n- Sam (my partner)\n- the kids");
+  const steps = pickSteps(about, { name: "iris", team: false, owner: true }, STEMS, PERSONAL);
+  assert.deepEqual(ids(steps), ["p1-first-photos", "p1-pick-a-cover", "p1-share-it", "people", "phone"]);
+});
+
+Deno.test("personal steps never take their tick from the site's facts", () => {
+  const about = parseAbout(ABOUT);
+  const step = pickSteps(about, { name: "dana", team: true, owner: true }, STEMS, PERSONAL)[0];
+  assert.equal(done(step, { ...none, extraApps: 3, shared: true, connected: ["shopify"] }, new Set(), about), false);
+  assert.equal(done(step, none, new Set([step.id]), about), true);
+});
+
+Deno.test("without personal steps the card is the same rules as before", () => {
+  const about = parseAbout(ABOUT);
+  const who = { name: "dana", team: true, owner: true };
+  assert.deepEqual(pickSteps(about, who, STEMS, undefined), pickSteps(about, who, STEMS));
+  assert.deepEqual(ids(pickSteps(about, who, STEMS)), ["connect", "invite", "phone", "change", "share", "gallery"]);
 });
