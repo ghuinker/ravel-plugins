@@ -142,9 +142,9 @@ export function shouldWelcome(input: { member: boolean; team: boolean; setupDone
   return input.member && input.team && input.setupDone && !input.hasNote && !input.welcomed;
 }
 
-/** What the "Show me three more" row sends: asks Claude to write round 2 of this member's steps file. */
-export function refreshMessage(id: string): string {
-  return `I've finished my next steps. Look at what I've built and used on this site and give me three more. Save them as round 2 in about/start/${id}.json, in the same format: {"round": 2, "steps": [{"id": "lower-case-words-with-hyphens", "title": "about six words", "hint": "one short sentence", "ask": "what I'd send you, in my voice"}]}, each doable in one chat. Then tell me in a line that they're on Home.`;
+/** What the "Show me three more" row sends: the owner's own words plus a pointer to the README that tells Claude how. */
+export function refreshMessage(): string {
+  return "I've finished my next steps. Give me three more, based on what I've built and used here. (apps/start/README.md says how.)";
 }
 
 export const WELCOME_MARK = "[Ravel welcome]";

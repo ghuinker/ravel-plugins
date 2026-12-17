@@ -141,7 +141,11 @@ Deno.test("the welcome runs once, on a team site, after setup, for a member with
   assert.equal(shouldWelcome({ ...base, member: false }), false);
   assert.match(welcomeMessage("dana", "abc"), /^\[Ravel welcome\].*about\/people\/abc\.md/);
   assert.match(welcomeMessage("dana", "abc"), /about\/start\/abc\.json.*"round": 1/);
-  assert.match(refreshMessage("abc"), /about\/start\/abc\.json.*"round": 2/);
+  const refresh = refreshMessage();
+  assert.doesNotMatch(refresh, /[{}]|about\/start|json/i);
+  assert.match(refresh, /apps\/start\/README\.md/);
+  const readme = Deno.readTextFileSync(new URL("./README.md", import.meta.url));
+  assert.match(readme, /Writing three more[\s\S]*about\/start\/<member id>\.json[\s\S]*round 2[\s\S]*exactly 3 steps/);
 });
 
 const STARTUP = `# About the owner

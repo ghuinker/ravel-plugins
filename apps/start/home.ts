@@ -46,9 +46,9 @@ function row(ctx: Ctx, step: Step, ok: boolean, begun = false) {
 }
 
 /** Offered once every personal step of round 1 is finished. */
-function refreshRow(ctx: Ctx, id: string) {
+function refreshRow(ctx: Ctx) {
   const text = html`<span class="st-text"><b>Show me three more</b><small>Based on what you've built and used.</small></span>`;
-  return html`<li class="st-step"><button type="button" class="st-go" data-on:click="${OPEN(ctx, refreshMessage(id))}"><span class="st-tick" data-done="0" aria-hidden="true"></span>${text}</button></li>`;
+  return html`<li class="st-step"><button type="button" class="st-go" data-on:click="${OPEN(ctx, refreshMessage())}"><span class="st-tick" data-done="0" aria-hidden="true"></span>${text}</button></li>`;
 }
 
 /** The Start here card: a few next steps for this member, ticked as the site shows them done. Draws nothing for visitors or once dismissed. */
@@ -62,7 +62,7 @@ export const StartCard = component(async (ctx: Ctx) => {
   const left = marks.filter((ok) => !ok).length;
   const finished = personal?.round === 1 && steps.every((step, n) => !step.personal || marks[n]);
   const last = steps.findLastIndex((step) => step.personal);
-  const rows = steps.flatMap((step, n) => [row(ctx, step, marks[n], begun.has(step.id)), ...(finished && n === last ? [refreshRow(ctx, member.id)] : [])]);
+  const rows = steps.flatMap((step, n) => [row(ctx, step, marks[n], begun.has(step.id)), ...(finished && n === last ? [refreshRow(ctx)] : [])]);
   const welcome = shouldWelcome({ member: true, team: teamSite(ctx), setupDone: setupDone(), hasNote: noteExists(member.id), welcomed: has(member.id, "welcomed") });
   const kick = welcome ? html`<div hidden data-init="${action(ctx, "welcomed")}; $chatOpen = true; startWelcome.run(${JSON.stringify(welcomeMessage(member.name, member.id))}, ${ctx.client === "ios" ? "ravelChat.ask('')" : "ravelChat.newTab()"})"></div>` : "";
   const body = html`<ol class="st-list">${rows}</ol>
