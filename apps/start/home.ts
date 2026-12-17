@@ -31,7 +31,7 @@ function row(ctx: Ctx, step: Step, ok: boolean) {
   const text = html`<span class="st-text"><b>${step.title}</b><small>${step.hint}</small></span>`;
   const manual = step.manual && !ok ? html`<button type="button" class="st-done" data-on:click="${TAP}; ${action(ctx, "tick", { step: step.id })}">Done</button>` : "";
   if (step.link) return html`<li class="st-step"><a class="st-go" href="${step.link}" data-on:click="${TAP}">${tick}${text}</a></li>`;
-  if (step.invite) return html`<li class="st-step"><button type="button" class="st-go" data-on:click="${TAP}; ${INVITE}">${tick}${text}</button><code id="st-invite" class="st-link" hidden></code></li>`;
+  if (step.invite) return html`<li class="st-step"><button type="button" class="st-go" data-on:click="${TAP}; ${INVITE}">${tick}${text}</button><code id="st-invite" class="st-link" hidden></code>${ok ? "" : html`<small class="st-note">For a business, we recommend Claude Team: the company manages the accounts, and Anthropic's commercial terms cover its data.</small>`}</li>`;
   return html`<li class="st-step"><button type="button" class="st-go" ${open(ctx, step)}>${tick}${text}</button>${manual}${step.more ? html`<a class="st-more" href="${step.more.href}" data-on:click="${TAP}">${step.more.label}</a>` : ""}</li>`;
 }
 
