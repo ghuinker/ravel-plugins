@@ -1,0 +1,41 @@
+/* Ravel: a soft blue, green and clay gradient behind the pages. Colors come from the --rv-* variables, so one set of rules serves both modes. */
+html { background: linear-gradient(175deg, var(--rv-sky-top), var(--rv-sky-mid) 52%, var(--rv-sky-bottom)) fixed var(--rv-sky-mid); }
+body { background: transparent; }
+
+.theme-backdrop { overflow: hidden; pointer-events: none; background: linear-gradient(175deg, var(--rv-sky-top), var(--rv-sky-mid) 52%, var(--rv-sky-bottom)); }
+.theme-backdrop::before { content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(48% 38% at 18% 14%, var(--rv-blob-a), transparent 70%),
+    radial-gradient(52% 40% at 88% 52%, var(--rv-blob-b), transparent 70%),
+    radial-gradient(60% 40% at 30% 100%, var(--rv-blob-c), transparent 72%); }
+
+html, body, button, input, textarea, select { font-family: Avenir, "Avenir Next", "Nunito Sans", "Century Gothic", system-ui, sans-serif; }
+
+/* This site's backdrop: a faint grid with a slow scan line over two accent glows. */
+.theme-backdrop {
+  background:
+    radial-gradient(60% 50% at 15% 10%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
+    radial-gradient(50% 45% at 90% 85%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    var(--bg);
+  overflow: hidden;
+}
+.theme-backdrop::before {
+  content: "";
+  position: absolute; inset: -60px;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--accent) 16%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 16%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%);
+  animation: bd-grid 12s linear infinite;
+}
+.theme-backdrop::after {
+  content: "";
+  position: absolute; left: -10%; width: 120%; height: 40%; top: 0;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 22%, transparent), transparent);
+  animation: bd-scan 9s ease-in-out infinite;
+}
+@keyframes bd-grid { to { transform: translate(48px, 48px); } }
+@keyframes bd-scan { 0%,100% { transform: translateY(-40%); opacity: .2; } 50% { transform: translateY(160%); opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .theme-backdrop::before, .theme-backdrop::after { animation: none; } }

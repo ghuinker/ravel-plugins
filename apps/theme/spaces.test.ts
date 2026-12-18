@@ -1,5 +1,5 @@
 import { assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
-import { editable, IMPLICIT, saveTheme, spaces } from "./spaces.ts";
+import { editable, IMPLICIT, saveTheme, spaces, spacesError } from "./spaces.ts";
 
 // The test profile the updater runs grants read and env only, so the tests that store a theme skip there and run with write.
 const canWrite = Deno.permissions.querySync({ name: "write" }).state === "granted";
@@ -68,3 +68,16 @@ Deno.test("a bad theme or space is refused and nothing is written", () => withou
   assertEquals(await saveTheme("nope", {}), "no such space");
   assertEquals(await Deno.stat(`${dir}/theme/spaces.json`).then(() => true, () => false), false);
 }));
+
+Deno.test({ name: "a spaces.json that won't parse keeps the last good spaces, is reported, and is never written over", ignore: !canWrite, fn: () => withSite(async (dir) => {
+  const good = JSON.stringify({ main: { label: "Home", apps: ["notes"], theme: { preset: "work" } } });
+  await Deno.writeTextFile(`${dir}/theme/spaces.json`, good);
+  assertEquals(spaces()?.main.theme, { preset: "work" });
+  await Deno.writeTextFile(`${dir}/theme/spaces.json`, '{ "main": { "label": ');
+  assertEquals(spaces()?.main.theme, { preset: "work" });
+  assertStringIncludes(spacesError()!, "spaces.json");
+  assertStringIncludes((await saveTheme("main", { preset: "personal" }))!, "fix it");
+  assertEquals(await Deno.readTextFile(`${dir}/theme/spaces.json`), '{ "main": { "label": ');
+  await Deno.writeTextFile(`${dir}/theme/spaces.json`, good);
+  assertEquals(spacesError(), undefined);
+}) });

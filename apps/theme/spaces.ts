@@ -9,14 +9,29 @@ const file = () => `${site()}/theme/spaces.json`;
 /** What a site without a spaces.json has: its one implicit space, which the core names "main". */
 export const IMPLICIT: Record<string, SpaceDef> = { main: { label: "Home", apps: [] } };
 
-const read = (): Record<string, SpaceDef> | undefined => {
+type Read = { spaces?: Record<string, SpaceDef>; error?: string };
+
+let lastGood: Record<string, SpaceDef> | undefined;
+
+// A file that exists but won't parse is an error (a Claude edit in progress, say), not an empty site: spaces() keeps the last good spaces and saveTheme refuses to write over it.
+const read = (): Read => {
+  let text: string;
   try {
-    const parsed = JSON.parse(Deno.readTextFileSync(file()));
-    return parsed && typeof parsed === "object" && Object.keys(parsed).length ? parsed : undefined;
+    text = Deno.readTextFileSync(file());
   } catch {
-    return undefined;
+    return {};
+  }
+  try {
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { error: "theme/spaces.json must be an object of spaces" };
+    return Object.keys(parsed).length ? { spaces: parsed } : {};
+  } catch (err) {
+    return { error: `theme/spaces.json: ${err instanceof Error ? err.message : err}` };
   }
 };
+
+/** Why theme/spaces.json can't be used right now, for Settings; undefined when it is fine or absent. */
+export const spacesError = (): string | undefined => read().error;
 
 /** The apps with an app.ts, by folder name. */
 const installed = (): string[] => {
@@ -46,15 +61,21 @@ const withUnlisted = (all: Record<string, SpaceDef>): Record<string, SpaceDef> =
 
 /** For the root app.ts: `spaces: spaces()`. Undefined (no file) leaves the site with its implicit space. */
 export const spaces = (): Record<string, SpaceDef> | undefined => {
-  const all = read();
-  return all && withUnlisted(all);
+  const { spaces: all, error } = read();
+  if (all) lastGood = all;
+  else if (!error) lastGood = undefined;
+  if (error) console.error(error);
+  const use = all ?? (error ? lastGood : undefined);
+  return use && withUnlisted(use);
 };
 
 /** The spaces the theme pane edits: the file's, or the implicit one. */
-export const editable = (): Record<string, SpaceDef> => read() ?? IMPLICIT;
+export const editable = (): Record<string, SpaceDef> => read().spaces ?? IMPLICIT;
 
 /** Validates and stores one space's theme (an empty one clears it), then makes the worker reload the root app.ts. */
 export async function saveTheme(id: string, theme: ThemeDef): Promise<string | null> {
+  const broken = spacesError();
+  if (broken) return `${broken}; fix it before changing a theme`;
   const all = structuredClone(editable());
   if (!all[id]) return "no such space";
   const clean: ThemeDef = JSON.parse(JSON.stringify(theme));

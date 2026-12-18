@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { currentTheme, DEFAULT_THEME, listThemes, setTheme, themeCss, themeLabel, themeThread, themeTokens } from "./site-theme.ts";
-import { currentMode, dialValues, savePick, setPick } from "./picks.ts";
+import { currentTheme, DEFAULT_THEME, listThemes, setTheme, themeLabel } from "./site-theme.ts";
+import { currentMode, dialValues, savePick } from "./picks.ts";
 import { themeDials } from "./theme-dials.ts";
-import { installedThemes, themeFolder } from "./installed.ts";
+import { installedThemes, themeFolder, themeSpace } from "./installed.ts";
+import { parseVars } from "./convert.ts";
+import { checkTheme } from "@ravel/ui/presets.ts";
 
-const names = (css: string) => [...css.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]);
 const varsOf = (name: string, mode: string) => Deno.readTextFileSync(new URL(`../${themeFolder(name)}/vars.${mode}.css`, import.meta.url));
 const noHighland = !listThemes().includes("highland"); // Highland lives in the owner's private my-themes app
 
@@ -26,42 +27,20 @@ Deno.test("setTheme saves a known theme and rejects an unknown one", () => {
   assert.equal(currentTheme(), "ravel");
 });
 
-Deno.test("the CSS holds both modes of the active theme and a preview per theme and mode", () => {
-  const css = themeCss();
-  assert.ok(css.includes(":root[data-mode=light] { --"));
-  assert.ok(css.includes(":root[data-mode=dark] { --"));
+Deno.test("every theme puts a valid space theme on a space and keeps the same private variables in both modes", () => {
   for (const name of listThemes()) {
-    assert.ok(css.includes(`:root[data-mode=light] .theme-preview-${name}`));
-    assert.ok(css.includes(`:root[data-mode=dark] .theme-preview-${name}`));
+    const space = themeSpace(name);
+    assert.ok(space, `${name} has no space theme`);
+    checkTheme(space, "shell");
+    assert.deepEqual(Object.keys(parseVars(varsOf(name, "light"))).sort(), Object.keys(parseVars(varsOf(name, "dark"))).sort(), `${name}: light and dark define different variables`);
   }
 });
 
-Deno.test("every theme has a light and a dark mode with the same variables, thread colors included", () => {
-  const required = names(varsOf("ravel", "light"));
-  assert.ok(required.includes("--radius-card") && required.includes("--font-design"));
-  for (const name of listThemes()) {
-    const light = names(varsOf(name, "light"));
-    const dark = names(varsOf(name, "dark"));
-    assert.deepEqual([...light].sort(), [...dark].sort(), `${name}: light and dark define different variables`);
-    for (const variable of [...required.filter((variable) => !variable.startsWith("--rv-")), "--r-t1", "--r-t2", "--r-t3"]) assert.ok(light.includes(variable), `${name} lacks ${variable}`);
-    assert.match(varsOf(name, "light"), /--scheme:\s*light/);
-    assert.match(varsOf(name, "dark"), /--scheme:\s*dark/);
-  }
+Deno.test("Ravel's space theme sets the colours the pages read, in both modes", () => {
+  const { vars } = themeSpace("ravel")! as { vars: { light: Record<string, string>; dark: Record<string, string> } };
+  for (const mode of [vars.light, vars.dark]) for (const name of ["--ui-page", "--ui-card", "--ui-ink", "--ui-mute", "--ui-accent", "--ui-line"]) assert.ok(mode[name], name);
+  assert.notEqual(vars.light["--ui-card"], vars.dark["--ui-card"]);
 });
-
-Deno.test({ name: "the mode switches a fixed theme's variables, tokens and thread colors", ignore: noHighland, fn: () => {
-  setTheme("highland");
-  setPick("mode", "dark");
-  const dark = themeTokens();
-  assert.equal(dark.mode, "dark");
-  assert.equal(themeThread().light, false);
-  setPick("mode", "light");
-  assert.notEqual(themeTokens().bg, dark.bg);
-  assert.equal(themeTokens().mode, "light");
-  assert.equal(themeThread().light, true);
-  assert.equal(themeThread().colors.length, 3);
-  setTheme("ravel");
-} });
 
 Deno.test({ name: "a dial is validated and saved", ignore: noHighland, fn: () => {
   const cows = themeDials("highland")[0];
@@ -73,7 +52,7 @@ Deno.test({ name: "a dial is validated and saved", ignore: noHighland, fn: () =>
   assert.deepEqual(dialValues("ravel"), {});
 } });
 
-Deno.test("installed themes come from folders with a theme.json", () => {
+Deno.test("installed themes come from folders with a theme.json or space.json", () => {
   assert.deepEqual([...listThemes()].sort(), installedThemes().map((theme) => theme.name));
   assert.equal(themeFolder("ravel"), "theme/themes/ravel");
 });
@@ -81,15 +60,15 @@ Deno.test("installed themes come from folders with a theme.json", () => {
 const canWriteThemes = Deno.permissions.querySync({ name: "write", path: new URL("./themes/", import.meta.url) }).state === "granted";
 
 // Needs write access to apps/theme/themes (the test profile in deno.json grants it, but deno.json is not in git).
-Deno.test({ name: "a theme folder without theme.json (the older layout) is found by its folder name", ignore: !canWriteThemes, fn: () => {
+Deno.test({ name: "a theme folder with only var files is found by its folder name, and its tokens become its space theme", ignore: !canWriteThemes, fn: () => {
   const dir = new URL("./themes/legacy/", import.meta.url);
   Deno.mkdirSync(dir, { recursive: true });
   try {
-    for (const mode of ["light", "dark"]) Deno.writeTextFileSync(new URL(`vars.${mode}.css`, dir), `--scheme: ${mode};`);
+    for (const mode of ["light", "dark"]) Deno.writeTextFileSync(new URL(`vars.${mode}.css`, dir), `--bg: #123456; --accent: #ff0000;`);
     const found = installedThemes().find((theme) => theme.name === "legacy");
     assert.equal(found?.path, "theme/themes/legacy");
     assert.deepEqual(found?.dials, []);
-    assert.ok(themeCss().includes("theme-preview-legacy"));
+    assert.equal(themeSpace("legacy")?.accent, "#ff0000");
   } finally {
     Deno.removeSync(dir, { recursive: true });
   }
