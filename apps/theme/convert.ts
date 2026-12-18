@@ -50,8 +50,25 @@ const mapped = (vars: Record<string, string>) => {
   return out;
 };
 
-/** The space theme a vars pair describes: the colour tokens as --ui-* per mode, the card radius as `radius`, the light accent as `accent`. */
-export function spaceThemeFromVars(light: string, dark: string): ThemeDef {
+/** A theme with scenery draws a backdrop layer (or a script) behind the pages, so its pages need a transparent canvas to show it. */
+export const hasScenery = (extraCss: string | undefined, script = false) => script || /\.theme-backdrop\b/.test(extraCss ?? "");
+
+/** `theme` with a transparent --ui-canvas wherever it sets none or sets the page colour, so the backdrop shows behind pages. A canvas the theme sets to something else stays. */
+export function transparentCanvas(theme: ThemeDef): ThemeDef {
+  const vars = (theme.vars ?? {}) as Record<string, unknown>;
+  const split = "light" in vars || "dark" in vars || !Object.keys(vars).length;
+  const clear = (mode: Record<string, string> = {}) => {
+    const canvas = mode["--ui-canvas"];
+    return canvas === undefined || canvas === mode["--ui-page"] ? { ...mode, "--ui-canvas": "transparent" } : mode;
+  };
+  const next = split
+    ? { light: clear(vars.light as Record<string, string>), dark: clear(vars.dark as Record<string, string>) }
+    : clear(vars as Record<string, string>);
+  return { ...theme, vars: next } as ThemeDef;
+}
+
+/** The space theme a vars pair describes: the colour tokens as --ui-* per mode, the card radius as `radius`, the light accent as `accent`; `scenery` makes the canvas transparent. */
+export function spaceThemeFromVars(light: string, dark: string, scenery = false): ThemeDef {
   const lightVars = parseVars(light);
   const theme: ThemeDef = {};
   if (lightVars["--accent"]) theme.accent = lightVars["--accent"];
@@ -59,7 +76,7 @@ export function spaceThemeFromVars(light: string, dark: string): ThemeDef {
   if (radius !== undefined) theme.radius = radius;
   const vars = { light: mapped(lightVars), dark: mapped(parseVars(dark)) };
   if (Object.keys(vars.light).length || Object.keys(vars.dark).length) theme.vars = vars;
-  return theme;
+  return scenery && Object.keys(theme).length ? transparentCanvas(theme) : theme;
 }
 
 /** One rule that defines each old token as an alias of its --ui-* variable, for site code that still reads `var(--accent)`; it covers app areas too, which set their own --ui-* values. */

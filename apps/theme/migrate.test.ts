@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { checkTheme, resolveTheme } from "@ravel/ui/presets.ts";
-import { fillSpaces, migrateFolders } from "./migrate.ts";
+import { clearCanvasFolders, clearCanvasSpaces, fillSpaces, migrateFolders } from "./migrate.ts";
 import { editable } from "./spaces.ts";
 
 const canWrite = Deno.permissions.querySync({ name: "write" }).state === "granted";
@@ -50,6 +50,48 @@ Deno.test({ name: "a space without a theme gets the picked one; Nat's work space
     assert.deepEqual(editable().play.theme, { accent: "#222222" });
     assert.deepEqual(await fillSpaces({ accent: "#333333" }), []);
     assert.deepEqual(await fillSpaces(undefined), []);
+  } finally {
+    if (previous === undefined) Deno.env.delete("RAVEL_SITE");
+    else Deno.env.set("RAVEL_SITE", previous);
+    await Deno.remove(dir, { recursive: true });
+  }
+} });
+
+Deno.test({ name: "a converted scenery theme has a transparent canvas, and a space.json made before that gets it once", ignore: !canWrite, fn: () => withCopy((folder) => {
+  migrateFolders([folder]);
+  const vars = () => JSON.parse(Deno.readTextFileSync(new URL("space.json", folder))).vars;
+  assert.equal(vars().light["--ui-canvas"], "transparent");
+  assert.equal(vars().dark["--ui-canvas"], "transparent");
+  assert.equal(vars().dark["--ui-page"], "#000000");
+  const old = JSON.parse(Deno.readTextFileSync(new URL("space.json", folder)));
+  old.vars.light["--ui-canvas"] = old.vars.light["--ui-page"];
+  old.vars.dark["--ui-canvas"] = "#101010";
+  Deno.writeTextFileSync(new URL("space.json", folder), JSON.stringify(old));
+  assert.equal(clearCanvasFolders([folder]).length, 1);
+  assert.equal(vars().light["--ui-canvas"], "transparent");
+  assert.equal(vars().dark["--ui-canvas"], "#101010");
+  assert.deepEqual(clearCanvasFolders([folder]), []);
+}) });
+
+Deno.test({ name: "spaces of a scenery site get a transparent canvas unless they set their own", ignore: !canWrite, fn: async () => {
+  const dir = await Deno.makeTempDir();
+  const previous = Deno.env.get("RAVEL_SITE");
+  Deno.env.set("RAVEL_SITE", dir);
+  try {
+    await Deno.mkdir(`${dir}/theme`);
+    await Deno.writeTextFile(`${dir}/app.ts`, "export default {};\n");
+    const nat = JSON.parse(Deno.readTextFileSync(new URL("spaces.json", data)));
+    const own = { label: "Own", apps: [], theme: { vars: { light: { "--ui-canvas": "#eeeeee" }, dark: { "--ui-canvas": "#111111" } } } };
+    await Deno.writeTextFile(`${dir}/theme/spaces.json`, JSON.stringify({ ...nat, own }));
+    assert.deepEqual(await clearCanvasSpaces(false), []);
+    assert.deepEqual(await clearCanvasSpaces(true), ["space work canvas"]);
+    const work = editable().work.theme as { accent: string; nav: string; vars: Record<string, Record<string, string>> };
+    assert.equal(work.vars.light["--ui-canvas"], "transparent");
+    assert.equal(work.vars.dark["--ui-canvas"], "transparent");
+    assert.equal(work.vars.dark["--ui-accent"], "#09a3e5");
+    assert.equal(work.nav, "sidebar");
+    assert.deepEqual(editable().own.theme, own.theme);
+    assert.deepEqual(await clearCanvasSpaces(true), []);
   } finally {
     if (previous === undefined) Deno.env.delete("RAVEL_SITE");
     else Deno.env.set("RAVEL_SITE", previous);

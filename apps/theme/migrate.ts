@@ -1,14 +1,15 @@
 import type { ThemeDef } from "@ravel/app.ts";
 import { state } from "@app/settings/api.ts";
-import { modernizeCss, spaceThemeFromVars } from "./convert.ts";
-import { appsDir, installedThemes, themeSpace } from "./installed.ts";
-import { pickedTheme } from "./site-theme.ts";
+import { modernizeCss, spaceThemeFromVars, transparentCanvas } from "./convert.ts";
+import { appsDir, installedThemes, sceneryFolder, themeSpace } from "./installed.ts";
+import { currentTheme, pickedTheme } from "./site-theme.ts";
 import { editable, saveTheme, spacesError } from "./spaces.ts";
 
 // Themes used to put colour tokens (--bg, --accent, ...) in theme/theme.css, which the pages never read, so a theme picked in Settings changed nothing. This moves a site over once:
 // every installed theme gets a space.json made from its tokens and its extra.css reads --ui-*, then a space without a theme gets the one picked in Settings.
 // The next writeTheme() rewrites theme/theme.css and theme/tokens.json without the tokens.
 const DONE = "ui-themes";
+const CANVAS = "ui-canvas";
 
 const text = (url: URL) => {
   try {
@@ -25,7 +26,7 @@ export function migrateFolders(folders: URL[]): string[] {
     const light = text(new URL("vars.light.css", folder));
     const dark = text(new URL("vars.dark.css", folder));
     if (text(new URL("space.json", folder)) === undefined && light !== undefined && dark !== undefined) {
-      const theme = spaceThemeFromVars(light, dark);
+      const theme = spaceThemeFromVars(light, dark, sceneryFolder(folder));
       if (Object.keys(theme).length) {
         Deno.writeTextFileSync(new URL("space.json", folder), JSON.stringify(theme, null, 2) + "\n");
         changed.push(`${folder.pathname} space.json`);
@@ -51,9 +52,53 @@ export async function fillSpaces(theme: ThemeDef | undefined): Promise<string[]>
   return changed;
 }
 
-/** Runs once per site; a second run does nothing. */
+/** A scenery theme's space.json made before canvases could be transparent hides its backdrop behind the pages: gives each its transparent canvas. Returns what it changed. */
+export function clearCanvasFolders(folders: URL[]): string[] {
+  const changed: string[] = [];
+  for (const folder of folders) {
+    const found = text(new URL("space.json", folder));
+    if (found === undefined || !sceneryFolder(folder)) continue;
+    const old = JSON.parse(found);
+    const next = transparentCanvas(old);
+    if (JSON.stringify(next) === JSON.stringify(old)) continue;
+    Deno.writeTextFileSync(new URL("space.json", folder), JSON.stringify(next, null, 2) + "\n");
+    changed.push(`${folder.pathname} canvas`);
+  }
+  return changed;
+}
+
+/** When the picked theme has scenery, each space's theme gets a transparent canvas unless it sets a canvas of its own. Returns the spaces it changed. */
+export async function clearCanvasSpaces(scenery: boolean): Promise<string[]> {
+  const changed: string[] = [];
+  if (!scenery || spacesError()) return changed;
+  for (const [id, space] of Object.entries(editable())) {
+    if (!space.theme) continue;
+    const next = transparentCanvas(space.theme);
+    if (JSON.stringify(next) === JSON.stringify(space.theme)) continue;
+    if (!await saveTheme(id, next)) changed.push(`space ${id} canvas`);
+  }
+  return changed;
+}
+
+async function clearCanvas(kv: ReturnType<typeof state>) {
+  if (kv.get(CANVAS)) return;
+  const folders = installedThemes().map((theme) => new URL(`${theme.path}/`, appsDir));
+  const active = currentTheme();
+  const pickedFolder = installedThemes().find((theme) => theme.name === active);
+  const changed = clearCanvasFolders(folders);
+  changed.push(...await clearCanvasSpaces(!!pickedFolder && sceneryFolder(new URL(`${pickedFolder.path}/`, appsDir))));
+  kv.set(CANVAS, "done");
+  if (changed.length) console.log("theme canvas made transparent:", changed.join(", "));
+}
+
+/** Runs each step once per site; a second run does nothing. */
 export async function migrateTheme(): Promise<void> {
   const kv = state(import.meta);
+  await convert(kv);
+  await clearCanvas(kv);
+}
+
+async function convert(kv: ReturnType<typeof state>) {
   if (kv.get(DONE)) return;
   const changed = migrateFolders(installedThemes().map((theme) => new URL(`${theme.path}/`, appsDir)));
   const picked = pickedTheme();

@@ -4,7 +4,7 @@
   "vars": {
     "light": {
       "--ui-page": "#b9c7c0",
-      "--ui-canvas": "#b9c7c0",
+      "--ui-canvas": "transparent",
       "--ui-card": "#f6f3ea",
       "--ui-ink": "#25302b",
       "--ui-mute": "#5c6657",
@@ -22,7 +22,7 @@
     },
     "dark": {
       "--ui-page": "#101c20",
-      "--ui-canvas": "#101c20",
+      "--ui-canvas": "transparent",
       "--ui-card": "#1a2a2b",
       "--ui-ink": "#ece7d8",
       "--ui-mute": "#94a39a",
