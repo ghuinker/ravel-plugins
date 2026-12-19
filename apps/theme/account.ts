@@ -12,7 +12,7 @@ import { writeTheme } from "./write.ts";
 const SELF = ref(import.meta, "./account");
 const CHOICES = [["light", "Light"], ["dark", "Dark"], ["auto", "Auto"]] as const;
 
-export const currentChoice = (): string => settings.get("auto") ? "auto" : currentMode();
+export const currentChoice = (): string => settings.get("auto") || currentMode() === "sun" ? "auto" : currentMode();
 
 export async function mode(ctx: Ctx) {
   const value = argText(ctx, "value");

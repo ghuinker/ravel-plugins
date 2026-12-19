@@ -1,9 +1,6 @@
 import { app } from "@ravel/app.ts";
-import { enabledJobs } from "@app/settings/api.ts";
 import { migrateTheme } from "./migrate.ts";
 import { writeTheme } from "./write.ts";
-
-export const jobs = { "theme-schedule": "./schedule" };
 
 export const plugs = {
   settings: "./settings",
@@ -21,6 +18,4 @@ if (Deno.env.get("RAVEL_SITE")) {
   }
 }
 
-export default app({
-  jobs: enabledJobs(jobs),
-});
+export default app({});

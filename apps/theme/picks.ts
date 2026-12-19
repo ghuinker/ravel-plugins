@@ -2,7 +2,7 @@ import { db, table } from "@ravel/db.ts";
 import { allDials, themeDials } from "./theme-dials.ts";
 
 // The site-wide picks: `mode`, and the numeric dials of fixed themes (Branding also keeps its own favorites here).
-export type Mode = "dark" | "light";
+export type Mode = "dark" | "light" | "sun";
 const DEFAULT_MODE: Mode = "light";
 const PICKS = table(import.meta, "picks", "kind TEXT PRIMARY KEY, value TEXT NOT NULL");
 
@@ -17,8 +17,11 @@ export const getPick = (kind: string, fallback: string) =>
 export const setPick = (kind: string, value: string) =>
   db.prepare(`INSERT INTO ${PICKS} (kind, value) VALUES (?, ?) ON CONFLICT(kind) DO UPDATE SET value = excluded.value`).run(kind, value);
 
-/** The site-wide mode: every theme has a light and a dark one. */
-export const currentMode = (): Mode => (getPick("mode", DEFAULT_MODE) === "light" ? "light" : "dark");
+/** The site-wide mode: every theme has a light and a dark one; "sun" lets the device pick by sunrise and sunset. */
+export const currentMode = (): Mode => {
+  const mode = getPick("mode", DEFAULT_MODE);
+  return mode === "light" || mode === "sun" ? mode : "dark";
+};
 
 /** A dial's value, kept inside its range. */
 export const dialValue = (kind: string, fallback: number, min = 0, max = 99) => {
