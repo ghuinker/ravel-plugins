@@ -1,7 +1,8 @@
 // How apps plug into each other. An app lists what it gives other apps in its `app.ts`:
 // `export const plugs = { notifications: [...], assistant: "./assistant" }`, keyed by the target app's folder. Data goes
 // inline; anything with code is a "./file" in the app's folder, which the target imports.
-import { appModules } from "@ravel/apps.ts";
+import { appModules, appPaths } from "@ravel/apps.ts";
+const dirOf = (app: string) => appPaths().find((entry) => entry.app === app)?.dir ?? `apps/${app}`;
 
 const space = Deno.env.get("RAVEL_SITE") ?? Deno.cwd();
 
@@ -18,9 +19,9 @@ export async function plugModules<M>(target: string): Promise<{ app: string; mod
     if (typeof value !== "string" || !value.startsWith("./")) continue;
     const file = /\.[jt]sx?$/.test(value) ? value.slice(2) : `${value.slice(2)}.ts`;
     try {
-      found.push({ app, mod: await import(`file://${space}/apps/${app}/${file}`) as M });
+      found.push({ app, mod: await import(`file://${space}/${dirOf(app)}/${file}`) as M });
     } catch (error) {
-      console.error(`apps/${app}/${file} not loaded:`, error);
+      console.error(`${dirOf(app)}/${file} not loaded:`, error);
     }
   }
   return found;

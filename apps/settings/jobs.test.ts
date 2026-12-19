@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { appPaths } from "@ravel/apps.ts";
 import { db } from "@ravel/db.ts";
 import { describeJob, enabledJobs, jobEnabled, listJobs } from "./jobs.ts";
 
@@ -9,12 +10,14 @@ Deno.test("a job's description is its exported description or its first-line com
   assert.equal(describeJob("export default () => {}"), "");
 });
 
-Deno.test("every app's jobs are listed with their app and description", async () => {
+const tags = appPaths().find((entry) => entry.app === "tags");
+
+Deno.test({ name: "every app's jobs are listed with their app and description", ignore: !tags, fn: async () => {
   const sweep = (await listJobs()).find((job) => job.name === "tag-sweep");
   assert.equal(sweep?.app, "tags");
-  assert.equal(sweep?.path, "apps/tags/sweep");
+  assert.equal(sweep?.path, `${tags!.dir}/sweep`);
   assert.ok(sweep?.description);
-});
+} });
 
 Deno.test("a switched-off job is left out of enabledJobs", () => {
   db.exec("DELETE FROM settings WHERE key LIKE 'settings.job-off.%'");

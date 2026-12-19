@@ -106,6 +106,8 @@ export async function mergeEntry(
   run: Git,
 ): Promise<Merged> {
   const cwd = `${root}/${clone}`;
+  const local = (path: string) =>
+    one.kind === "app" && path.startsWith(one.prefix) ? `${one.path}/${path.slice(one.prefix.length)}` : path;
   const result: Merged = {
     status: "noop",
     touched: [],
@@ -114,7 +116,8 @@ export async function mergeEntry(
   };
   const show = async (sha: string, path: string) =>
     await must(run, cwd, ["show", `${sha}:${path}`]);
-  const write = (path: string, text: string | null) => {
+  const write = (repoPath: string, text: string | null) => {
+    const path = local(repoPath);
     result.snapshot.set(path, readText(`${root}/${path}`));
     result.touched.push(path);
     if (text === null) return Deno.removeSync(`${root}/${path}`);
@@ -123,22 +126,23 @@ export async function mergeEntry(
     });
     Deno.writeTextFileSync(`${root}/${path}`, text);
   };
-  const apply = async ({ status, path }: Change) => {
+  const apply = async ({ status, path: repoPath }: Change) => {
+    const path = local(repoPath);
     const ours = readText(`${root}/${path}`);
-    const base = status === "A" ? "" : await show(one.entry.base, path);
+    const base = status === "A" ? "" : await show(one.entry.base, repoPath);
     if (status === "D") {
-      if (ours === base) write(path, null);
+      if (ours === base) write(repoPath, null);
       return;
     }
-    const theirs = await show(head, path);
+    const theirs = await show(head, repoPath);
     if (ours === theirs) return;
     if (ours === null) {
-      if (status === "A") write(path, theirs);
+      if (status === "A") write(repoPath, theirs);
       return;
     }
-    if (ours === base) return write(path, theirs);
+    if (ours === base) return write(repoPath, theirs);
     const merged = await mergeText(run, root, base, ours, theirs);
-    write(path, merged.text);
+    write(repoPath, merged.text);
     if (merged.conflict) result.conflicts.push(path);
   };
   try {

@@ -1,5 +1,6 @@
 // The space themes live in theme/spaces.json: { <space id>: { label, icon?, apps, theme? } }, the root app.ts's `spaces`. The root app.ts reads it with spaces(), so pages never rewrite app.ts text.
 import { appChanged } from "@ravel/app.ts";
+import { appPaths } from "@ravel/apps.ts";
 import type { SpaceDef, ThemeDef } from "@ravel/app.ts";
 import { checkTheme } from "@ravel/ui/presets.ts";
 
@@ -36,7 +37,7 @@ export const spacesError = (): string | undefined => read().error;
 /** The apps with an app.ts, by folder name. */
 const installed = (): string[] => {
   try {
-    return [...Deno.readDirSync(`${site()}/apps`)].filter((e) => e.isDirectory && exists(`${site()}/apps/${e.name}/app.ts`)).map((e) => e.name).sort();
+    return appPaths().filter((e) => exists(`${site()}/${e.dir}/app.ts`)).map((e) => e.app);
   } catch {
     return [];
   }

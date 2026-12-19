@@ -1,5 +1,11 @@
 import { assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
-import { editable, IMPLICIT, saveTheme, spaces, spacesError } from "./spaces.ts";
+// sdk/apps.ts reads RAVEL_SITE once at import, so the site whose apps the tests list is set before spaces.ts loads.
+const fixture = Deno.permissions.querySync({ name: "write" }).state === "granted" ? Deno.makeTempDirSync() : "/nonexistent/ravel-test-site";
+const outer = Deno.env.get("RAVEL_SITE");
+Deno.env.set("RAVEL_SITE", fixture);
+const { editable, IMPLICIT, saveTheme, spaces, spacesError } = await import("./spaces.ts");
+if (outer === undefined) Deno.env.delete("RAVEL_SITE");
+else Deno.env.set("RAVEL_SITE", outer);
 
 // The test profile the updater runs grants read and env only, so the tests that store a theme skip there and run with write.
 const canWrite = Deno.permissions.querySync({ name: "write" }).state === "granted";
@@ -19,13 +25,14 @@ const missing = "/nonexistent/ravel-test-site";
 const withoutFiles = (fn: (dir: string) => Promise<void>) => withDir(missing, fn);
 
 const withSite = async (fn: (dir: string) => Promise<void>) => {
-  const dir = await Deno.makeTempDir();
+  const dir = fixture;
   await Deno.mkdir(`${dir}/theme`);
   await Deno.writeTextFile(`${dir}/app.ts`, "export default {};\n");
   try {
     await withDir(dir, fn);
   } finally {
     await Deno.remove(dir, { recursive: true });
+    await Deno.mkdir(dir);
   }
 };
 
@@ -51,10 +58,10 @@ Deno.test({ name: "an empty theme clears the space's theme", ignore: !canWrite, 
 
 Deno.test({ name: "with one space an app no one listed joins it; with several it stays shared", ignore: !canWrite, fn: () => withSite(async (dir) => {
   for (const name of ["notes", "partners"]) {
-    await Deno.mkdir(`${dir}/apps/${name}`, { recursive: true });
-    await Deno.writeTextFile(`${dir}/apps/${name}/app.ts`, "export default {};\n");
+    await Deno.mkdir(`${dir}/spaces/main/apps/${name}`, { recursive: true });
+    await Deno.writeTextFile(`${dir}/spaces/main/apps/${name}/app.ts`, "export default {};\n");
   }
-  await Deno.mkdir(`${dir}/apps/empty`);
+  await Deno.mkdir(`${dir}/spaces/main/apps/empty`);
   await Deno.writeTextFile(`${dir}/theme/spaces.json`, JSON.stringify({ main: { label: "Home", apps: ["notes"], theme: { preset: "work" } } }));
   assertEquals(spaces()?.main.apps, ["notes", "partners"]);
   assertEquals(spaces()?.main.theme, { preset: "work" });

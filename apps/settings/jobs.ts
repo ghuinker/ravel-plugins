@@ -1,4 +1,5 @@
-import { appModules } from "@ravel/apps.ts";
+import { appModules, appPaths } from "@ravel/apps.ts";
+const dirOf = (app: string) => appPaths().find((entry) => entry.app === app)?.dir ?? `apps/${app}`;
 import { state } from "./define.ts";
 
 const kv = state(import.meta);
@@ -38,7 +39,7 @@ function readDescription(path: string): string {
 /** Every job in the space, by name. */
 export async function listJobs(): Promise<JobFile[]> {
   const found = (await appModules<{ jobs?: Record<string, string> }>("app.ts"))
-    .flatMap(({ app, mod }) => Object.entries(mod.jobs ?? {}).map(([name, file]) => ({ name, app, path: `apps/${app}/${file.replace(/^\.\//, "")}` })));
+    .flatMap(({ app, mod }) => Object.entries(mod.jobs ?? {}).map(([name, file]) => ({ name, app, path: `${dirOf(app)}/${file.replace(/^\.\//, "")}` })));
   return found.sort((a, b) => a.name.localeCompare(b.name)).map((job) => ({ ...job, description: readDescription(job.path) }));
 }
 
@@ -49,6 +50,6 @@ export async function setJobEnabled(name: string, on: boolean): Promise<boolean>
   const job = (await listJobs()).find((candidate) => candidate.name === name);
   if (!job) return false;
   kv.set(key(name), on ? "0" : "1");
-  await Deno.utime(`${space}/apps/${job.app}/app.ts`, new Date(), new Date());
+  await Deno.utime(`${space}/${dirOf(job.app)}/app.ts`, new Date(), new Date());
   return true;
 }

@@ -1,3 +1,5 @@
+import { appPaths } from "@ravel/apps.ts";
+
 // plugins/installed.json: which commit of which repo each installed app and lib file came from.
 export const OFFICIAL_REPO = "https://github.com/ghuinker/ravel-plugins.git";
 
@@ -48,11 +50,12 @@ export const repoName = (repo: string) =>
 
 const item = (kind: Item["kind"], name: string, entry: Entry): Item => {
   const path = kind === "app" ? `apps/${name}` : `lib/${name}`;
+  const dir = kind === "app" ? appPaths().find((one) => one.app === name)?.dir ?? path : path;
   return {
     kind,
     name,
     label: path.replace(/^apps\//, ""),
-    path,
+    path: dir,
     prefix: kind === "app" ? `${path}/` : path,
     entry,
   };

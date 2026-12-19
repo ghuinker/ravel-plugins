@@ -5,6 +5,8 @@ import { installedThemes, themeFolder } from "./installed.ts";
 /** The theme every site starts with: it ships in `themes/ravel/`. */
 export const DEFAULT_THEME = "ravel";
 
+const appsRel = /\/(spaces\/[^/]+\/apps)\/theme\//.exec(import.meta.url)?.[1] ?? "apps";
+
 const appsUrl = (path: string) => new URL(`../${path}`, import.meta.url);
 const exists = (path: string) => {
   try {
@@ -55,10 +57,10 @@ const extraScript = (theme: string) => themePath(theme, "extra.client.ts");
 /** The browser files for theme/: `theme.client.ts` loads the page-change motion (`apps/shell/transition.client.ts`, when the shell is installed; which has to be listening before the first paint, so it can't live in the layout), and for a theme with scenery also `dials.client.ts` (sets `window.__themeDials`) and its `extra.client.ts`. */
 export function themeClient(): Record<string, string> {
   const active = currentTheme();
-  const motion = exists("shell/transition.client.ts") ? `import "../apps/shell/transition.client.ts";\n` : "";
+  const motion = exists("shell/transition.client.ts") ? `import "../${appsRel}/shell/transition.client.ts";\n` : "";
   if (!exists(extraScript(active))) return { "theme.client.ts": motion };
   return {
     "dials.client.ts": `(globalThis as { __themeDials?: unknown }).__themeDials = ${JSON.stringify(dialValues(active))};\n`,
-    "theme.client.ts": `${motion}import "./dials.client.ts";\nimport "../apps/${extraScript(active)}";\n`,
+    "theme.client.ts": `${motion}import "./dials.client.ts";\nimport "../${appsRel}/${extraScript(active)}";\n`,
   };
 }
