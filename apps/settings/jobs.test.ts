@@ -19,6 +19,13 @@ Deno.test({ name: "every app's jobs are listed with their app and description", 
   assert.ok(sweep?.description);
 } });
 
+const chats = appPaths().find((entry) => entry.app === "chats");
+
+Deno.test({ name: "a job given as { path, watch } is listed by its path", ignore: !chats, fn: async () => {
+  const summaries = (await listJobs()).find((job) => job.name === "chat-summaries");
+  assert.equal(summaries?.path, `${chats!.dir}/summary`);
+} });
+
 Deno.test("a switched-off job is left out of enabledJobs", () => {
   db.exec("DELETE FROM settings WHERE key LIKE 'settings.job-off.%'");
   try {
@@ -26,6 +33,7 @@ Deno.test("a switched-off job is left out of enabledJobs", () => {
     assert.equal(jobEnabled("a"), true);
     assert.equal(jobEnabled("b"), false);
     assert.deepEqual(enabledJobs({ a: "./a", b: "./b" }), { a: "./a" });
+    assert.deepEqual(enabledJobs({ a: { path: "./a", watch: ["x"] }, b: { path: "./b" } }), { a: { path: "./a", watch: ["x"] } });
   } finally {
     db.exec("DELETE FROM settings WHERE key LIKE 'settings.job-off.%'");
   }

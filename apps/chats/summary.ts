@@ -1,6 +1,6 @@
 // Gives each chat a one-line summary ("Redid the Habits page") once it has gone quiet. Runs hourly; chats that grew a lot are summarized again.
 import { claude } from "@ravel/claude.ts";
-import { every } from "@ravel/job.ts";
+import { every, job } from "@ravel/job.ts";
 import { readChat } from "@ravel/chat.ts";
 import type { JobCtx } from "@ravel/types.ts";
 import { queueSweep } from "@app/tags/api.ts";
@@ -16,6 +16,22 @@ const SUMMARY_LENGTH = 90;
 
 export const needsSummary = (row: { summary: string; messages: number; updatedAt: string }, summarizedAt: number, now = Date.now()) =>
   row.messages >= 2 && now - Date.parse(row.updatedAt) > QUIET_MS && (!row.summary || row.messages > summarizedAt);
+
+type Row = { id: string; summary: string; messages: number; updatedAt: string };
+
+/** When the first chat that would be summarized but is still inside the quiet window becomes ready, or null when none waits. */
+export function quietWakeup(rows: Row[], summarizedAt: (id: string) => number, now = Date.now()): number | null {
+  const waits = rows
+    .filter((row) => row.messages >= 2 && (!row.summary || row.messages > summarizedAt(row.id)) && now - Date.parse(row.updatedAt) <= QUIET_MS)
+    .map((row) => Date.parse(row.updatedAt) + QUIET_MS + 1000);
+  return waits.length ? Math.min(...waits) : null;
+}
+
+/** Queues one run for the end of the quiet window; the run is a one-off, so the watch hold doesn't apply, and an already queued one is reused. */
+async function wakeAfterQuiet(at: number) {
+  const queued = (await job.runs("chat-summaries", 20)).some((run) => !run.scheduled && run.state === "queued" && Date.parse(run.run_at) > Date.now());
+  if (!queued) await job.start("chat-summaries", undefined, { at: new Date(at) });
+}
 
 export function transcript(id: string, skip = 0) {
   const lines = readChat(id)
@@ -35,7 +51,10 @@ const updatePrompt = (summary: string, news: string) => `A chat between a site o
 
 export default async function (_ctx: JobCtx) {
   const meta = allMeta();
-  const due = chatRows().filter((row) => needsSummary(row, meta.get(row.id)?.summary_messages ?? 0)).slice(0, MAX_PER_RUN);
+  const rows = chatRows();
+  const wake = quietWakeup(rows, (id) => meta.get(id)?.summary_messages ?? 0);
+  if (wake) await wakeAfterQuiet(wake);
+  const due = rows.filter((row) => needsSummary(row, meta.get(row.id)?.summary_messages ?? 0)).slice(0, MAX_PER_RUN);
   let written = 0;
   for (const row of due) {
     const before = meta.get(row.id)?.summary ?? "";

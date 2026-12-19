@@ -18,6 +18,7 @@ import { snapshot } from "./snapshot.ts";
 import { agoText } from "./text.ts";
 import { alerts, pin, refresh, remove } from "./actions.ts";
 import { tick } from "./checklist.ts";
+import { refreshIfStale } from "./stale.ts";
 
 const REFRESH_JOB = "snow-refresh";
 const busy = async () => (await job.runs(REFRESH_JOB, 3)).some((run) => run.state === "running");
@@ -46,6 +47,7 @@ export default async (ctx: Ctx) => {
   const trips = upcomingTrips();
   const snaps = listResorts().map((resort) => snapshot(resort, Date.now(), trips));
   const newest = Math.max(0, ...snaps.map((snap) => snap.resort.fetched_at));
+  await refreshIfStale(newest);
   return html`${styles(import.meta.resolve("./snow.css"))}
     ${bar({ toolbar: [pageMenu(ctx, "snow-page", undefined, trips[0] ?? null, snaps.map((snap) => snap.resort))] })}
     ${page(html`<div class="sn-wrap ask-item" data-bleed ${live(ctx)}>
@@ -61,6 +63,7 @@ export const Resort = component(async (ctx: Ctx) => {
   const resort = resortBySlug(ctx.params.slug ?? "");
   if (!resort) return html`${styles(import.meta.resolve("./snow.css"))}${page(html`<div class="sn-wrap"><a class="text-sm sn-accent" href="/snow">‹ Snow</a>${emptyCard({ title: "That resort isn't in your list", icon: "snow" })}</div>`)}`;
   const snap = snapshot(resort);
+  await refreshIfStale(resort.fetched_at);
   const status = (await busy()) ? "Updating…" : resort.error ? `Some data didn't load (${resort.error})` : `Updated ${agoText(resort.fetched_at)}`;
   const ios = ctx.client === "ios";
   return html`${styles(import.meta.resolve("./snow.css"))}

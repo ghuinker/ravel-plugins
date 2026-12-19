@@ -1,7 +1,7 @@
 import { app } from "@ravel/app.ts";
 import { enabledJobs } from "@app/settings/api.ts";
 
-export const jobs = { "chat-summaries": "./summary" };
+export const jobs = { "chat-summaries": { path: "./summary", watch: ["chats"] } };
 
 export const plugs = { tags: "./tag-items" };
 

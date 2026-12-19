@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { allMeta, isChatId, saveSummary, setHidden, setPinned } from "./db.ts";
 import { groupOf, heatGrid, heatLevel, whenLabel } from "./format.ts";
 import { analyze, touchedApp } from "./stats.ts";
-import { cleanSummary, needsSummary } from "./summary.ts";
+import { cleanSummary, needsSummary, quietWakeup } from "./summary.ts";
 
 const ID = "01900000-0000-7000-8000-000000000001";
 const ZONE = "America/Denver";
@@ -62,6 +62,16 @@ Deno.test("heat grid is 12 weeks ending today, with levels", () => {
   assert.equal(grid[11][1]?.count, 4);
   assert.equal(grid[11][2], null);
   assert.deepEqual([heatLevel(0, 4), heatLevel(1, 4), heatLevel(4, 4)], [0, 1, 4]);
+});
+
+Deno.test("a chat inside its quiet window gets a wakeup for when the window ends", () => {
+  const now = Date.parse("2026-12-19T12:00:00Z");
+  const row = (id: string, minutesAgo: number, messages = 4, summary = "") => ({ id, summary, messages, updatedAt: new Date(now - minutesAgo * 60_000).toISOString() });
+  const none = () => 0;
+  assert.equal(quietWakeup([row("a", 5), row("b", 15)], none, now), now + 5 * 60_000 + 1000);
+  assert.equal(quietWakeup([row("a", 30)], none, now), null);
+  assert.equal(quietWakeup([row("a", 5, 1)], none, now), null);
+  assert.equal(quietWakeup([row("a", 5, 4, "Did it")], () => 4, now), null);
 });
 
 Deno.test("summaries wait for a quiet chat and are cleaned", () => {

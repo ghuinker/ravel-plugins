@@ -9,7 +9,7 @@ const key = (name: string) => `job-off.${name}`;
 export const jobEnabled = (name: string) => kv.get(key(name)) !== "1";
 
 /** An app's jobs minus the ones switched off, for its `app.ts`: `export const jobs = {...}` and `jobs: enabledJobs(jobs)`. */
-export const enabledJobs = (jobs: Record<string, string>) => Object.fromEntries(Object.entries(jobs).filter(([name]) => jobEnabled(name)));
+export const enabledJobs = <T extends string | { path: string }>(jobs: Record<string, T>) => Object.fromEntries(Object.entries(jobs).filter(([name]) => jobEnabled(name)));
 
 export type JobFile = { name: string; app: string; path: string; description: string };
 
@@ -38,8 +38,8 @@ function readDescription(path: string): string {
 // Each app's app.ts exports all its jobs as `jobs`, switched off or not. Read on call: app.ts files import this kit.
 /** Every job in the space, by name. */
 export async function listJobs(): Promise<JobFile[]> {
-  const found = (await appModules<{ jobs?: Record<string, string> }>("app.ts"))
-    .flatMap(({ app, mod }) => Object.entries(mod.jobs ?? {}).map(([name, file]) => ({ name, app, path: `${dirOf(app)}/${file.replace(/^\.\//, "")}` })));
+  const found = (await appModules<{ jobs?: Record<string, string | { path: string }> }>("app.ts"))
+    .flatMap(({ app, mod }) => Object.entries(mod.jobs ?? {}).map(([name, entry]) => ({ name, app, path: `${dirOf(app)}/${(typeof entry === "string" ? entry : entry.path).replace(/^\.\//, "")}` })));
   return found.sort((a, b) => a.name.localeCompare(b.name)).map((job) => ({ ...job, description: readDescription(job.path) }));
 }
 
