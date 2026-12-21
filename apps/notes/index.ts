@@ -6,7 +6,7 @@ import { job } from "@ravel/job.ts";
 import { clientScript, clientVersion, styles } from "@ravel/client.ts";
 import * as notes from "./db.ts";
 import { listTags, queueSweep, tagLabel, tagsOf, toggleTag } from "@app/tags/api.ts";
-import { composeButtons, editor, leftBar } from "./view.ts";
+import { appMenu, composeButtons, editor, leftBar } from "./view.ts";
 import { bar } from "@ravel/nav.ts";
 import { screen } from "@ravel/ui/base.ts";
 import { richScript, richSignals } from "@ravel/ui/rich_field.ts";
@@ -101,7 +101,7 @@ export default async (ctx: Ctx) => {
   const rerun = `(0, eval)(document.getElementById('notes-view').textContent); $_build = ${clientVersion(CLIENT)}`;
   const restoreView = noteId ? `$open = '${noteId}'` : inApp ? "$open = ''" : "const saved = notesView.savedView($_notes); $view = saved.view; $open = saved.open";
   // The app draws its own title in the native bar; a browser gets a large title that gives way to the open note on a phone.
-  const header = noteId ? bar({}) : inApp ? "" : html`<div class="max-md:pr-14" data-class="{'max-md:hidden': $open}">${largeTitle("Notes")}</div>`;
+  const header = noteId ? bar(inApp ? { toolbar: [appMenu(ctx)] } : {}) : inApp ? "" : html`<div class="max-md:pr-14" data-class="{'max-md:hidden': $open}">${largeTitle("Notes")}</div>`;
   return html`
     ${await clientScript(CLIENT, { id: "notes-view" })}
     ${await richScript()}

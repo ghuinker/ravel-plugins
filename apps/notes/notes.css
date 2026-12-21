@@ -26,5 +26,6 @@
 .notes-doc .rui-rich[data-title][data-long] > div:first-child { font-size: inherit; font-weight: inherit; line-height: inherit; letter-spacing: 0; margin-bottom: 0; }
 .notes-doc .rui-rich[data-empty] > div:first-child::before { font-weight: 600; font-size: 1.75rem; }
 
-/* In the app the date is left out. */
+/* In the app the date is left out, the frame puts the text 16px below the native bar, and the bottom clears the keyboard and its bar. */
 .notes-app .notes-info { display: none; }
+.notes-app { padding: 0 0.25rem calc(7rem + var(--ravel-keyboard, 0px)); }

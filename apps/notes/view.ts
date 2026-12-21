@@ -8,6 +8,7 @@ import { input } from "@ravel/ui/list.ts";
 import { icon } from "@ravel/ui/icons.ts";
 import { menu, type MenuOption } from "@ravel/ui/menu.ts";
 import { fab } from "@ravel/ui/phone.ts";
+import { barMenu } from "@ravel/nav.ts";
 import { richBar, richField } from "@ravel/ui/rich_field.ts";
 import { maxTags, type Tag } from "@app/tags/api.ts";
 
@@ -120,6 +121,24 @@ function moreMenu(ctx: Ctx, tags: Tag[], ownPage: boolean) {
     ])}`;
 }
 
+/** The same actions as the ⋮ menu, in the native bar of a note's own page in the app. */
+export function appMenu(ctx: Ctx) {
+  const act = noteActions(ctx);
+  const trashed = openField("trashed");
+  const live = `!${trashed}`;
+  const list = `${live} && notesView.isChecklist($_notes, $open)`;
+  const long = `${live} && notesView.longFirst($_notes, $open)`;
+  const leave = "; ravel.close()";
+  return barMenu({ label: "Note options", icon: "ellipsis-horizontal" },
+    { label: "Reset checklist", icon: "arrow-uturn-left", show: list, on: `ravel.haptic('success'); notesView.resetChecks($_notes, $open); ${saveNote(ctx)}` },
+    { label: "Add title", icon: "pencil-square", show: long, on: `ravel.haptic('tap'); notesView.addTitle($_notes, $open); setTimeout(() => ravelRich.richFocus('note-text'))` },
+    { label: "Pin / unpin", icon: "bookmark", show: live, on: act.pin },
+    { label: "Delete", icon: "trash", destructive: true, show: live, on: `${act.trash}${leave}` },
+    { label: "Restore", icon: "arrow-uturn-left", show: trashed, on: `${act.restore}${leave}` },
+    { label: "Delete forever", icon: "x-mark", destructive: true, show: trashed, on: `${act.erase}${leave}` },
+  );
+}
+
 /**
  * The open note, like Apple Notes: one text whose first line is the title. Reading it shows only the text and a ⋮ menu; focusing the text (a tap anywhere on the page)
  * brings in the formatting bar (`$rf`), and leaving it takes it away again.
@@ -127,17 +146,18 @@ function moreMenu(ctx: Ctx, tags: Tag[], ownPage: boolean) {
 export function editor(ctx: Ctx, tags: Tag[], ownPage: boolean) {
   const save = saveNote(ctx);
   const trashed = openField("trashed");
+  const appPage = ownPage && ctx.client === "ios"; // the native bar holds the options and the keyboard bar holds Done
   const attrs = `data-attr:data-long="notesView.longFirst($_notes, $open) ? '' : null" data-on:rich-change__debounce.600ms="${save}"`;
   return html`
     <div class="hidden h-64 items-center justify-center ${k.mute} md:flex" data-show="!$open">Select a note</div>
     <div hidden data-effect="const left = notesView.leaving($_notes, $open); left && ${action(ctx, "discard", "{id: left}")}"></div>
     <div class="notes-editor${ownPage ? (ctx.client === "ios" ? " notes-own notes-app" : " notes-own") : ""}" data-class="{'notes-closed': !$open, 'is-editing': $rf, 'tag-open': $tagmenu, 'is-trashed': ${trashed}}">
-      <div class="notes-top">
+      ${appPage ? "" : html`<div class="notes-top">
         ${ownPage ? "" : html`<button type="button" data-on:click="ravel.haptic('tap'); $open = ''" class="notes-back md:hidden" aria-label="Back to notes">${icon("chevronLeft", "", 20)}<span>Notes</span></button>`}
         <div class="flex-1"></div>
         <button type="button" class="notes-done md:hidden" data-show="$rf" style="display: none" data-on:pointerdown="evt.preventDefault()" data-on:click="ravel.haptic('tap'); document.activeElement?.blur()">Done</button>
         <div data-show="$rf || $tagmenu || ${trashed}" style="display: none" data-on:pointerdown="evt.preventDefault()">${moreMenu(ctx, tags, ownPage)}</div>
-      </div>
+      </div>`}
       <div class="notes-info">
         <div class="notes-date ${k.mute}" data-text="notesView.editedAt($_notes, $open)"></div>
         ${tagMenu(ctx, tags)}
