@@ -1,5 +1,5 @@
 // "Ask AI" in any ⋮ menu: opens a new chat tab with a reference to the thing, ready for the owner to say what to do.
-declare const chat: RavelChatClient; // passed in by the panel (apps/ai/index.ts)
+declare const chat: RavelChatClient; // passed in by the panel (@ravel/ui/ai_panel.ts)
 
 const TITLE_MAX = 80;
 

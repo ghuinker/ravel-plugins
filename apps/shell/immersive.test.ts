@@ -17,7 +17,7 @@ Deno.test("the marker's value picks the corner", () => {
   assert.match(group, /body:has\(\[data-immersive\]\) \.top-group \{ top: max\(/);
   assert.match(group, /\[data-immersive\^=bottom\]\) \.top-group \{ top: auto; bottom:/);
   assert.match(group, /\[data-immersive=bottom-left\]\) \.top-group \{ right: auto; left:/);
-  assert.match(read("../ai/place.client.ts"), /querySelector\("\[data-immersive\^=bottom\]"\)/);
+  assert.match(read("@ravel/ui/ai_place.client.ts"), /querySelector\("\[data-immersive\^=bottom\]"\)/);
 });
 
 Deno.test("the back pill is in the web layout and not in the iOS app", async () => {

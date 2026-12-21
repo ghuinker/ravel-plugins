@@ -1,4 +1,5 @@
-import { clientScript, styles } from "@ravel/client.ts";
+import { loaderScript } from "@ravel/ai.ts";
+import { styles } from "@ravel/client.ts";
 import { html } from "@ravel/html.ts";
 import type { Ctx } from "@ravel/types.ts";
 import { screen } from "@ravel/ui/base.ts";
@@ -27,7 +28,7 @@ export default async (ctx: Ctx) => {
   const pad = ctx.client === "ios" ? "pt-2" : "px-4 pt-16 md:px-8 md:pt-10";
   return html`
     ${styles(import.meta.resolve("./home.css"))}
-    ${await clientScript(import.meta.resolve("../ai/loader.client.ts"), {}, { always: true })}
+    ${await loaderScript()}
     ${screen({ kind: "desktop", inline: true, bg: "wash", children: html`<div data-ui="home" class="relative mx-auto flex w-full max-w-[78rem] flex-col gap-6 pb-8 ${pad}">
       ${buttons.length ? html`<div class="h2-today">${buttons}</div>` : ""}
       ${pageHeader({
