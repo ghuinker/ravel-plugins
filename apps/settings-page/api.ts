@@ -1,3 +1,2 @@
-export { readInstructions } from "./instructions-file.ts";
-export { listMemories } from "./memory-files.ts";
+export { listMemories, readInstructions } from "@ravel/ui/settings_page.ts";
 export { settings } from "./settings.ts";
