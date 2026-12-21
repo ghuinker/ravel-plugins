@@ -1,6 +1,6 @@
 // Ski trips from the owner's calendar: events whose title or place names a followed resort (or one of its nicknames, "WP") become trips, and nearby events at the same resort are one trip.
 import { db } from "@ravel/db.ts";
-import { userZone } from "@app/settings/api.ts";
+import { userZone } from "@ravel/settings.ts";
 import { addDays, dateIn, daysApart } from "@ravel/date.ts";
 import { listResorts, type Resort } from "./db.ts";
 

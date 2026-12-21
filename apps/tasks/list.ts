@@ -7,7 +7,7 @@ import { badge } from "@ravel/ui/controls.ts";
 import { sectionLabel } from "@ravel/ui/list.ts";
 import { escapeHtml, renderInline } from "@ravel/ui/rich_markdown.ts";
 import { swipeList, swipeRow, type RowAction } from "@ravel/ui/swipe.ts";
-import { itemHasTag, itemNoTags, matchesTag, type PickedTag, pickTag, toggledTags } from "@ravel/ui/tag_pick.ts";
+import { itemHasTag, itemNoTags, matchesTag, type PickedTag, pickTag, toggledTags } from "../../lib/tag-pick.ts";
 
 /** A task as the page holds it in `$_tasks` (see `toItem` in index.ts). */
 export type TaskItem = {

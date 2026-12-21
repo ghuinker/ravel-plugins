@@ -11,7 +11,7 @@ import type { Ctx } from "@ravel/types.ts";
 import { addTag, deleteTag, getTag, linksIn, listTags, mergeTags, renameTag, setHue, setPinned, isDormant } from "./db.ts";
 import { queueSweep } from "./queue.ts";
 import { tagLabel } from "./tags.ts";
-import { initialValues, saveSetting as save, settingsPanel } from "@app/settings/api.ts";
+import { initialValues, saveSetting as save, settingsPanel } from "@ravel/ui/settings_panel.ts";
 import { settings } from "./settings.ts";
 
 

@@ -6,7 +6,7 @@ import { group, row } from "@ravel/ui/list.ts";
 import { icon } from "@ravel/ui/icons.ts";
 import type { Ctx } from "@ravel/types.ts";
 import { isZone } from "@ravel/date.ts";
-import { currentZone, homeZone, setHomeZone } from "@app/settings/api.ts";
+import { currentZone, homeZone, setHomeZone } from "@ravel/settings.ts";
 import { actionRow, note } from "./ui.ts";
 
 /** "America/Denver" as "Denver", with the zone's current offset, e.g. "Denver (GMT-7)". */

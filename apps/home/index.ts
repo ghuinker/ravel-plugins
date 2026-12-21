@@ -8,7 +8,7 @@ import { askBox } from "./ask.ts";
 import { homeCards } from "./cards.ts";
 import { hello } from "./hello.ts";
 
-/** Home: a RavelUI greeting header with the date, the ask box, and a grid of cards that the installed apps put there (`cards.ts`; the card type and `homeCard` are in `@ravel/ui/home_card.ts`). */
+/** Home: a RavelUI greeting header with the date, the ask box, and a grid of cards that the installed apps put there (`cards.ts`, `api.ts`). */
 export default async (ctx: Ctx) => {
   if (!ctx.owner) return html``;
   const top = hello();
@@ -26,7 +26,6 @@ export default async (ctx: Ctx) => {
   // why: the app's page pane already pads the sides and top, so Home adding its own doubled the space
   const pad = ctx.client === "ios" ? "pt-2" : "px-4 pt-16 md:px-8 md:pt-10";
   return html`
-    ${styles(import.meta.resolve("@ravel/ui/home_card.css"))}
     ${styles(import.meta.resolve("./home.css"))}
     ${await clientScript(import.meta.resolve("../ai/loader.client.ts"), {}, { always: true })}
     ${screen({ kind: "desktop", inline: true, bg: "wash", children: html`<div data-ui="home" class="relative mx-auto flex w-full max-w-[78rem] flex-col gap-6 pb-8 ${pad}">

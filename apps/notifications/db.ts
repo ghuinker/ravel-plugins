@@ -1,5 +1,5 @@
 import { db, ensureColumn, table } from "@ravel/db.ts";
-import { state, userZone } from "@app/settings/api.ts";
+import { state, userZone } from "@ravel/settings.ts";
 import { settings } from "./settings.ts";
 import { decide, type GateState, type Verdict } from "./rules.ts";
 import { type NotificationType, typeById } from "./types.ts";

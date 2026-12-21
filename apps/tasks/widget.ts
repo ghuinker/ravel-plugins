@@ -5,7 +5,7 @@ import { eventsBetween } from "./links.ts";
 import { completeTask, listTodayTasks } from "./db.ts";
 import { ownerToday } from "./today.ts";
 import { addDays, dateIn, dayStart, formatTime } from "@ravel/date.ts";
-import { userZone } from "@app/settings/api.ts";
+import { userZone } from "@ravel/settings.ts";
 
 const ROWS = { small: 3, medium: 4, large: 9 };
 

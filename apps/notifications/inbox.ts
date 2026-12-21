@@ -3,7 +3,7 @@ import { screen } from "@ravel/ui/base.ts";
 import { group, row } from "@ravel/ui/list.ts";
 import { icon } from "@ravel/ui/icons.ts";
 import { largeTitle } from "@ravel/ui/phone.ts";
-import { userZone } from "@app/settings/api.ts";
+import { userZone } from "@ravel/settings.ts";
 import { type LogRow, inbox } from "./db.ts";
 import { logAge } from "./view.ts";
 

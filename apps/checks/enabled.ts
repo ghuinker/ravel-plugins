@@ -1,4 +1,4 @@
-import { state } from "@app/settings/api.ts";
+import { state } from "@ravel/settings.ts";
 
 const store = state(import.meta);
 

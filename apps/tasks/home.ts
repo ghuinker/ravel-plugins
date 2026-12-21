@@ -6,7 +6,7 @@ import { html } from "@ravel/html.ts";
 import { newId } from "@ravel/offline.ts";
 import { ref, slot } from "@ravel/slot.ts";
 import type { Ctx } from "@ravel/types.ts";
-import { CHEV, homeCard, type HomeCard } from "@ravel/ui/home_card.ts";
+import { CHEV, homeCard, type HomeCard } from "@app/home/api.ts";
 import { queueSweep } from "@app/tags/api.ts";
 import { formatDay } from "@ravel/date.ts";
 import { SOON_DAYS, UPCOMING_DAYS, addDays } from "./dates.ts";

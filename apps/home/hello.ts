@@ -1,5 +1,5 @@
 import { hourIn } from "@ravel/date.ts";
-import { userZone } from "@app/settings/api.ts";
+import { userZone } from "@ravel/settings.ts";
 
 const MORNING_END = 12;
 const AFTERNOON_END = 17;

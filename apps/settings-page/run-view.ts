@@ -4,7 +4,7 @@ import type { Ctx } from "@ravel/types.ts";
 import { k } from "@ravel/ui/base.ts";
 import { badge, button } from "@ravel/ui/controls.ts";
 import { renderMarkdown } from "@ravel/ui/rich_markdown.ts";
-import { userZone } from "@app/settings/api.ts";
+import { userZone } from "@ravel/settings.ts";
 
 export const ACTIVE = ["queued", "running"];
 

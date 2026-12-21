@@ -1,5 +1,5 @@
 import type { ThemeDef } from "@ravel/app.ts";
-import { state } from "@app/settings/api.ts";
+import { state } from "@ravel/settings.ts";
 import { modernizeCss, spaceThemeFromVars, transparentCanvas } from "./convert.ts";
 import { appsDir, installedThemes, sceneryFolder, themeSpace } from "./installed.ts";
 import { currentTheme, pickedTheme } from "./site-theme.ts";

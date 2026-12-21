@@ -4,7 +4,7 @@ import { component } from "@ravel/component.ts";
 import { html } from "@ravel/html.ts";
 import { ref, slot } from "@ravel/slot.ts";
 import type { Ctx } from "@ravel/types.ts";
-import { homeCard, type HomeCard } from "@ravel/ui/home_card.ts";
+import { homeCard, type HomeCard } from "@app/home/api.ts";
 import { noteExists, readAboutText, readFacts, readPersonal, setupDone } from "./facts.ts";
 import { has, mark, started, ticked } from "./state.ts";
 import { done, parseAbout, pickSteps, refreshMessage, shouldWelcome, type Step, welcomeMessage } from "./steps.ts";

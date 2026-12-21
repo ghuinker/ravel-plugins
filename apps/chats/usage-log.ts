@@ -1,5 +1,5 @@
 import { dateIn } from "@ravel/date.ts";
-import { userZone } from "@app/settings/api.ts";
+import { userZone } from "@ravel/settings.ts";
 
 // `usage/` sits in the space root, two levels up from apps/chats/.
 const spacePath = (path: string) => new URL(`../../${path}`, import.meta.url);

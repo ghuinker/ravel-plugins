@@ -1,7 +1,7 @@
 import { argText } from "@ravel/action.ts";
 import { job } from "@ravel/job.ts";
 import type { Ctx } from "@ravel/types.ts";
-import { isJobName, jobEnabled, setJobEnabled, userZone } from "@app/settings/api.ts";
+import { isJobName, jobEnabled, setJobEnabled, userZone } from "@ravel/settings.ts";
 import { ACTIVE, type Run } from "./run-view.ts";
 
 const RECENT = 6;

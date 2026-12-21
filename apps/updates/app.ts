@@ -1,5 +1,5 @@
 import { app } from "@ravel/app.ts";
-import { enabledJobs } from "@app/settings/api.ts";
+import { enabledJobs } from "@ravel/settings.ts";
 import type { NotificationSpec } from "@app/notifications/api.ts";
 
 export const jobs = { "plugin-update": "./update" };

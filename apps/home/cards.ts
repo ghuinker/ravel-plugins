@@ -1,5 +1,5 @@
 import { plugModules } from "@ravel/plugs.ts";
-import type { HomeCard } from "@ravel/ui/home_card.ts";
+import type { HomeCard } from "./api.ts";
 
 /** Every card the installed apps put on Home (their `plugs.home` file's `cards`), in page order. A file that fails to import is logged and skipped. */
 export async function homeCards(): Promise<HomeCard[]> {

@@ -1,6 +1,6 @@
 import { styles } from "@ravel/client.ts";
 import { html } from "@ravel/html.ts";
-import { homeCard, type HomeCard } from "@ravel/ui/home_card.ts";
+import { homeCard, type HomeCard } from "@app/home/api.ts";
 import { recentNotes } from "./api.ts";
 
 const TAP = "ravel.haptic('tap')";

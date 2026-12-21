@@ -2,7 +2,7 @@ import { component } from "@ravel/component.ts";
 import { html } from "@ravel/html.ts";
 import { ref, slot } from "@ravel/slot.ts";
 import type { Ctx } from "@ravel/types.ts";
-import { homeCard, type HomeCard } from "@ravel/ui/home_card.ts";
+import { homeCard, type HomeCard } from "@app/home/api.ts";
 import { k } from "@ravel/ui/base.ts";
 import { badge } from "@ravel/ui/controls.ts";
 import { row, group } from "@ravel/ui/list.ts";

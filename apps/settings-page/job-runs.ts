@@ -7,7 +7,7 @@ import { group, row, sectionLabel } from "@ravel/ui/list.ts";
 import { toggle as toggleMark } from "@ravel/ui/controls.ts";
 import { emptyCard } from "@ravel/ui/sections.ts";
 import { actionRow, backTo } from "./ui.ts";
-import { listJobs } from "@app/settings/api.ts";
+import { listJobs } from "@ravel/settings.ts";
 import { ago, jobState, nextText } from "./job-state.ts";
 import { type Run, runView } from "./run-view.ts";
 import { cancel, run, toggle } from "./job-state.ts";

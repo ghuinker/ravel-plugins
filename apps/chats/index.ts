@@ -10,7 +10,7 @@ import { filterMenu, sections, toolbar } from "./list.ts";
 import { k } from "@ravel/ui/base.ts";
 import { preview } from "./preview.ts";
 import { chatRows } from "./stats.ts";
-import { userZone } from "@app/settings/api.ts";
+import { userZone } from "@ravel/settings.ts";
 
 const SIGNALS = "{cq: '', cf: 'all', sel: '', tagrow: ''}";
 

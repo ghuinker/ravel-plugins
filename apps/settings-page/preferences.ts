@@ -1,6 +1,6 @@
 import { html } from "@ravel/html.ts";
 import type { Ctx } from "@ravel/types.ts";
-import { initialValues, saveSetting as save, settingsPanel } from "@app/settings/api.ts";
+import { initialValues, saveSetting as save, settingsPanel } from "@ravel/ui/settings_panel.ts";
 import { preferenceApps } from "./sections.ts";
 
 /** The values of every app that has no section of its own, one group per app. */

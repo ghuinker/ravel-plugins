@@ -1,5 +1,5 @@
 import { db, ensureColumn } from "@ravel/db.ts";
-import { state } from "@app/settings/api.ts";
+import { state } from "@ravel/settings.ts";
 
 const kv = state(import.meta);
 

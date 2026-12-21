@@ -1,6 +1,6 @@
 # tags
 
-The engine behind tags. A tag has a name and color (`hue`). Each task, note, chat or app can carry several, up to `tags.max` (a number setting in the Tags section of `/settings`, default 3). There are no pages here: Tasks, Notes and Chats show chips, a filter and a picker (`tags.ts`, and `@ravel/ui/tag_pick.ts` in the browser), and the Tags section of `/settings` (`pane.ts`, declared in `settings.ts`) renames, recolors, merges, deletes and adds them.
+The engine behind tags. A tag has a name and color (`hue`). Each task, note, chat or app can carry several, up to `tags.max` (a number setting in the Tags section of `/settings`, default 3). There are no pages here: Tasks, Notes and Chats show chips, a filter and a picker (`tags.ts`, and `lib/tag-pick.ts` in the browser), and the Tags section of `/settings` (`pane.ts`, declared in `settings.ts`) renames, recolors, merges, deletes and adds them.
 
 Items are tagged **by Claude, not by hand** (the owner can always tag by hand):
 - `matcher.ts`: Haiku sorts items never looked at before and answers with zero to `tags.max` tags each. The best match attaches when confident and is "suggested" when unsure (the assistant offers those as a `file` offer); a second or third tag attaches only when it is very confident (0.85) and the best one attached; no fit is just "looked at". **Each item is judged once**; any row in `tags_checks` means "looked at", so editing an item never triggers another check. Items with under 4 characters wait. With no tags, nothing is judged.
@@ -26,5 +26,5 @@ Tags are ordered by how alive they are, not by age. `rank.ts` gives each tag a `
 ## For whoever merges updates
 
 - `api.ts` is the contract with notes, tasks, chats, calendar, goals, home and the assistant: keep its names and shapes, or update every caller.
-- Requires `settings` (the `tags.max` setting, `enabledJobs`).
+- Uses `@ravel/settings.ts` (the `tags.max` setting, `enabledJobs`).
 - The `Item`/`Kind` shape is what every `tag-items.ts` plug exports; changing it breaks them.

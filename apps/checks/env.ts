@@ -1,6 +1,6 @@
 import { plugModules } from "@ravel/plugs.ts";
 import { dateIn } from "@ravel/date.ts";
-import { homeZone } from "@app/settings/api.ts";
+import { homeZone } from "@ravel/settings.ts";
 import { allTotals, approvals, stoppedRows } from "./db.ts";
 import type { Env } from "./status.ts";
 import type { ChecksFile, Loaded, LoadedMetric } from "./types.ts";

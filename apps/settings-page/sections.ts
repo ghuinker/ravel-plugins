@@ -1,5 +1,5 @@
 import { ref } from "@ravel/slot.ts";
-import { list, type Settings } from "@app/settings/api.ts";
+import { list, type Settings } from "@ravel/settings.ts";
 
 /** A Settings section in the rail. `slot` is the fragment that draws the pane. */
 export type SettingsSection = { id: string; label: string; icon: string; blurb: string; slot: string; order: number };

@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert";
-import { state } from "@app/settings/api.ts";
+import { state } from "@ravel/settings.ts";
 import { settings } from "./settings.ts";
 import { gate } from "./gate.ts";
 import { recentLog, setTypeEnabled, typeEnabled } from "./db.ts";

@@ -20,7 +20,7 @@ high-priority undated), Upcoming (dates within the next week, `UPCOMING_DAYS`, o
 
 Subtasks are markdown checkboxes in a task's notes. Pasting several lines makes ONE unsorted task (first line the title, the rest its notes, flagged `split_check`). The sort job (`splitPasted` in `triage.ts`) asks Haiku once "one task or a list?": a list becomes a task per line (`splitLines` in `list.ts`; undated ones low priority; lines indented under another become its subtasks), a single task stays as it is. Unreadable answers retry next run. `!` means high.
 
-The task sheet has a Tag row: each tag chip toggles on or off (up to the limit; a full task buzzes), saved by the `setTag` action (`tag`, `on`; `manual`, so the AI never moves it). Shared picking logic is in `@ravel/ui/tag_pick.ts`.
+The task sheet has a Tag row: each tag chip toggles on or off (up to the limit; a full task buzzes), saved by the `setTag` action (`tag`, `on`; `manual`, so the AI never moves it). Shared picking logic is in `lib/tag-pick.ts`.
 
 The list re-renders when any job run changes (`live`), which is how a tag chip added by the sweep appears without a reload.
 

@@ -2,7 +2,7 @@ import { html } from "@ravel/html.ts";
 import { ref, slot } from "@ravel/slot.ts";
 import type { Ctx } from "@ravel/types.ts";
 import { sectionLabel } from "@ravel/ui/list.ts";
-import { initialValues, saveSetting as save, settingsPanel } from "@app/settings/api.ts";
+import { initialValues, saveSetting as save, settingsPanel } from "@ravel/ui/settings_panel.ts";
 import { currentTheme, themeLabel } from "./site-theme.ts";
 import { themeDials } from "./theme-dials.ts";
 import { settings } from "./settings.ts";

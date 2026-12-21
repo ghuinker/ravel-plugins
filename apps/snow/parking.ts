@@ -1,6 +1,6 @@
 // Getting there: where to park at each resort (with a pin on the map where its spot is known), the road or pass to check, and the owner's baseline outfit.
 import { db } from "@ravel/db.ts";
-import { state } from "@app/settings/api.ts";
+import { state } from "@ravel/settings.ts";
 import "./db.ts";
 
 const kv = state(import.meta);

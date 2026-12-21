@@ -1,5 +1,5 @@
 import { ref } from "@ravel/slot.ts";
-import { define } from "@app/settings/api.ts";
+import { define } from "@ravel/settings.ts";
 
 export const settings = define(import.meta, {
   label: "Appearance",

@@ -1,4 +1,4 @@
-import { state } from "@app/settings/api.ts";
+import { state } from "@ravel/settings.ts";
 import { lookedTheme, dialValues } from "./picks.ts";
 import { installedThemes, themeFolder } from "./installed.ts";
 

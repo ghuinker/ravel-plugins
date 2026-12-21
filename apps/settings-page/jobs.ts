@@ -8,7 +8,7 @@ import { sectionLabel } from "@ravel/ui/list.ts";
 import { swipeList, swipeRow } from "@ravel/ui/swipe.ts";
 import { toggle as toggleMark } from "@ravel/ui/controls.ts";
 import { emptyCard } from "@ravel/ui/sections.ts";
-import { listJobs } from "@app/settings/api.ts";
+import { listJobs } from "@ravel/settings.ts";
 import { ago, type JobState, jobState, nextText, soon } from "./job-state.ts";
 import { cancel, run, toggle } from "./job-state.ts";
 

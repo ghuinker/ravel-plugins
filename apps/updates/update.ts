@@ -1,7 +1,7 @@
 // Nightly: brings every installed app and lib file up to date with its repo, merging in the space's own edits.
 import { claude } from "@ravel/claude.ts";
 import type { JobCtx } from "@ravel/types.ts";
-import { homeZone } from "@app/settings/api.ts";
+import { homeZone } from "@ravel/settings.ts";
 import { send } from "@app/notifications/api.ts";
 import { commitPaths, denoTest } from "./git.ts";
 import { nextRun } from "./schedule.ts";
