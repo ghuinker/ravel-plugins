@@ -2,8 +2,9 @@
 // theirs = the file at the repo's new head.
 import { type Git, must } from "./git.ts";
 import type { Item } from "./installed.ts";
+import { type Renames, specifierRewriter } from "./renames.ts";
 
-export type Change = { status: "A" | "M" | "D"; path: string };
+export type Change = { status: "A" | "M" | "D"; path: string; basePath?: string };
 export type Snapshot = Map<string, string | null>;
 export type Merged = {
   status: "clean" | "conflict" | "noop";
@@ -44,6 +45,40 @@ export async function changedPaths(
     const [status, path] = line.split("\t");
     return { status: status as Change["status"], path };
   });
+}
+
+type MovedFrom = { prefix: string; rewrite: (text: string) => string };
+
+/** Set when the repo renamed this app after the recorded commit: the base side lives under the old folder and names it in its imports. */
+async function movedFrom(run: Git, cwd: string, one: Item, renames: Renames): Promise<MovedFrom | null> {
+  if (one.kind !== "app") return null;
+  const has = async (prefix: string) => (await run(cwd, ["ls-tree", "-r", "--name-only", one.entry.base, "--", prefix])).out.trim() !== "";
+  for (const [old, rename] of Object.entries(renames)) {
+    if (rename.to !== one.name || !(await has(`apps/${old}/`)) || await has(one.prefix)) continue;
+    return { prefix: `apps/${old}/`, rewrite: specifierRewriter(old, rename.to) };
+  }
+  return null;
+}
+
+/** The files of a renamed app that differ between its old folder at the base commit and its new folder at head, matched by name inside the folder. */
+async function changedAcrossRename(run: Git, cwd: string, one: Item, head: string, from: MovedFrom): Promise<Change[]> {
+  const list = async (sha: string, prefix: string) =>
+    (await must(run, cwd, ["ls-tree", "-r", "--name-only", sha, "--", prefix])).split("\n").filter(Boolean);
+  const before = new Set((await list(one.entry.base, from.prefix)).map((path) => path.slice(from.prefix.length)));
+  const after = new Set((await list(head, one.prefix)).map((path) => path.slice(one.prefix.length)));
+  const changes: Change[] = [];
+  for (const name of [...new Set([...before, ...after])].sort()) {
+    const basePath = `${from.prefix}${name}`;
+    const path = `${one.prefix}${name}`;
+    if (!after.has(name)) changes.push({ status: "D", path, basePath });
+    else if (!before.has(name)) changes.push({ status: "A", path });
+    else {
+      const old = await must(run, cwd, ["show", `${one.entry.base}:${basePath}`]);
+      const now = await must(run, cwd, ["show", `${head}:${path}`]);
+      if ((name.endsWith(".ts") ? from.rewrite(old) : old) !== now) changes.push({ status: "M", path, basePath });
+    }
+  }
+  return changes;
 }
 
 /** Puts every file of a snapshot back as it was; a file that did not exist is deleted. */
@@ -104,6 +139,7 @@ export async function mergeEntry(
   one: Item,
   head: string,
   run: Git,
+  renames: Renames = {},
 ): Promise<Merged> {
   const cwd = `${root}/${clone}`;
   const local = (path: string) =>
@@ -126,10 +162,12 @@ export async function mergeEntry(
     });
     Deno.writeTextFileSync(`${root}/${path}`, text);
   };
-  const apply = async ({ status, path: repoPath }: Change) => {
+  const from = await movedFrom(run, cwd, one, renames);
+  const apply = async ({ status, path: repoPath, basePath }: Change) => {
     const path = local(repoPath);
     const ours = readText(`${root}/${path}`);
-    const base = status === "A" ? "" : await show(one.entry.base, repoPath);
+    const old = status === "A" ? "" : await show(one.entry.base, basePath ?? repoPath);
+    const base = from && repoPath.endsWith(".ts") ? from.rewrite(old) : old;
     if (status === "D") {
       if (ours === base) write(repoPath, null);
       return;
@@ -146,15 +184,10 @@ export async function mergeEntry(
     if (merged.conflict) result.conflicts.push(path);
   };
   try {
-    for (
-      const change of await changedPaths(
-        run,
-        cwd,
-        one.entry.base,
-        head,
-        one.prefix,
-      )
-    ) await apply(change);
+    const changes = from
+      ? await changedAcrossRename(run, cwd, one, head, from)
+      : await changedPaths(run, cwd, one.entry.base, head, one.prefix);
+    for (const change of changes) await apply(change);
   } catch (error) {
     restore(root, result.snapshot);
     throw error;

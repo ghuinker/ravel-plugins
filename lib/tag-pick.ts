@@ -1,4 +1,4 @@
-// Picking tags on an item in the browser (Todo, Notes, Chats). An item carries `tags`: a list of `{id, label}`.
+// Picking tags on an item in the browser (Tasks, Notes, Chats). An item carries `tags`: a list of `{id, label}`.
 // The server has the last word on the limit; this only keeps the screen honest while the save is on its way.
 
 export type PickedTag = { id: number; label: string };

@@ -16,7 +16,7 @@ Every other app here assumes these are installed:
 ## Apps
 
 - `home`: greeting, date and ask box over a grid of cards other apps add (`home` plug).
-- `todo`: tasks with tags, swipe rows and quick add.
+- `tasks`: tasks with tags, swipe rows and quick add.
 - `notes`: notes with rich text and tags.
 - `chats`: the `/chats` page, past chats and usage.
 - `notifications`: notification types, the gate, quiet hours and the inbox (`/notifications`, also in the account menu).

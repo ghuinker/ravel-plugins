@@ -27,10 +27,11 @@ can be switched off.
   unless the space has a different one (a conflict); a file deleted upstream
   goes only when the space's copy is unchanged; a file the owner deleted stays
   deleted.
+- `renames.ts` and `renames.json` (repo root): an app the repo renamed is listed as `{ "todo": { "to": "tasks", "words": { "todoHook": "taskHook" } } }`. Before merging, `updateSpace` moves the space's `apps/<old>` folder to `apps/<new>`, renames its `installed.json` key (keeping `base`, `repo` and `diverged`), and rewrites the module specifiers `@app/<old>/`, `/apps/<old>/` and `../<old>/` in every .ts file of the apps, `lib/` and the root `app.ts`; `words` are exported identifiers the app renamed (`addTodo` to `addTask`); they are rewritten, whole words only, in every .ts file outside the moved folder, since the moved folder takes the new names from the merge. `merge.ts` then compares the base commit's old folder (its imports rewritten the same way) with the new folder at head. It leaves a space alone when the new folder already exists.
 - `installed.ts`: the `installed.json` shapes, `sources()` and `shouldTry()`.
   `git.ts`: the command runner, `denoTest` (`deno test -P apps/<name>`, or
   `lib/<stem>.test.ts`, without the live site's `RAVEL_` variables, so tests get
   a throwaway database; no tests passes) and `commitPaths`.
 - Tests: `merge.test.ts` and `schedule.test.ts` run under `deno test -P apps`;
-  `merge.git.test.ts`, `merge.repo.test.ts` and `git.test.ts` run git or deno and
+  `merge.git.test.ts`, `merge.rename.test.ts`, `merge.repo.test.ts` and `git.test.ts` run git or deno and
   need `deno test -A apps/updates`.

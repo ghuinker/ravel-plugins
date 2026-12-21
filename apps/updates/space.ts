@@ -13,6 +13,8 @@ import {
   writeInstalled,
 } from "./installed.ts";
 import { hasMarkers, mergeEntry, restore } from "./merge.ts";
+import { readRenames, type Renames, renameApp } from "./renames.ts";
+import { exists } from "./fsutil.ts";
 
 export type Report = {
   updated: { label: string; repo: string; head: string }[];
@@ -29,15 +31,6 @@ export type Deps = {
   commit(paths: string[], message: string): Promise<void>;
   progress?(message: string): void;
   git?: Git;
-};
-
-const exists = (path: string) => {
-  try {
-    Deno.statSync(path);
-    return true;
-  } catch {
-    return false;
-  }
 };
 
 /** Clones the repo or brings its clone to the repo's current HEAD (the clone is a cache, so it is reset), and returns that commit. */
@@ -76,6 +69,7 @@ async function updateOne(
   run: Git,
   report: Report,
   save: () => void,
+  renames: Renames,
 ) {
   const cwd = `${root}/${source.clone}`;
   const fail = (reason: string) => {
@@ -95,7 +89,7 @@ async function updateOne(
       return fail(`review: ${verdict.replace(/^UNSAFE:?\s*/, "") || "unsafe"}`);
     }
   }
-  const merged = await mergeEntry(root, source.clone, one, head, run);
+  const merged = await mergeEntry(root, source.clone, one, head, run, renames);
   const undo = (reason: string) => {
     restore(root, merged.snapshot);
     fail(reason);
@@ -187,13 +181,31 @@ async function addNewLib(
   }
 }
 
+/** Moves each installed app the repo has renamed (renames.json) to its new name, so the merge that follows compares like with like. */
+async function applyRenames(root: string, source: Source, installed: Installed, renames: Renames, deps: Deps, report: Report) {
+  for (const [from, rename] of Object.entries(renames)) {
+    const entry = installed.apps[from];
+    if (!entry || installed.apps[rename.to] || (entry.repo ?? installed.repo) !== source.repo) continue;
+    try {
+      const touched = renameApp(root, from, rename);
+      if (!touched) continue;
+      installed.apps[rename.to] = entry;
+      delete installed.apps[from];
+      writeInstalled(root, installed);
+      await deps.commit([...touched, INSTALLED], `Rename ${from} to ${rename.to}`);
+    } catch (error) {
+      report.failed.push({ label: from, reason: (error as Error).message });
+    }
+  }
+}
+
 /** Updates every installed entry whose repo has moved. Each entry that fails is restored and marked `diverged` until the repo moves again. */
 export async function updateSpace(root: string, deps: Deps): Promise<Report> {
   const run = deps.git ?? git;
   const report: Report = { updated: [], failed: [], restart: false };
   const installed = readInstalled(root);
   if (!installed) return report;
-  for (const source of sources(installed)) {
+  for (let source of sources(installed)) {
     let head: string;
     try {
       head = await fetchHead(run, root, source);
@@ -204,6 +216,9 @@ export async function updateSpace(root: string, deps: Deps): Promise<Report> {
       });
       continue;
     }
+    const renames = readRenames(`${root}/${source.clone}`);
+    await applyRenames(root, source, installed, renames, deps, report);
+    source = sources(installed).find((one) => one.repo === source.repo) ?? source;
     await addNewLib(root, source, head, installed, deps, run, report);
     for (const one of source.items) {
       if (!exists(`${root}/${one.path}`) || !shouldTry(one.entry, head)) {
@@ -220,6 +235,7 @@ export async function updateSpace(root: string, deps: Deps): Promise<Report> {
           run,
           report,
           () => writeInstalled(root, installed),
+          renames,
         );
       } catch (error) {
         one.entry.diverged = { head, reason: (error as Error).message };

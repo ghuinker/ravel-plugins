@@ -10,7 +10,7 @@ const TASKS_NAMED = 2;
 export function tagLines(now = Date.now()): string[] {
   const items = allItems();
   const lines = listTags().map((tag) => {
-    const tasks = linksIn(tag.id).flatMap((link) => link.kind === "todo" ? items.get(`todo:${link.item_id}`) ?? [] : []);
+    const tasks = linksIn(tag.id).flatMap((link) => link.kind === "task" ? items.get(`task:${link.item_id}`) ?? [] : []);
     const open = tasks.filter((task) => !task.done);
     const touched = Math.max(tag.created_at, ...tasks.map((task) => task.at));
     const quietDays = Math.floor((now - touched) / DAY_MS);

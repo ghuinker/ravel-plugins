@@ -17,7 +17,7 @@ export { cancel, run, toggle } from "./job-state.ts";
 // What each job is for, so 20-odd rows read as a few short lists. A job not listed lands in Other.
 const GROUPS: [string, string[]][] = [
   ["Sync", ["sync-calendar", "sync-workouts", "since-sync", "git-sync"]],
-  ["Sorting and tags", ["tag-sweep", "tag-suggest", "tag-rank", "todo-sort", "planit-sort"]],
+  ["Sorting and tags", ["tag-sweep", "tag-suggest", "tag-rank", "tasks-sort", "planit-sort"]],
   ["Planit", ["planit-discover", "planit-help", "planit-explore"]],
   ["Reminders", ["planit-nudge", "habits-nudge"]],
   ["Assistant and chats", ["assistant-brief", "patterns-learn", "memory-change", "daily-picks", "since-sort", "chat-summaries"]],

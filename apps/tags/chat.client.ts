@@ -6,7 +6,7 @@ const TITLE_MAX = 80;
 const WHERE: Record<string, string> = {
   chat: "file chats/<id>.jsonl; the chats_meta table holds pin, hidden and summary",
   chats: "apps/chats",
-  todo: "table todo",
+  task: "table tasks",
   note: "table notes",
   tag: "table tags (items are in tags_items)",
   app: "apps folder",

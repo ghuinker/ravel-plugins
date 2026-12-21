@@ -18,8 +18,8 @@ Deno.test("the cards that apps plug in come in page order, one per id", async ()
 });
 
 Deno.test("a card has a title that links, a count and its body", () => {
-  const html = homeCard(2, "Tasks", "body", { href: "/todo", count: "3 open" }).value;
-  assert.match(html, /<a href="\/todo"[^>]*>Tasks<\/a>/);
+  const html = homeCard(2, "Tasks", "body", { href: "/tasks", count: "3 open" }).value;
+  assert.match(html, /<a href="\/tasks"[^>]*>Tasks<\/a>/);
   assert.match(html, /3 open/);
   assert.match(html, /--i:2/);
 });

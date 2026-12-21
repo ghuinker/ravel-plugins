@@ -8,9 +8,9 @@ import { logNotification } from "./db.ts";
 Deno.test("a blocked notification still lands unread in the inbox until marked read", async () => {
   settings.set("on", false);
   const before = unreadCount();
-  assertEquals(await gate({ title: "Quiet one", body: "Details", path: "/todo", thread: "reminder" }), null);
+  assertEquals(await gate({ title: "Quiet one", body: "Details", path: "/tasks", thread: "reminder" }), null);
   const [row] = inbox(1);
-  assertEquals([row.title, row.body, row.path, row.sent, row.read_at], ["Quiet one", "Details", "/todo", 0, null]);
+  assertEquals([row.title, row.body, row.path, row.sent, row.read_at], ["Quiet one", "Details", "/tasks", 0, null]);
   assertEquals(unreadCount(), before + 1);
   markRead([row.id]);
   assertEquals(unreadCount(), before);
