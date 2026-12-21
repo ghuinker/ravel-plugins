@@ -6,8 +6,7 @@ import { homeCard, type HomeCard } from "@app/home/api.ts";
 import { k } from "@ravel/ui/base.ts";
 import { badge } from "@ravel/ui/controls.ts";
 import { row, group } from "@ravel/ui/list.ts";
-import { nameOf, needsOwner, statusOf } from "./catalog.ts";
-import { listSecrets } from "./facts.ts";
+import { listSecrets, nameOf, needsOwner, statusOf } from "@ravel/connections.ts";
 
 /** Draws only while a connection needs the owner: a key waiting to be filled in, one to enter again, or one whose last use failed. */
 export const NeedsYou = component(async (ctx: Ctx) => {
