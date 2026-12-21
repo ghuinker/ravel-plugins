@@ -1,6 +1,5 @@
 import { app } from "@ravel/app.ts";
-import { migrateTheme } from "./migrate.ts";
-import { writeTheme } from "./write.ts";
+import { writeTheme } from "@ravel/theme.ts";
 
 export const plugs = {
   settings: "./settings",
@@ -11,7 +10,6 @@ export const plugs = {
 // Only the worker and job processes set RAVEL_SITE; a test process has an empty db and would overwrite theme/ with the defaults.
 if (Deno.env.get("RAVEL_SITE")) {
   try {
-    await migrateTheme();
     writeTheme();
   } catch (error) {
     console.error("theme/ not written:", error);

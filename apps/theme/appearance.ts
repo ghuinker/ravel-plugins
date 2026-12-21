@@ -1,20 +1,10 @@
-import { html } from "@ravel/html.ts";
-import { ref, slot } from "@ravel/slot.ts";
+import { ref } from "@ravel/slot.ts";
 import type { Ctx } from "@ravel/types.ts";
-import { sectionLabel } from "@ravel/ui/list.ts";
-import { initialValues, saveSetting as save, settingsPanel } from "@ravel/ui/settings_panel.ts";
-import { currentTheme, themeLabel } from "./site-theme.ts";
-import { themeDials } from "./theme-dials.ts";
+import { appearancePane, saveSetting } from "@ravel/ui/theme_appearance.ts";
 import { settings } from "./settings.ts";
 
-export default (ctx: Ctx) => html`
-  <div data-signals="${JSON.stringify(initialValues(settings))}" class="flex flex-col gap-4">
-    ${slot(ref(import.meta, "./picker"), {}, { skeleton: html`<div class="h-40"></div>` })}
-    ${themeDials(currentTheme()).length ? html`<div>
-      ${sectionLabel(`${themeLabel(currentTheme())} look`)}
-      ${slot(ref(import.meta, "./dials"), {}, { skeleton: html`<div class="h-40"></div>` })}
-    </div>` : ""}
-    ${settingsPanel(ctx, settings, "Schedule")}
-  </div>`;
+const slots = { picker: ref(import.meta, "./picker"), dials: ref(import.meta, "./dials") };
 
-export const actions = { save };
+export default (ctx: Ctx) => appearancePane(ctx, settings, slots);
+
+export const actions = { save: saveSetting };
