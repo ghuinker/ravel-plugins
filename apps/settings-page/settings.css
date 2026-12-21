@@ -3,6 +3,8 @@
 /* On a phone /settings is the list of sections with nothing selected, and a section page is only its pane. */
 .settings-page [data-ravel-bar] { gap: 0; }
 .settings-pane header.space-y-1 { margin-bottom: .75rem; }
+/* The rail sits beside the pane from md up, so the shell's Back pill has nothing to go back to. */
+@media (min-width: 768px) { body:has([data-back-to="/settings"]) #back-pill { display: none; } }
 @media (max-width: 767px) {
   .settings-page:not(:has([data-settings-home])) > header { display: none; }
   .settings-page:has([data-settings-home]) .settings-pane { display: none; }
