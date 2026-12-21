@@ -3,7 +3,8 @@ import { clientScript, styles } from "@ravel/client.ts";
 import { component } from "@ravel/component.ts";
 import { html } from "@ravel/html.ts";
 import { ref, slot } from "@ravel/slot.ts";
-import type { Ctx } from "@ravel/types.ts";
+import { people } from "@ravel/people.ts";
+import type { Ctx, Person } from "@ravel/types.ts";
 import { homeCard, type HomeCard } from "@app/home/api.ts";
 import { noteExists, readAboutText, readFacts, readPersonal, setupDone } from "./facts.ts";
 import { has, mark, started, ticked } from "./state.ts";
@@ -17,15 +18,18 @@ const OPEN = (ctx: Ctx, text: string) =>
 
 const INVITE = `el.disabled = true; fetch('/_team/invites', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).then((r) => r.json()).then((j) => { const out = document.getElementById('st-invite'); out.textContent = j.url || j.message || 'Could not make a link.'; out.hidden = false; el.disabled = false })`;
 
-const memberOf = (ctx: Ctx) => ctx.member ?? null;
-const teamSite = (ctx: Ctx) => (ctx.member?.sites.find((site) => site.current)?.seats ?? 0) > 1;
+const memberOf = (ctx: Ctx) => (ctx.person?.member ? ctx.person : null);
+/** A team site has more than one member; a site with one person (or no people list) is solo. */
+export async function teamSite(list: () => Promise<Pick<Person, "member">[]> = people.list): Promise<boolean> {
+  return (await list().catch(() => [])).filter((person) => person.member).length > 1;
+}
 
 /** What the card shows this member: the steps and what the site says about them. */
-async function cardOf(ctx: Ctx, member: NonNullable<Ctx["member"]>) {
+async function cardOf(ctx: Ctx, member: Person) {
   const about = parseAbout(readAboutText());
   const facts = await readFacts();
   const personal = readPersonal(member.id);
-  const steps = pickSteps(about, { name: member.name, email: member.email, team: teamSite(ctx), owner: member.role === "owner" }, facts.stems, personal);
+  const steps = pickSteps(about, { name: member.name, email: member.email, team: await teamSite(), owner: member.admin }, facts.stems, personal);
   return { about, facts, steps, personal };
 }
 
@@ -63,7 +67,7 @@ export const StartCard = component(async (ctx: Ctx) => {
   const finished = personal?.round === 1 && steps.every((step, n) => !step.personal || marks[n]);
   const last = steps.findLastIndex((step) => step.personal);
   const rows = steps.flatMap((step, n) => [row(ctx, step, marks[n], begun.has(step.id)), ...(finished && n === last ? [refreshRow(ctx)] : [])]);
-  const welcome = shouldWelcome({ member: true, team: teamSite(ctx), setupDone: setupDone(), hasNote: noteExists(member.id), welcomed: has(member.id, "welcomed") });
+  const welcome = shouldWelcome({ member: true, team: await teamSite(), setupDone: setupDone(), hasNote: noteExists(member.id), welcomed: has(member.id, "welcomed") });
   const kick = welcome ? html`<div hidden data-init="${action(ctx, "welcomed")}; $chatOpen = true; startWelcome.run(${JSON.stringify(welcomeMessage(member.name, member.id))}, ${ctx.client === "ios" ? "ravelChat.ask('')" : "ravelChat.newTab()"})"></div>` : "";
   const body = html`<ol class="st-list">${rows}</ol>
     <button type="button" class="st-dismiss" data-on:click="${TAP}; ${action(ctx, "dismiss")}">Hide this card</button>${kick}`;
@@ -73,24 +77,28 @@ export const StartCard = component(async (ctx: Ctx) => {
 /** A step the member ticks off by hand; only a step on their card counts. */
 export async function tick(ctx: Ctx) {
   const step = argText(ctx, "step");
-  if (!ctx.member || !STEP_ID.test(step)) return;
-  if ((await cardOf(ctx, ctx.member)).steps.some((shown) => shown.id === step)) mark(ctx.member.id, `done:${step}`, ctx.at);
+  const member = memberOf(ctx);
+  if (!member || !STEP_ID.test(step)) return;
+  if ((await cardOf(ctx, member)).steps.some((shown) => shown.id === step)) mark(member.id, `done:${step}`, ctx.at);
 }
 
 /** A personal step the member opened. */
 export async function start(ctx: Ctx) {
   const step = argText(ctx, "step");
-  if (!ctx.member || !STEP_ID.test(step)) return;
-  if ((await cardOf(ctx, ctx.member)).steps.some((shown) => shown.personal && shown.id === step)) mark(ctx.member.id, `started:${step}`, ctx.at);
+  const member = memberOf(ctx);
+  if (!member || !STEP_ID.test(step)) return;
+  if ((await cardOf(ctx, member)).steps.some((shown) => shown.personal && shown.id === step)) mark(member.id, `started:${step}`, ctx.at);
 }
 
 export function dismiss(ctx: Ctx) {
-  if (ctx.member) mark(ctx.member.id, "dismissed", ctx.at);
+  const member = memberOf(ctx);
+  if (member) mark(member.id, "dismissed", ctx.at);
 }
 
 /** Written before the welcome chat opens, so a second tab sends nothing. */
 export function welcomed(ctx: Ctx) {
-  if (ctx.member) mark(ctx.member.id, "welcomed", ctx.at);
+  const member = memberOf(ctx);
+  if (member) mark(member.id, "welcomed", ctx.at);
 }
 
 export const actions = { tick, start, dismiss, welcomed };

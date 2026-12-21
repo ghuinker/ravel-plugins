@@ -1,5 +1,7 @@
 # ravel-plugins
 
+Archived. Ravel no longer installs or updates from this repo: the base apps are SDK pieces with thin owned folders, and new sites get their copies from Ravel's setup. What is here stays as copy-once examples.
+
 Apps for a Ravel space, laid out like one: copy `apps/<name>/` into a space's `apps/` and the `lib/` files it
 imports into its `lib/`. Imports (`@app/...`, `../../lib/...`) work unchanged.
 
@@ -20,7 +22,6 @@ Every other app here assumes these are installed:
 - `notes`: notes with rich text and tags.
 - `chats`: the `/chats` page, past chats and usage.
 - `notifications`: thin folder over the SDK's notification types, gate, quiet hours and inbox (`/notifications`, also in the account menu).
-- `updates`: the nightly `plugin-update` job that merges upstream changes into the installed apps and lib files.
 - `settings-page`: the `/settings` hub.
 - `connections`: the `/connections` page and the Connections section of `/settings`: services, saved logins, email and Claude's tools the site is connected to (no secret values shown), plus tiles to connect something new.
 - `gallery`: `/gallery`, "What Ravel can do": examples grouped by what people do, each with a picture and a button that opens a new chat with the sentence that asks for it.
@@ -31,15 +32,3 @@ Every other app here assumes these are installed:
 ## lib
 
 Empty: plugs, dates and time zones, tag picking and the Home card helpers are in the SDK (`@ravel/plugs.ts`, `@ravel/date.ts`, `@ravel/ui/tag_pick.ts`, `@ravel/ui/home_card.ts`).
-
-## Updates
-
-A space that installed an app or lib file from a repo records the commit it came from (`base`) in `plugins/installed.json`. The `updates` app's job `plugin-update` runs nightly at 3:00 in the owner's home zone and, for every recorded entry:
-
-- merges what changed upstream since `base` into the space's copy, file by file, with `git merge-file` (base and new version come from the clone with `git show`), so the owner's own edits stay. A file added upstream arrives unless the space has a different one there; a file deleted upstream goes only when the space's copy is unchanged;
-- asks Claude to resolve conflict markers when the merge leaves any, then runs the app's tests (`lib/<name>.test.ts` for a lib file) and commits the touched files in the space's git repo;
-- on a conflict it cannot resolve or a failing test, restores the files and records `diverged: { head, reason }` on the entry. It tries again only after the repo moves past `head`;
-- copies in lib files that are new upstream, and says a restart is needed when a lib file changed;
-- sends one notification listing what updated and what could not.
-
-Each entry may carry its own `repo`, so apps from other repos update the same way; without one it uses the top-level `repo`. Before merging an entry from any repo other than `ghuinker/ravel-plugins`, Claude reviews the upstream diff with no tools and a verdict other than SAFE marks the entry diverged. Apps new upstream are not installed, and apps the owner deleted are skipped.

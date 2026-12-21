@@ -6,7 +6,7 @@ import type { Facts } from "./steps.ts";
 const site = () => (Deno.env.get("RAVEL_SITE") ?? Deno.cwd()).replace(/\/+$/, "");
 const ID = /^[A-Za-z0-9-]{8,64}$/;
 
-const BASE = new Set(["settings", "theme", "tags", "ai", "shell", "tasks", "notes", "chats", "notifications", "updates", "settings-page", "home", "start", "gallery", "setup"]);
+const BASE = new Set(["settings", "theme", "tags", "ai", "shell", "tasks", "notes", "chats", "notifications", "settings-page", "home", "start", "gallery", "setup"]);
 
 const read = (path: string) => {
   try {
