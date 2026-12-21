@@ -1,6 +1,0 @@
-/* The Back button, top left; beside the sidebar on a computer. */
-#back-pill { position: fixed; top: 1rem; left: 1rem; z-index: 30; display: flex; align-items: center; gap: .15rem; height: 3.25rem; padding: 0 1.1rem 0 .75rem; border-radius: var(--ui-pill-r, 9999px); background: var(--ui-card); color: var(--ui-ink); box-shadow: 0 0 0 1px var(--ui-line), 0 1px 4px rgba(var(--ui-shadow), .08); font-size: .9rem; font-weight: 600; text-decoration: none; transition: scale .15s, opacity .2s; }
-#back-pill[hidden] { display: none; }
-#back-pill:active { scale: .95; }
-@media (min-width: 768px) { body:has([data-page-pane][data-tab-style=sidebar]) #back-pill { left: calc(var(--shell-w, 220px) + 1rem); } }
-@media (max-width: 767px) { body:has(#back-pill:not([hidden])) [data-page-pane] { padding-top: 4.5rem; } }
