@@ -4,7 +4,7 @@ import { html } from "@ravel/html.ts";
 import type { Ctx } from "@ravel/types.ts";
 import { menu } from "@ravel/ui/menu.ts";
 import { emptyCard, linkRow, rowGroup, sect } from "./ui.ts";
-import { addDays } from "../../lib/time.ts";
+import { addDays } from "@ravel/date.ts";
 import { inches } from "./charts.ts";
 import { skiHistory, type SkiDay, type SkiHistory } from "./garmin.ts";
 import type { Resort } from "./db.ts";

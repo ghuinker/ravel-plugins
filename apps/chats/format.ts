@@ -1,4 +1,4 @@
-import { addDays, dateIn, formatTime } from "../../lib/time.ts";
+import { addDays, dateIn, formatTime } from "@ravel/date.ts";
 
 const DAY_MS = 86_400_000;
 const WEEK_DAYS = 7;

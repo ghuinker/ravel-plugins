@@ -1,4 +1,4 @@
-import { addDays } from "../../lib/time.ts";
+import { addDays } from "@ravel/date.ts";
 import { inLoad } from "./load.ts";
 import { covers, finishedMonths, mergeSpans, rangeText, type Span } from "./dates.ts";
 import { fmt, messageOf, plural } from "./format.ts";

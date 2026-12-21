@@ -1,4 +1,4 @@
-import { addDays } from "../../lib/time.ts";
+import { addDays } from "@ravel/date.ts";
 
 export type Span = { from: string; to: string };
 

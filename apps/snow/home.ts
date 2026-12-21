@@ -2,7 +2,7 @@ import { html } from "@ravel/html.ts";
 import { component } from "@ravel/component.ts";
 import { ref, slot } from "@ravel/slot.ts";
 import type { Ctx } from "@ravel/types.ts";
-import { homeCard, type HomeCard } from "@app/home/api.ts";
+import { homeCard, type HomeCard } from "@ravel/ui/home_card.ts";
 import { listResorts } from "./db.ts";
 import { inches } from "./charts.ts";
 import { countdown, score } from "./overview.ts";

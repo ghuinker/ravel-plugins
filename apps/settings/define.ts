@@ -1,5 +1,5 @@
 import { appFolder, db, table } from "@ravel/db.ts";
-import { plugModules } from "../../lib/plugs.ts";
+import { plugModules } from "@ravel/plugs.ts";
 
 const TABLE = table(import.meta, "", "key TEXT PRIMARY KEY, value TEXT NOT NULL");
 

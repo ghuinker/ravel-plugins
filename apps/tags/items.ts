@@ -1,7 +1,7 @@
 // What a tag can go on. An app makes its things taggable by adding `tags: "./tag-items"` to the `plugs` in its `app.ts`: a
 // file exporting `tagKinds`, each kind's name, label and how to list its items. Tags never imports those apps. Two apps may
 // give the same kind; their items are listed together.
-import { plugModules } from "../../lib/plugs.ts";
+import { plugModules } from "@ravel/plugs.ts";
 
 export type Item = { kind: string; id: string; title: string; text: string; done: boolean; href: string; at: number };
 

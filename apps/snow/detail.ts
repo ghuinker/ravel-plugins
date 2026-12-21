@@ -1,7 +1,7 @@
 // One resort as an app page: the map on top (tap it for the full-screen map), then a sheet of lists: how skiing is today, the days ahead, getting there, the mountain, your own history and the snow story.
 import { html, raw } from "@ravel/html.ts";
 import { card, chartOnly, disclosure, nothing, rowGroup, sect } from "./ui.ts";
-import { addDays, daysApart } from "../../lib/time.ts";
+import { addDays, daysApart } from "@ravel/date.ts";
 import { type Band } from "./db.ts";
 import { dayBars, hourBars, inches, seasonLines, type Hour } from "./charts.ts";
 import { MODELS, type ResortReport } from "./sources.ts";

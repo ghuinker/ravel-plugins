@@ -3,7 +3,7 @@ import { state, userZone } from "@app/settings/api.ts";
 import { settings } from "./settings.ts";
 import { decide, type GateState, type Verdict } from "./rules.ts";
 import { type NotificationType, typeById } from "./types.ts";
-import { hourIn } from "../../lib/time.ts";
+import { hourIn } from "@ravel/date.ts";
 
 const LOG = table(import.meta, "log", "id INTEGER PRIMARY KEY, at INTEGER NOT NULL, type TEXT NOT NULL, title TEXT NOT NULL, sent INTEGER NOT NULL, reason TEXT NOT NULL DEFAULT ''");
 

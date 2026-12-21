@@ -6,7 +6,7 @@ import { chip } from "@ravel/ui/controls.ts";
 import { icon } from "@ravel/ui/icons.ts";
 import { group, row as listRow, sectionLabel } from "@ravel/ui/list.ts";
 import { emptyCard } from "@ravel/ui/sections.ts";
-import { countTag, itemHasTag, itemNoTags, itemTagNames, matchesTag, type PickedTag, pickTag, tagsOf } from "../../lib/tag-pick.ts";
+import { countTag, itemHasTag, itemNoTags, itemTagNames, matchesTag, type PickedTag, pickTag, tagsOf } from "@ravel/ui/tag_pick.ts";
 
 /** A note as the page holds it in `$_notes` (see `toItem` in index.ts). */
 export type NoteItem = {

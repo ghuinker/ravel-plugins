@@ -3,7 +3,7 @@
 //   current (`tz.current`) where the owner is now, reported by the browser or the iOS app whenever they open it: what "today",
 //                          clocks, quiet hours and sunset follow.
 // Until a zone is saved, home is the first one a device reports; with none at all, UTC.
-import { isZone } from "../../lib/time.ts";
+import { isZone } from "@ravel/date.ts";
 import { getSetting, setSetting } from "./define.ts";
 
 const saved = (key: string) => {

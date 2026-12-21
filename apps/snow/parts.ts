@@ -1,7 +1,7 @@
 // Pieces the overview and the resort page share: day tiles, the cold gauge against the baseline, the verdict line and a plain row.
 import { html } from "@ravel/html.ts";
 import { row as uiRow } from "@ravel/ui/list.ts";
-import { addDays } from "../../lib/time.ts";
+import { addDays } from "@ravel/date.ts";
 import { inches } from "./charts.ts";
 import type { Snapshot } from "./snapshot.ts";
 import { coldFromFeels, gaugeSpot, vsBaseline, type DayOutlook, type DayPart } from "./stats.ts";

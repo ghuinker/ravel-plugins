@@ -13,7 +13,7 @@ import { monthEnd, monthStart, monthsIn } from "./dates.ts";
 import { checksOn } from "./enabled.ts";
 import { siteToday } from "./env.ts";
 import { canEdit } from "./guard.ts";
-import { addDays } from "../../lib/time.ts";
+import { addDays } from "@ravel/date.ts";
 import { confirmSection, markRows, nothingToCompare, notCheckedSection, stoppedSection } from "./page.ts";
 
 export { actions };

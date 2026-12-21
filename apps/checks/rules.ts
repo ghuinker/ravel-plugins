@@ -1,4 +1,4 @@
-import { addDays } from "../../lib/time.ts";
+import { addDays } from "@ravel/date.ts";
 import { eachDay, rangeText, runsOf } from "./dates.ts";
 import { plural } from "./format.ts";
 import type { Lookup, Rule } from "./types.ts";

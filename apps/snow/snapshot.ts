@@ -1,5 +1,5 @@
 // Everything one resort's pages need, read from the tables once.
-import { addDays } from "../../lib/time.ts";
+import { addDays } from "@ravel/date.ts";
 import { BANDS, bandFt, daysBetween, hoursBetween, modelRows, packBetween, packSince, type Band, type DayRow, type HourRow, type ModelRow, type PackRow, type Resort } from "./db.ts";
 import { daysUntil, upcomingTrips, type Trip as CalendarTrip } from "./trips.ts";
 import { liftRows, chairHours, type LiftRow } from "./runs.ts";

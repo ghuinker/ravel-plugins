@@ -1,5 +1,5 @@
 import type { Ctx } from "@ravel/types.ts";
-import { addDays } from "../../lib/time.ts";
+import { addDays } from "@ravel/date.ts";
 import { approveDefinition, type Loaded, type Metric, type Options, loadChecks } from "./api.ts";
 
 export const TODAY = "2026-12-17";

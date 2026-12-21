@@ -1,5 +1,5 @@
 // What the pages show, worked out from the stored rows. Pure, so tests can feed them rows.
-import { addDays } from "../../lib/time.ts";
+import { addDays } from "@ravel/date.ts";
 import type { DayRow, HourRow, PackRow } from "./db.ts";
 
 const HOUR_MS = 3_600_000;

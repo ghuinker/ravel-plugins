@@ -1,7 +1,7 @@
 import { listChats, readChat } from "@ravel/chat.ts";
 import { readEntries } from "./usage-log.ts";
 import { allMeta } from "./db.ts";
-import { dateIn } from "../../lib/time.ts";
+import { dateIn } from "@ravel/date.ts";
 import { userZone } from "@app/settings/api.ts";
 
 type Entry = { at: string; role: string; text: string };

@@ -3,7 +3,7 @@
 // the things on its calendar between two instants (the widget shows the next one). Every such file is found at start-up,
 // so there is nothing to wire and Tasks never imports those apps. The worker keeps imported modules, so a new one shows up
 // after ravel restarts.
-import { plugModules } from "../../lib/plugs.ts";
+import { plugModules } from "@ravel/plugs.ts";
 
 export type TaskLink = { label: string; href: string };
 export type TaskLinks = () => Map<string, TaskLink>;

@@ -30,8 +30,7 @@ Every other app here assumes these are installed:
 
 ## lib
 
-`plugs.ts` (how apps plug into each other: an app's `plugs` in its `app.ts`), `time.ts` (dates and time zones),
-`tag-pick.ts` (picking and matching tags in the browser).
+Empty: plugs, dates and time zones, tag picking and the Home card helpers are in the SDK (`@ravel/plugs.ts`, `@ravel/date.ts`, `@ravel/ui/tag_pick.ts`, `@ravel/ui/home_card.ts`).
 
 ## Updates
 

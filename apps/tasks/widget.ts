@@ -4,7 +4,7 @@ import { hstack, item, key, list, open, post, spacer, text, toggle, vstack } fro
 import { eventsBetween } from "./links.ts";
 import { completeTask, listTodayTasks } from "./db.ts";
 import { ownerToday } from "./today.ts";
-import { addDays, dateIn, dayStart, formatTime } from "../../lib/time.ts";
+import { addDays, dateIn, dayStart, formatTime } from "@ravel/date.ts";
 import { userZone } from "@app/settings/api.ts";
 
 const ROWS = { small: 3, medium: 4, large: 9 };

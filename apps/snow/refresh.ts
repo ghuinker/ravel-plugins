@@ -2,7 +2,7 @@
 import type { JobCtx } from "@ravel/types.ts";
 import { send } from "@app/notifications/api.ts";
 import { userZone } from "@app/settings/api.ts";
-import { addDays, dateIn, daysApart, wallToInstant } from "../../lib/time.ts";
+import { addDays, dateIn, daysApart, wallToInstant } from "@ravel/date.ts";
 import { BANDS, getResort, hoursBetween, listResorts, markAlerted, markFetched, savePack, saveDays, saveHourly, saveModels, saveRuns, saveReport, type Resort } from "./db.ts";
 import { fetchDays, fetchHourly, fetchModels, fetchPack, fetchReport, MAX_PAST_DAYS } from "./sources.ts";
 import { hourAround, localDay, seasonStart, sumSnow } from "./stats.ts";

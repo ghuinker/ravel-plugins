@@ -1,4 +1,4 @@
-import { plugsFor } from "../../lib/plugs.ts";
+import { plugsFor } from "@ravel/plugs.ts";
 
 // The registry: every notification the site may send. A notification whose `thread` is not one of these ids is dropped by the gate.
 export type NotificationType = {

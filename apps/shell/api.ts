@@ -1,5 +1,5 @@
 import type { Ctx } from "@ravel/types.ts";
-import { plugModules } from "../../lib/plugs.ts";
+import { plugModules } from "@ravel/plugs.ts";
 
 /** What an app puts in the account menu: list `account: "./account"` in its `plugs` and export `sections` from that file. A section draws its own heading (`sectionLabel`). */
 export type AccountSection = {

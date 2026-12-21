@@ -6,7 +6,7 @@ import { menu, type MenuOption } from "@ravel/ui/menu.ts";
 import { openChat } from "./list.ts";
 import { heatGrid, heatLevel, minutesLabel, money, plural, weekCounts } from "./format.ts";
 import type { ChatRow } from "./stats.ts";
-import { dateIn } from "../../lib/time.ts";
+import { dateIn } from "@ravel/date.ts";
 
 const TOP_APPS = 6;
 const MAX_POP_ROWS = 6;

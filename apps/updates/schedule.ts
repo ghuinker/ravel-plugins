@@ -1,4 +1,4 @@
-import { hourIn } from "../../lib/time.ts";
+import { hourIn } from "@ravel/date.ts";
 
 const RUN_HOUR = 3;
 const HOUR_MS = 3_600_000;

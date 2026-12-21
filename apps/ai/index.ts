@@ -2,7 +2,7 @@ import { html, raw } from "@ravel/html.ts";
 import { clientCode, clientVersion, styles } from "@ravel/client.ts";
 import { action } from "@ravel/action.ts";
 import type { Ctx } from "@ravel/types.ts";
-import { plugsFor } from "../../lib/plugs.ts";
+import { plugsFor } from "@ravel/plugs.ts";
 import { readUsageLimits } from "./usage-warning.ts";
 
 const UI_FILES = ["loader.client.ts", "keyboard.client.ts", "usage-warning.client.ts", "uh-oh.client.ts", "expand.client.ts", "place.client.ts"];
