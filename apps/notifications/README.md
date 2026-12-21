@@ -1,14 +1,7 @@
 # notifications
 
-Every notification passes the root `app.ts`'s `notify` hook (`gate.ts`). The gate logs it, then lets it through to push or drops it: the master switch, quiet hours and the per-type switches decide only the push. Types are declared by each app in `plugs.notifications` (`types.ts`); anything unregistered is dropped.
+Thin folder over the SDK's notifications (`@ravel/notifications.ts`). Every notification passes the root `app.ts`'s `notify` hook (`gate.ts`), which logs it and lets it through to push or drops it: the master switch, quiet hours and the per-type switches decide only the push. Apps declare types in `plugs.notifications`; anything unregistered is dropped. The log is the `notifications_log` table in main.
 
-## Inbox
-
-Every notification lands in the inbox, whatever the push settings. The `log` table (`db.ts`) keeps the last 300 with `title`, `body`, `path`, `sent`, `reason` and `read_at` (null = unread). `inbox(limit)`, `unreadCount()` and `markRead(ids)` read and update it.
-
-- `inbox.ts` is the `/notifications` page with all 300; `inboxRows(rows)` draws the rows (unread ones carry the RavelUI dot) and the account menu reuses it.
-
-## Files
-
-- `gate.ts`, `rules.ts` (the pure verdict), `db.ts` (log, inbox, per-type switches), `types.ts`, `send.ts` (`send(type, ...)`), `settings.ts` (master switch and quiet hours), `index.ts` (the settings pane at `/settings/notifications`), `view.ts`, `inbox.ts`.
-- Tests: `gate.test.ts`, `rules.test.ts`, `inbox.test.ts`.
+- `app.ts`: the `/notifications` route and the `settings` and `account` plugs.
+- `settings.ts`, `index.ts` (pane at `/settings/notifications`), `inbox.ts` (the page), `account.ts` (Inbox in the account menu), `gate.ts`: each mounts a piece from `@ravel/notifications.ts`, `@ravel/ui/notifications.ts` or `@ravel/ui/notifications_pane.ts`.
+- Other apps import `send`, `canSendNow` and `NotificationSpec` from `@ravel/notifications.ts`.

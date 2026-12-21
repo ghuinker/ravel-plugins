@@ -19,7 +19,7 @@ Every other app here assumes these are installed:
 - `tasks`: tasks with tags, swipe rows and quick add.
 - `notes`: notes with rich text and tags.
 - `chats`: the `/chats` page, past chats and usage.
-- `notifications`: notification types, the gate, quiet hours and the inbox (`/notifications`, also in the account menu).
+- `notifications`: thin folder over the SDK's notification types, gate, quiet hours and inbox (`/notifications`, also in the account menu).
 - `updates`: the nightly `plugin-update` job that merges upstream changes into the installed apps and lib files.
 - `settings-page`: the `/settings` hub.
 - `connections`: the `/connections` page and the Connections section of `/settings`: services, saved logins, email and Claude's tools the site is connected to (no secret values shown), plus tiles to connect something new.

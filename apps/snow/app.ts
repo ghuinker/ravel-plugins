@@ -1,6 +1,6 @@
 import { app } from "@ravel/app.ts";
 import { enabledJobs } from "@ravel/settings.ts";
-import type { NotificationSpec } from "@app/notifications/api.ts";
+import type { NotificationSpec } from "@ravel/notifications.ts";
 
 export const jobs = { "snow-refresh": "./refresh" };
 

@@ -2,7 +2,7 @@
 import { claude } from "@ravel/claude.ts";
 import type { JobCtx } from "@ravel/types.ts";
 import { homeZone } from "@ravel/settings.ts";
-import { send } from "@app/notifications/api.ts";
+import { send } from "@ravel/notifications.ts";
 import { commitPaths, denoTest } from "./git.ts";
 import { nextRun } from "./schedule.ts";
 import { reportText, updateSpace } from "./space.ts";

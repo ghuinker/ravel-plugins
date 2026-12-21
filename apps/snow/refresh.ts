@@ -1,6 +1,6 @@
 // Pulls the forecast, the season's snowfall and the measured snowpack for every resort (or one), and sends a powder alert when a big storm is coming.
 import type { JobCtx } from "@ravel/types.ts";
-import { send } from "@app/notifications/api.ts";
+import { send } from "@ravel/notifications.ts";
 import { userZone } from "@ravel/settings.ts";
 import { addDays, dateIn, daysApart, wallToInstant } from "@ravel/date.ts";
 import { BANDS, getResort, hoursBetween, listResorts, markAlerted, markFetched, savePack, saveDays, saveHourly, saveModels, saveRuns, saveReport, type Resort } from "./db.ts";
