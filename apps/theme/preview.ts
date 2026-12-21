@@ -1,7 +1,7 @@
 // Writes theme-preview/, which only Claude's browser reads, so a look can be tried without changing the owner's pages.
 // From the space root: `RAVEL_SITE=$PWD deno run -A apps/theme/preview.ts [theme] [kind=value ...]` (kinds as in
 // picks.ts: mode, palette, day, style, dials), or `--clear` to delete it. Unset picks keep the owner's current ones.
-import { writeTheme } from "./write.ts";
+import { siteFolder, writeTheme } from "./write.ts";
 import { tryLook, validPick } from "./picks.ts";
 import { listThemes } from "./site-theme.ts";
 
@@ -20,7 +20,7 @@ export function parseLook(args: string[], themes: string[]): Record<string, stri
 }
 
 if (import.meta.main) {
-  const dir = new URL(`../../${FOLDER}/`, import.meta.url);
+  const dir = siteFolder(FOLDER);
   if (Deno.args[0] === "--clear") {
     Deno.removeSync(dir, { recursive: true });
   } else {

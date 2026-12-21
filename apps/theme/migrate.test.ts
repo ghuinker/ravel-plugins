@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { checkTheme, resolveTheme } from "@ravel/ui/presets.ts";
-import { clearCanvasFolders, clearCanvasSpaces, fillSpaces, migrateFolders } from "./migrate.ts";
+import { clearCanvasFolders, clearCanvasSpaces, fillSpaces, migrateFolders, removeStrayFolders } from "./migrate.ts";
 import { editable } from "./spaces.ts";
 
 const canWrite = Deno.permissions.querySync({ name: "write" }).state === "granted";
@@ -95,6 +95,27 @@ Deno.test({ name: "spaces of a scenery site get a transparent canvas unless they
   } finally {
     if (previous === undefined) Deno.env.delete("RAVEL_SITE");
     else Deno.env.set("RAVEL_SITE", previous);
+    await Deno.remove(dir, { recursive: true });
+  }
+} });
+
+Deno.test({ name: "the theme files a site got under spaces/<id>/theme/ are removed, and a file of another kind keeps its folder", ignore: !canWrite, fn: async () => {
+  const dir = await Deno.makeTempDir();
+  try {
+    for (const space of ["main", "work"]) {
+      await Deno.mkdir(`${dir}/spaces/${space}/theme`, { recursive: true });
+      for (const file of ["theme.css", "tokens.json", "theme.client.ts"]) await Deno.writeTextFile(`${dir}/spaces/${space}/theme/${file}`, "x");
+    }
+    await Deno.writeTextFile(`${dir}/spaces/work/theme/notes.txt`, "mine");
+    await Deno.mkdir(`${dir}/theme`);
+    await Deno.writeTextFile(`${dir}/theme/theme.css`, "root");
+    assert.equal(removeStrayFolders(dir).length, 6);
+    assert.throws(() => Deno.statSync(`${dir}/spaces/main/theme`));
+    assert.equal(Deno.readTextFileSync(`${dir}/spaces/work/theme/notes.txt`), "mine");
+    assert.equal(Deno.readTextFileSync(`${dir}/theme/theme.css`), "root");
+    assert.deepEqual(removeStrayFolders(dir), []);
+    assert.deepEqual(removeStrayFolders(`${dir}/nowhere`), []);
+  } finally {
     await Deno.remove(dir, { recursive: true });
   }
 } });

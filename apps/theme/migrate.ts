@@ -10,6 +10,7 @@ import { editable, saveTheme, spacesError } from "./spaces.ts";
 // The next writeTheme() rewrites theme/theme.css and theme/tokens.json without the tokens.
 const DONE = "ui-themes";
 const CANVAS = "ui-canvas";
+const ROOT = "root-theme";
 
 const text = (url: URL) => {
   try {
@@ -91,11 +92,50 @@ async function clearCanvas(kv: ReturnType<typeof state>) {
   if (changed.length) console.log("theme canvas made transparent:", changed.join(", "));
 }
 
+const STRAY = ["theme.css", "tokens.json", "theme.client.ts", "dials.client.ts"];
+
+/** The theme app used to write theme/ next to its own app folder, which put it at spaces/<id>/theme/ and left the core's theme/ unwritten. Removes the files it wrote there, and the folder when nothing else is in it. Returns what it removed. */
+export function removeStrayFolders(site: string): string[] {
+  const removed: string[] = [];
+  let spaces: Deno.DirEntry[] = [];
+  try {
+    spaces = [...Deno.readDirSync(`${site}/spaces`)].filter((entry) => entry.isDirectory);
+  } catch {
+    return removed;
+  }
+  for (const { name } of spaces) {
+    const dir = `${site}/spaces/${name}/theme`;
+    for (const file of STRAY) {
+      try {
+        Deno.removeSync(`${dir}/${file}`);
+        removed.push(`spaces/${name}/theme/${file}`);
+      } catch {
+        continue;
+      }
+    }
+    try {
+      Deno.removeSync(dir);
+    } catch {
+      continue;
+    }
+  }
+  return removed;
+}
+
 /** Runs each step once per site; a second run does nothing. */
 export async function migrateTheme(): Promise<void> {
   const kv = state(import.meta);
   await convert(kv);
   await clearCanvas(kv);
+  strays(kv);
+}
+
+function strays(kv: ReturnType<typeof state>) {
+  const site = Deno.env.get("RAVEL_SITE");
+  if (kv.get(ROOT) || !site) return;
+  const removed = removeStrayFolders(site);
+  kv.set(ROOT, "done");
+  if (removed.length) console.log("theme files moved to theme/ at the site root; removed:", removed.join(", "));
 }
 
 async function convert(kv: ReturnType<typeof state>) {
