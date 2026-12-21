@@ -13,7 +13,7 @@ export const backTo = (href: string): Raw => html`<span data-back-to="${href}" h
 
 const ICONS: Record<string, IconName> = {
   "user-circle": "user", "adjustments-horizontal": "sliders", "light-bulb": "bookmark", "document-text": "note", "cog-6-tooth": "gear",
-  bell: "bell", tag: "tag", "paint-brush": "palette", "device-phone-mobile": "phone", cloud: "cloud", sparkles: "sparkle", "clock": "clock",
+  bell: "bell", shield: "shield", tag: "tag", "paint-brush": "palette", "device-phone-mobile": "phone", cloud: "cloud", sparkles: "sparkle", "clock": "clock",
 };
 
 /** The RavelUI icon for a Settings section's icon name; unknown names get the gear. */

@@ -6,6 +6,7 @@ export type SettingsSection = { id: string; label: string; icon: string; blurb: 
 
 const OWN: SettingsSection[] = [
   { id: "account", label: "Account", icon: "user-circle", blurb: "Your address, username and signing out.", slot: ref(import.meta, "./account"), order: 0 },
+  { id: "support", label: "Support", icon: "shield", blurb: "Let Ravel staff look at your site and fix problems.", slot: ref(import.meta, "./support"), order: 10 },
   { id: "preferences", label: "Preferences", icon: "adjustments-horizontal", blurb: "Settings from your apps that have no section of their own.", slot: ref(import.meta, "./preferences"), order: 20 },
   { id: "memory", label: "Memory", icon: "light-bulb", blurb: "What Claude remembers about you between chats.", slot: ref(import.meta, "./memory"), order: 60 },
   { id: "instructions", label: "Instructions", icon: "document-text", blurb: "CLAUDE.md: how your site works and what Claude should follow.", slot: ref(import.meta, "./instructions"), order: 70 },
