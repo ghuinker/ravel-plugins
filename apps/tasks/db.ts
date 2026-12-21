@@ -2,7 +2,8 @@ import { db, ensureColumn, table } from "@ravel/db.ts";
 import { newId } from "@ravel/offline.ts";
 import { IMAGE_LINE } from "./list.ts";
 import { migrateTodoToTasks } from "./migrate.ts";
-import { UPCOMING_DAYS, addDays, nextDue } from "./dates.ts";
+import { addDays, nextDue } from "@ravel/date_phrase.ts";
+import { UPCOMING_DAYS } from "./phrase.ts";
 
 export type Task = {
   id: string;

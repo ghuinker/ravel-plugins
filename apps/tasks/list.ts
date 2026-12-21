@@ -1,12 +1,15 @@
 // The task list in the browser (bundled by tasks.client.ts as `tasksView`): rendering, checking, editing the open task and
 // parsing what was typed. `splitLines` also runs on the server (triage.ts).
-import { SOON_DAYS, UPCOMING_DAYS, addDays, dueLabel, firstDue, nextDue, parseDate, parseRepeat, parseTask, repeatText, today } from "./dates.ts";
+import { addDays, dueLabel, firstDue, nextDue, parseDate, parseRepeat, repeatText, today } from "@ravel/date_phrase.ts";
+import { SOON_DAYS, UPCOMING_DAYS, parseTask } from "./phrase.ts";
 import { raw } from "@ravel/html.ts";
 import { k } from "@ravel/ui/base.ts";
 import { badge } from "@ravel/ui/controls.ts";
 import { sectionLabel } from "@ravel/ui/list.ts";
 import { escapeHtml, renderInline } from "@ravel/ui/rich_markdown.ts";
 import { swipeList, swipeRow, type RowAction } from "@ravel/ui/swipe.ts";
+import { IMAGE_LINE, notesWithPhotos, withoutPhoto, withPhotos } from "@ravel/ui/photo_notes.ts";
+import { upload } from "@ravel/ui/photos.client.ts";
 import { itemHasTag, itemNoTags, matchesTag, type PickedTag, pickTag, toggledTags } from "../../lib/tag-pick.ts";
 
 /** A task as the page holds it in `$_tasks` (see `toItem` in index.ts). */
@@ -108,48 +111,8 @@ export function payload(tasks: Tasks, id: string) {
 
 // ---- photos: shrunk in the browser, saved through the chat's upload, listed on the task as private/uploads paths
 
-const MAX_PHOTOS = 10;
-const PHOTO_SIDE = 1600;
-
-async function shrink(file: Blob) {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, PHOTO_SIDE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  return new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("no image"))), "image/jpeg", 0.85));
-}
-
-export const IMAGE_LINE = /^\s*!\[[^\]]*\]\([^)]*\)\s*$/;
-
-export function notesWithPhotos(notes: string, paths: string[]) {
-  const pictures = paths.map((path) => `![](/${path})`);
-  return [notes.trimEnd(), ...pictures].filter(Boolean).join("\n");
-}
-
-export const withPhotos = <Entry extends { notes?: string }>(entry: Entry, paths: string[] = []) =>
-  paths.length ? { ...entry, notes: notesWithPhotos(entry.notes ?? "", paths) } : entry;
-
-export async function upload(input: HTMLInputElement, already = 0) {
-  const files = [...(input.files ?? [])];
-  input.value = "";
-  const paths: string[] = [];
-  for (const file of files) {
-    if (already + paths.length >= MAX_PHOTOS) {
-      ravel.haptic("warning");
-      break;
-    }
-    try {
-      paths.push(await globalThis.ravelChat!.upload(await shrink(file)));
-    } catch {
-      ravel.haptic("warning");
-      break;
-    }
-  }
-  if (paths.length) ravel.haptic("success");
-  return paths;
-}
+export { IMAGE_LINE, notesWithPhotos, withPhotos };
+export { upload };
 
 export async function attachPhotos(tasks: Tasks, id: string, input: HTMLInputElement) {
   const paths = await upload(input);
@@ -162,8 +125,7 @@ export function removeNotePhoto(tasks: Tasks, id: string, box: HTMLElement) {
   const notes = tasks[id]?.notes;
   if (!notes) return;
   ravel.haptic("tap");
-  const picture = `](${box.dataset.src})`;
-  edit(tasks, id, "notes", notes.split("\n").filter((line) => !(IMAGE_LINE.test(line) && line.includes(picture))).join("\n"));
+  edit(tasks, id, "notes", withoutPhoto(notes, box.dataset.src ?? ""));
   box.remove();
   save(id);
 }

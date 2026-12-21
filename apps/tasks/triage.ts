@@ -1,6 +1,6 @@
 import { claude } from "@ravel/claude.ts";
 import { clearSplitCheck, listSplitChecks, listUnsorted, type Lane, placeUnsorted, replaceWithTasks, todayTitles } from "./db.ts";
-import { today } from "./dates.ts";
+import { today } from "@ravel/date_phrase.ts";
 import { splitLines } from "./list.ts";
 
 export type Ask = (prompt: string, model: "haiku" | "sonnet") => Promise<string>;

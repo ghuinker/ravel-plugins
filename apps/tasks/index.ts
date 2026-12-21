@@ -3,7 +3,7 @@ import { state } from "@ravel/offline.ts";
 import type { Ctx } from "@ravel/types.ts";
 import { clientScript, clientVersion, styles } from "@ravel/client.ts";
 import { ref } from "@ravel/slot.ts";
-import { isDate, isRepeat } from "./dates.ts";
+import { isDate, isRepeat } from "@ravel/date_phrase.ts";
 import { addTask, type Fields, type Lane, listTasks, purgeOldDone, removeTask, saveTask, type Task } from "./db.ts";
 import { queueSweep, tagItem, tagLabel, tagsOf, toggleTag } from "@app/tags/api.ts";
 import { live } from "@ravel/job.ts";
