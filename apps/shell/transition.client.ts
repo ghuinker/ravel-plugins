@@ -1,6 +1,6 @@
 // Picks how a page change moves: sideways between tabs (toward the side the new tab sits on in the bar), in or out when
 // going into or back out of a page. Ravel's router swaps the page in place, so the pane (`data-page-pane` in the layout) is
-// animated here: `ravel-navigate` starts the exit and the swap starts the entrance. A full page load keeps the fade in base.css.
+// animated here: `ravel-navigate` starts the exit and the core's `ravel-navigated` (the new page has landed) starts the entrance. A full page load keeps the fade in base.css.
 const tabs: string[][] = [];
 
 /** Every top-level node's paths (its own and its children's), in nav order; the bar's copies of one node (More, popover) share its index. */
@@ -38,46 +38,47 @@ const MOVES: Record<string, { out: Keyframe; from: Keyframe }> = {
   shallower: { out: { opacity: 0, transform: "scale(.97)" }, from: { opacity: 0, transform: "scale(1.03)" } },
 };
 const SHOWN: Keyframe = { opacity: 1, transform: "none" };
-const OUT_MS = 180, IN_MS = 420, GIVE_UP_MS = 2500;
+const OUT_MS = 180, IN_MS = 420;
 const EASE_IN = "cubic-bezier(.4, 0, 1, 1)", EASE_OUT = "cubic-bezier(.16, .84, .3, 1)";
 
 type Win = typeof globalThis & { __tTransition?: boolean };
 if (!(globalThis as Win).__tTransition) {
   (globalThis as Win).__tTransition = true;
+  const html = document.documentElement;
   let current = location.pathname;
-  let leaving: Animation | null = null;
-  let watcher: MutationObserver | null = null;
-  let giveUp = 0;
+  let leaving: { anim: Animation; move: (typeof MOVES)[string] } | null = null;
+  const pane = () => document.querySelector<HTMLElement>("[data-page-pane]");
 
-  const settle = () => {
-    watcher?.disconnect();
-    watcher = null;
-    clearTimeout(giveUp);
+  const stop = () => {
+    leaving?.anim.cancel();
+    leaving = null;
   };
 
+  // The old page leaves when a navigation starts. A newer click replaces the exit, starting from where the old one had got to.
   addEventListener("ravel-navigate", (event) => {
     const path = (event as CustomEvent<{ path: string }>).detail.path;
     const type = typeFor(current, path);
     current = path;
-    const root = document.querySelector<HTMLElement>("[data-page-pane]");
-    const pane = root;
-    settle();
-    leaving?.cancel();
-    leaving = null;
-    if (!type || !pane || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = pane();
+    if (!type) return;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return stop();
+    const now = getComputedStyle(el);
+    const start: Keyframe = leaving ? { opacity: now.opacity, transform: now.transform } : SHOWN;
+    stop();
     const move = MOVES[type];
-    const out = pane.animate([SHOWN, move.out], { duration: OUT_MS, easing: EASE_IN, fill: "forwards" });
-    leaving = out;
-    // The first change inside the pane after the click is the new page arriving.
-    const arrive = () => {
-      settle();
-      if (leaving !== out) return;
-      out.cancel();
-      leaving = null;
-      pane.animate([move.from, SHOWN], { duration: IN_MS, easing: EASE_OUT });
-    };
-    watcher = new MutationObserver(arrive);
-    watcher.observe(pane, { childList: true, subtree: true });
-    giveUp = window.setTimeout(arrive, GIVE_UP_MS); // the same page again: nothing arrives, so bring it back
+    leaving = { anim: el.animate([start, move.out], { duration: OUT_MS, easing: EASE_IN, fill: "forwards" }), move };
   });
+
+  // The core fires this once the current load's page has landed: the new page enters. A load that fails or is replaced never fires it.
+  addEventListener("ravel-navigated", () => {
+    const el = pane();
+    const out = leaving;
+    stop();
+    if (el && out) el.animate([out.move.from, SHOWN], { duration: IN_MS, easing: EASE_OUT });
+  });
+
+  // The attribute clears without the event when the load failed (the core then does a full page load): drop the exit.
+  new MutationObserver(() => {
+    if (!html.hasAttribute("data-ravel-navigating")) stop();
+  }).observe(html, { attributes: true, attributeFilter: ["data-ravel-navigating"] });
 }

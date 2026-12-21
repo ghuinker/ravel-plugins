@@ -17,7 +17,7 @@ const paint = () => {
 
 if (!(window as any).__canvasPainted) {
   (window as any).__canvasPainted = true;
-  addEventListener("ravel-navigate", () => requestAnimationFrame(paint));
+  addEventListener("ravel-navigated", () => requestAnimationFrame(paint));
   new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode", "data-space"] });
 }
 paint();
