@@ -1,0 +1,13 @@
+import { ref } from "@ravel/slot.ts";
+import { define } from "@ravel/settings.ts";
+
+export const settings = define(import.meta, {
+  label: "Tags",
+  icon: "tag",
+  blurb: "The tags Claude files your things under.",
+  order: 40,
+  pane: ref(import.meta, "./pane"),
+  values: {
+    max: { type: "number", label: "Tags per item", hint: "The most tags one item can carry. Claude adds a second or third only when it is confident.", fallback: 3, min: 1, max: 5 },
+  },
+});

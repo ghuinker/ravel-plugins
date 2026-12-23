@@ -15,6 +15,8 @@ export const sect = (title: string, body: Content, o: { note?: string; menu?: Co
 /** Rows in one rounded card with hairlines between them; arrays of rows are flattened. */
 export const rowGroup = (...parts: (Content | Content[])[]): Raw => group(parts.flat() as Content[]);
 
+export const ASK_WHERE = "the snow plugin, tables snow_resorts, snow_hourly, snow_days, snow_models, snow_pack";
+
 /** A card with a RavelUI panel's padding. */
 export const card = (body: Content, cls = ""): Raw => panel({ children: html`<div class="${cls}">${body}</div>` });
 

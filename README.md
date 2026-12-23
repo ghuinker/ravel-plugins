@@ -5,3 +5,4 @@ Plugins for Ravel sites. Each folder is one plugin, shaped like a site app: `app
 - `checks/`: data verification, a mark on a number that is wrong.
 - `highland/`: a theme with a hillside by day and by night.
 - `snow/`: forecasts, snowpack, powder alerts and ski trips for the resorts you follow.
+- `tags/`: Claude files your things under tags and suggests new ones.

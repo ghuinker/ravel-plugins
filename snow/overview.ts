@@ -5,7 +5,7 @@ import { button } from "@ravel/ui/controls.ts";
 import { emptyState } from "@ravel/ui/onboard.ts";
 import type { Ctx } from "@ravel/types.ts";
 import { menu } from "@ravel/ui/menu.ts";
-import { card, linkRow, rowGroup, sect } from "./ui.ts";
+import { ASK_WHERE, card, linkRow, rowGroup, sect } from "./ui.ts";
 import { addDays } from "@ravel/date.ts";
 import { inches } from "./charts.ts";
 import { skiHistory, type SkiDay, type SkiHistory } from "./garmin.ts";
@@ -44,7 +44,7 @@ export function countdown(trip: Trip, today: string): { big: string; unit: strin
 function tripMenu(ctx: Ctx, trip: Trip, resorts: Resort[]) {
   return menu({ key: "snow-trip", title: trip.title, options: [
     ...resorts.filter((resort) => resort.id !== trip.resort?.id).map((resort) => ({ label: `It's ${resort.name}`, icon: "repeat" as const, run: action(ctx, "pin", { id: String(resort.id), uid: trip.uids[0] }) })),
-    { label: "Ask AI", icon: "sparkle" as const, run: "ravelAsk(el, 'snow', 'all')" },
+    { label: "Ask AI", icon: "sparkle" as const, run: `ravelAsk(el, 'snow', 'all', '${ASK_WHERE}')` },
   ] });
 }
 

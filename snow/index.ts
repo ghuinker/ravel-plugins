@@ -9,7 +9,7 @@ import { userZone } from "@ravel/settings.ts";
 import type { Ctx } from "@ravel/types.ts";
 import { screen } from "@ravel/ui/base.ts";
 import { menu } from "@ravel/ui/menu.ts";
-import { emptyCard } from "./ui.ts";
+import { ASK_WHERE, emptyCard } from "./ui.ts";
 import { listResorts, resortBySlug, type Resort as ResortRow } from "./db.ts";
 import { resortPage } from "./detail.ts";
 import { skiHistory } from "./garmin.ts";
@@ -29,7 +29,7 @@ const pageMenu = (ctx: Ctx, key: string, resort?: ResortRow, trip?: Trip | null,
     ...pins,
     { label: "Refresh now", icon: "arrow-path", web: "repeat" as const, run: action(ctx, "refresh", { id: String(resort?.id ?? 0) }) },
     ...(resort ? [{ label: resort.alerts ? "Turn powder alerts off" : "Turn powder alerts on", icon: "bell", web: "bell" as const, run: action(ctx, "alerts", { id: String(resort.id), on: resort.alerts ? "0" : "1" }) }] : []),
-    { label: "Ask AI", icon: "sparkles", web: "sparkle" as const, run: ctx.client === "ios" ? `ravelAsk(document.querySelector('.ask-item'), 'snow', '${resort?.slug ?? "all"}')` : `ravelAsk(el, 'snow', '${resort?.slug ?? "all"}')` },
+    { label: "Ask AI", icon: "sparkles", web: "sparkle" as const, run: `ravelAsk(${ctx.client === "ios" ? "document.querySelector('.ask-item')" : "el"}, 'snow', '${resort?.slug ?? "all"}', '${ASK_WHERE}')` },
     ...(resort ? [{ label: "Remove resort", icon: "trash", web: "trash" as const, run: action(ctx, "remove", { id: String(resort.id) }), destructive: true }] : []),
   ];
   if (ctx.client === "ios") return barMenu({ label: "More", icon: "ellipsis-horizontal" }, ...lead, ...items.map((item) => ({ label: item.label, icon: item.icon, on: item.run, destructive: (item as { destructive?: boolean }).destructive })));
