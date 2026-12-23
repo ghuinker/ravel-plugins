@@ -1,0 +1,4 @@
+{
+  "label": "Data verification",
+  "description": "Checks the numbers on your pages against their rules and the source's totals, and marks one that is wrong."
+}
