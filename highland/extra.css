@@ -34,8 +34,8 @@ html { background: var(--hl-sky-top); }
 
 .hl-cow { position: absolute; width: 74px; height: 56px; animation: hl-graze 9s ease-in-out infinite; }
 .hl-cow svg { width: 100%; height: 100%; overflow: visible; }
-.hl-cow .fur { fill: var(--fur); }
-.hl-cow .shade { fill: color-mix(in srgb, var(--fur) 55%, #000); }
+.hl-cow .fur, .hl-gondola .fur { fill: var(--fur); }
+.hl-cow .shade, .hl-gondola .shade { fill: color-mix(in srgb, var(--fur) 55%, #000); }
 .hl-cow .tail-line { stroke: color-mix(in srgb, var(--fur) 55%, #000); }
 .hl-cow .head { transform-origin: 78% 40%; animation: hl-head 9s ease-in-out infinite; }
 .hl-cow .tail { transform-origin: 8% 30%; animation: hl-tail 1.4s ease-in-out infinite alternate; }
