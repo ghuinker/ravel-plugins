@@ -1,0 +1,5 @@
+# ravel-plugins
+
+Plugins for Ravel sites. Each folder is one plugin, shaped like a site app: `app.ts`, `plugin.json` (label and description), `README.md` and `api.ts` when others may import from it. A plugin imports only the SDK and other plugins.
+
+- `highland/`: a theme with a hillside by day and by night.
