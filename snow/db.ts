@@ -1,44 +1,44 @@
-import { db, ensureColumn } from "@ravel/db.ts";
+import { db, ensureColumn, table } from "@ravel/db.ts";
 import { homeZone } from "@ravel/settings.ts";
 
-db.exec(`CREATE TABLE IF NOT EXISTS snow_resorts (
+export const RESORTS = table(import.meta, "resorts", `
   id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL, region TEXT NOT NULL DEFAULT '',
   lat REAL NOT NULL, lon REAL NOT NULL, base_ft INTEGER NOT NULL, summit_ft INTEGER NOT NULL,
   snotel TEXT NOT NULL DEFAULT '', snotel_name TEXT NOT NULL DEFAULT '', tz TEXT NOT NULL DEFAULT '',
   alerts INTEGER NOT NULL DEFAULT 1, alerted_for TEXT NOT NULL DEFAULT '', position INTEGER NOT NULL DEFAULT 0,
   fetched_at INTEGER NOT NULL DEFAULT 0, error TEXT NOT NULL DEFAULT '', archived INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL
-)`);
+`);
 // The resort's public trail status page, read in the browser for how many runs are open; empty for none.
-ensureColumn("snow_resorts", "status_url", "TEXT NOT NULL DEFAULT ''");
-ensureColumn("snow_resorts", "runs_open", "INTEGER");
-ensureColumn("snow_resorts", "runs_total", "INTEGER");
-ensureColumn("snow_resorts", "runs_at", "INTEGER NOT NULL DEFAULT 0");
+ensureColumn(RESORTS, "status_url", "TEXT NOT NULL DEFAULT ''");
+ensureColumn(RESORTS, "runs_open", "INTEGER");
+ensureColumn(RESORTS, "runs_total", "INTEGER");
+ensureColumn(RESORTS, "runs_at", "INTEGER NOT NULL DEFAULT 0");
 // What the resort itself reports (lifts, base depth, new snow, season total) as JSON; empty when unknown.
-ensureColumn("snow_resorts", "report", "TEXT NOT NULL DEFAULT ''");
+ensureColumn(RESORTS, "report", "TEXT NOT NULL DEFAULT ''");
 // Getting there: a one-line parking tip, where its rules are published, and the road or pass to check (with a conditions link).
-ensureColumn("snow_resorts", "parking_tip", "TEXT NOT NULL DEFAULT ''");
-ensureColumn("snow_resorts", "parking_url", "TEXT NOT NULL DEFAULT ''");
-ensureColumn("snow_resorts", "roads_label", "TEXT NOT NULL DEFAULT ''");
-ensureColumn("snow_resorts", "roads_url", "TEXT NOT NULL DEFAULT ''");
+ensureColumn(RESORTS, "parking_tip", "TEXT NOT NULL DEFAULT ''");
+ensureColumn(RESORTS, "parking_url", "TEXT NOT NULL DEFAULT ''");
+ensureColumn(RESORTS, "roads_label", "TEXT NOT NULL DEFAULT ''");
+ensureColumn(RESORTS, "roads_url", "TEXT NOT NULL DEFAULT ''");
 // Other names a calendar event may call the resort ("WP", "A-Basin"), comma separated, lowercase; matched as whole words in the event's title and place.
-ensureColumn("snow_resorts", "aliases", "TEXT NOT NULL DEFAULT ''");
+ensureColumn(RESORTS, "aliases", "TEXT NOT NULL DEFAULT ''");
 // Hourly weather at three heights for the days around now; times are the resort's local "YYYY-MM-DDTHH:00".
-db.exec(`CREATE TABLE IF NOT EXISTS snow_hourly (
+export const HOURLY = table(import.meta, "hourly", `
   resort_id INTEGER NOT NULL, band TEXT NOT NULL, time TEXT NOT NULL, snow_in REAL NOT NULL, temp_f REAL, wind_mph REAL, gust_mph REAL,
   freeze_ft REAL, pop INTEGER, code INTEGER, PRIMARY KEY (resort_id, band, time)
-)`);
+`);
 // Each weather model's daily snowfall at mid-mountain, so the page can show how much they agree.
-db.exec(`CREATE TABLE IF NOT EXISTS snow_models (
+export const MODELS = table(import.meta, "models", `
   resort_id INTEGER NOT NULL, day TEXT NOT NULL, model TEXT NOT NULL, snow_in REAL NOT NULL, PRIMARY KEY (resort_id, day, model)
-)`);
+`);
 // One snowfall total per day at mid-mountain: the season's history plus the days ahead (overwritten as forecasts firm up).
-db.exec(`CREATE TABLE IF NOT EXISTS snow_days (
+export const DAYS = table(import.meta, "days", `
   resort_id INTEGER NOT NULL, day TEXT NOT NULL, snow_in REAL NOT NULL, PRIMARY KEY (resort_id, day)
-)`);
+`);
 // What the nearest SNOTEL station measured: snow depth, water in the pack and the 1991-2020 median for that date.
-db.exec(`CREATE TABLE IF NOT EXISTS snow_pack (
+export const PACK = table(import.meta, "pack", `
   resort_id INTEGER NOT NULL, day TEXT NOT NULL, depth_in REAL, swe_in REAL, median_swe_in REAL, PRIMARY KEY (resort_id, day)
-)`);
+`);
 
 export const BANDS = ["base", "mid", "summit"] as const;
 export type Band = typeof BANDS[number];
@@ -65,45 +65,45 @@ export type NewResort = { name: string; region?: string; lat: number; lon: numbe
 export function addResort(fields: NewResort): Resort {
   const base = slugify(fields.name);
   let slug = base;
-  for (let n = 2; db.prepare("SELECT 1 FROM snow_resorts WHERE slug = ?").get(slug); n++) slug = `${base}-${n}`;
-  const next = (db.prepare("SELECT COALESCE(MAX(position), 0) + 1 AS next FROM snow_resorts").get() as { next: number }).next;
-  const result = db.prepare(`INSERT INTO snow_resorts (slug, name, region, lat, lon, base_ft, summit_ft, snotel, snotel_name, tz, position, created_at, status_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+  for (let n = 2; db.prepare(`SELECT 1 FROM ${RESORTS} WHERE slug = ?`).get(slug); n++) slug = `${base}-${n}`;
+  const next = (db.prepare(`SELECT COALESCE(MAX(position), 0) + 1 AS next FROM ${RESORTS}`).get() as { next: number }).next;
+  const result = db.prepare(`INSERT INTO ${RESORTS} (slug, name, region, lat, lon, base_ft, summit_ft, snotel, snotel_name, tz, position, created_at, status_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .run(slug, fields.name.trim().slice(0, NAME_MAX), (fields.region ?? "").trim().slice(0, NAME_MAX), fields.lat, fields.lon, Math.round(fields.base_ft), Math.round(fields.summit_ft),
       fields.snotel ?? "", fields.snotel_name ?? "", fields.tz || homeZone(), next, Date.now(), fields.status_url ?? "");
   return getResort(Number(result.lastInsertRowid))!;
 }
 
-export const listResorts = () => (db.prepare(`SELECT ${COLUMNS} FROM snow_resorts WHERE archived = 0 ORDER BY position, id`).all() as Row[]).map(toResort);
+export const listResorts = () => (db.prepare(`SELECT ${COLUMNS} FROM ${RESORTS} WHERE archived = 0 ORDER BY position, id`).all() as Row[]).map(toResort);
 export const getResort = (id: number) => {
-  const row = db.prepare(`SELECT ${COLUMNS} FROM snow_resorts WHERE id = ? AND archived = 0`).get(id) as Row | undefined;
+  const row = db.prepare(`SELECT ${COLUMNS} FROM ${RESORTS} WHERE id = ? AND archived = 0`).get(id) as Row | undefined;
   return row ? toResort(row) : null;
 };
 export const resortBySlug = (slug: string) => {
-  const row = db.prepare(`SELECT ${COLUMNS} FROM snow_resorts WHERE slug = ? AND archived = 0`).get(slug) as Row | undefined;
+  const row = db.prepare(`SELECT ${COLUMNS} FROM ${RESORTS} WHERE slug = ? AND archived = 0`).get(slug) as Row | undefined;
   return row ? toResort(row) : null;
 };
 
 // An event the owner pointed at another resort (or away from a wrong guess), by calendar uid; it survives each calendar sync.
-db.exec(`CREATE TABLE IF NOT EXISTS snow_trip_pins (uid TEXT PRIMARY KEY, resort_id INTEGER NOT NULL)`);
+export const PINS = table(import.meta, "trip_pins", `uid TEXT PRIMARY KEY, resort_id INTEGER NOT NULL`);
 
 /** Hides a resort and drops what was fetched for it; its row stays so a re-add of the same name gets a fresh slug. */
 export function removeResort(id: number) {
-  db.prepare("UPDATE snow_resorts SET archived = 1 WHERE id = ?").run(id);
+  db.prepare(`UPDATE ${RESORTS} SET archived = 1 WHERE id = ?`).run(id);
   // deno-lint-ignore ravel/sql-value
-  for (const tableName of ["snow_hourly", "snow_models", "snow_days", "snow_pack", "snow_trip_pins"]) db.prepare(`DELETE FROM ${tableName} WHERE resort_id = ?`).run(id);
+  for (const tableName of [HOURLY, MODELS, DAYS, PACK, PINS]) db.prepare(`DELETE FROM ${tableName} WHERE resort_id = ?`).run(id);
 }
 
-export const setAlerts = (id: number, on: boolean) => void db.prepare("UPDATE snow_resorts SET alerts = ? WHERE id = ?").run(on ? 1 : 0, id);
-export const markAlerted = (id: number, day: string) => void db.prepare("UPDATE snow_resorts SET alerted_for = ? WHERE id = ?").run(day, id);
+export const setAlerts = (id: number, on: boolean) => void db.prepare(`UPDATE ${RESORTS} SET alerts = ? WHERE id = ?`).run(on ? 1 : 0, id);
+export const markAlerted = (id: number, day: string) => void db.prepare(`UPDATE ${RESORTS} SET alerted_for = ? WHERE id = ?`).run(day, id);
 export const saveRuns = (id: number, runs: { open: number; total: number } | null) =>
-  void db.prepare("UPDATE snow_resorts SET runs_open = ?, runs_total = ?, runs_at = ? WHERE id = ?").run(runs?.open ?? null, runs?.total ?? null, runs ? Date.now() : 0, id);
+  void db.prepare(`UPDATE ${RESORTS} SET runs_open = ?, runs_total = ?, runs_at = ? WHERE id = ?`).run(runs?.open ?? null, runs?.total ?? null, runs ? Date.now() : 0, id);
 export const saveReport = (id: number, report: object | null) =>
-  void db.prepare("UPDATE snow_resorts SET report = ? WHERE id = ?").run(report ? JSON.stringify(report) : "", id);
-export const markFetched = (id: number, error: string) => void db.prepare("UPDATE snow_resorts SET fetched_at = ?, error = ? WHERE id = ?").run(Date.now(), error.slice(0, 300), id);
+  void db.prepare(`UPDATE ${RESORTS} SET report = ? WHERE id = ?`).run(report ? JSON.stringify(report) : "", id);
+export const markFetched = (id: number, error: string) => void db.prepare(`UPDATE ${RESORTS} SET fetched_at = ?, error = ? WHERE id = ?`).run(Date.now(), error.slice(0, 300), id);
 
 export type HourRow = { band: Band; time: string; snow_in: number; temp_f: number | null; wind_mph: number | null; gust_mph: number | null; freeze_ft: number | null; pop: number | null; code: number | null };
 export function saveHourly(resortId: number, rows: HourRow[]) {
-  const insert = db.prepare("INSERT OR REPLACE INTO snow_hourly (resort_id, band, time, snow_in, temp_f, wind_mph, gust_mph, freeze_ft, pop, code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+  const insert = db.prepare(`INSERT OR REPLACE INTO ${HOURLY} (resort_id, band, time, snow_in, temp_f, wind_mph, gust_mph, freeze_ft, pop, code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
   db.exec("BEGIN");
   try {
     for (const row of rows) insert.run(resortId, row.band, row.time, row.snow_in, row.temp_f, row.wind_mph, row.gust_mph, row.freeze_ft, row.pop, row.code);
@@ -115,31 +115,31 @@ export function saveHourly(resortId: number, rows: HourRow[]) {
 }
 /** Forecast and recent hours of one band from `from` (inclusive) to `to` (exclusive). */
 export const hoursBetween = (resortId: number, band: Band, from: string, to: string) =>
-  db.prepare("SELECT band, time, snow_in, temp_f, wind_mph, gust_mph, freeze_ft, pop, code FROM snow_hourly WHERE resort_id = ? AND band = ? AND time >= ? AND time < ? ORDER BY time")
+  db.prepare(`SELECT band, time, snow_in, temp_f, wind_mph, gust_mph, freeze_ft, pop, code FROM ${HOURLY} WHERE resort_id = ? AND band = ? AND time >= ? AND time < ? ORDER BY time`)
     .all(resortId, band, from, to) as HourRow[];
 
 export type DayRow = { day: string; snow_in: number };
 export function saveDays(resortId: number, rows: DayRow[]) {
-  const insert = db.prepare("INSERT OR REPLACE INTO snow_days (resort_id, day, snow_in) VALUES (?, ?, ?)");
+  const insert = db.prepare(`INSERT OR REPLACE INTO ${DAYS} (resort_id, day, snow_in) VALUES (?, ?, ?)`);
   for (const row of rows) insert.run(resortId, row.day, row.snow_in);
 }
 export const daysBetween = (resortId: number, from: string, to: string) =>
-  db.prepare("SELECT day, snow_in FROM snow_days WHERE resort_id = ? AND day >= ? AND day <= ? ORDER BY day").all(resortId, from, to) as DayRow[];
+  db.prepare(`SELECT day, snow_in FROM ${DAYS} WHERE resort_id = ? AND day >= ? AND day <= ? ORDER BY day`).all(resortId, from, to) as DayRow[];
 
 export type ModelRow = { day: string; model: string; snow_in: number };
 export function saveModels(resortId: number, rows: ModelRow[]) {
-  db.prepare("DELETE FROM snow_models WHERE resort_id = ?").run(resortId);
-  const insert = db.prepare("INSERT INTO snow_models (resort_id, day, model, snow_in) VALUES (?, ?, ?, ?)");
+  db.prepare(`DELETE FROM ${MODELS} WHERE resort_id = ?`).run(resortId);
+  const insert = db.prepare(`INSERT INTO ${MODELS} (resort_id, day, model, snow_in) VALUES (?, ?, ?, ?)`);
   for (const row of rows) insert.run(resortId, row.day, row.model, row.snow_in);
 }
-export const modelRows = (resortId: number) => db.prepare("SELECT day, model, snow_in FROM snow_models WHERE resort_id = ? ORDER BY day, model").all(resortId) as ModelRow[];
+export const modelRows = (resortId: number) => db.prepare(`SELECT day, model, snow_in FROM ${MODELS} WHERE resort_id = ? ORDER BY day, model`).all(resortId) as ModelRow[];
 
 export type PackRow = { day: string; depth_in: number | null; swe_in: number | null; median_swe_in: number | null };
 export function savePack(resortId: number, rows: PackRow[]) {
-  const insert = db.prepare("INSERT OR REPLACE INTO snow_pack (resort_id, day, depth_in, swe_in, median_swe_in) VALUES (?, ?, ?, ?, ?)");
+  const insert = db.prepare(`INSERT OR REPLACE INTO ${PACK} (resort_id, day, depth_in, swe_in, median_swe_in) VALUES (?, ?, ?, ?, ?)`);
   for (const row of rows) insert.run(resortId, row.day, row.depth_in, row.swe_in, row.median_swe_in);
 }
 export const packBetween = (resortId: number, from: string, to: string) =>
-  db.prepare("SELECT day, depth_in, swe_in, median_swe_in FROM snow_pack WHERE resort_id = ? AND day >= ? AND day <= ? ORDER BY day").all(resortId, from, to) as PackRow[];
+  db.prepare(`SELECT day, depth_in, swe_in, median_swe_in FROM ${PACK} WHERE resort_id = ? AND day >= ? AND day <= ? ORDER BY day`).all(resortId, from, to) as PackRow[];
 export const packSince = (resortId: number, from: string) =>
-  db.prepare("SELECT day, depth_in, swe_in, median_swe_in FROM snow_pack WHERE resort_id = ? AND day >= ? ORDER BY day").all(resortId, from) as PackRow[];
+  db.prepare(`SELECT day, depth_in, swe_in, median_swe_in FROM ${PACK} WHERE resort_id = ? AND day >= ? ORDER BY day`).all(resortId, from) as PackRow[];

@@ -1,6 +1,7 @@
 // Where the owner has skied, from the ski day routes a site app offers: which runs and lifts the tracks follow, days and vertical. With none offered the history is empty.
 import { db } from "@ravel/db.ts";
 import { skiTracks, type SkiRoute } from "./plugs.ts";
+import { LIFTS, PISTES } from "./runs.ts";
 
 type Point = [number, number];
 type Segment = { a: Point; b: Point };
@@ -80,8 +81,8 @@ const cache = new Map<string, SkiHistory>();
 /** The resort's ski history: the days recorded within 10 km of it, and which runs and lifts the routes followed. */
 export function skiHistory(resort: { id: number; lat: number; lon: number }): SkiHistory {
   const rows = skiTracks(resort.lat, resort.lon, NEAR_RESORT_M);
-  const pistes = db.prepare("SELECT key, line FROM snow_pistes WHERE resort_id = ?").all(resort.id) as { key: string; line: string }[];
-  const lifts = db.prepare("SELECT key, line FROM snow_lifts WHERE resort_id = ?").all(resort.id) as { key: string; line: string }[];
+  const pistes = db.prepare(`SELECT key, line FROM ${PISTES} WHERE resort_id = ?`).all(resort.id) as { key: string; line: string }[];
+  const lifts = db.prepare(`SELECT key, line FROM ${LIFTS} WHERE resort_id = ?`).all(resort.id) as { key: string; line: string }[];
   const signature = `${resort.id}:${rows.map((row) => row.href).join(",")}:${pistes.length}:${lifts.length}`;
   const hit = cache.get(signature);
   if (hit) return hit;

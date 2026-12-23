@@ -4,6 +4,7 @@ import { component } from "@ravel/component.ts";
 import { action } from "@ravel/action.ts";
 import { html } from "@ravel/html.ts";
 import { job, live } from "@ravel/job.ts";
+import { pluginPath } from "@ravel/plugins.ts";
 import { dateIn } from "@ravel/date.ts";
 import { userZone } from "@ravel/settings.ts";
 import type { Ctx } from "@ravel/types.ts";
@@ -47,11 +48,12 @@ export default async (ctx: Ctx) => {
   const snaps = listResorts().map((resort) => snapshot(resort, Date.now(), trips));
   const newest = Math.max(0, ...snaps.map((snap) => snap.resort.fetched_at));
   await refreshIfStale(newest);
+  const root = await pluginPath(import.meta);
   return html`${styles(import.meta.resolve("./snow.css"))}
     <div class="${ctx.client === "ios" ? "" : "sn-topbar"}">${bar({ toolbar: [pageMenu(ctx, "snow-page", undefined, trips[0] ?? null, snaps.map((snap) => snap.resort))] })}</div>
     ${page(html`<div class="sn-wrap ask-item" data-bleed ${live(ctx)}>
       <h1 class="sr-only ask-title">Snow</h1>
-      ${overview(ctx, snaps, trips, snaps[0]?.today ?? dateIn(Date.now(), userZone()))}
+      ${overview(ctx, root, snaps, trips, snaps[0]?.today ?? dateIn(Date.now(), userZone()))}
       <p class="px-1 text-sm sn-mute">${(await busy()) ? "Updating…" : newest ? `Updated ${agoText(newest)}` : "Not updated yet"}</p>
     </div>`)}
     ${await clientScript(import.meta.resolve("./snow.client.ts"), {}, { always: true })}`;
@@ -59,7 +61,8 @@ export default async (ctx: Ctx) => {
 
 export const Resort = component(async (ctx: Ctx) => {
   const resort = resortBySlug(ctx.params.slug ?? "");
-  if (!resort) return html`${styles(import.meta.resolve("./snow.css"))}${page(html`<div class="sn-wrap"><a class="text-sm sn-accent" href="/snow">‹ Snow</a>${emptyCard({ title: "That resort isn't in your list", icon: "snow" })}</div>`)}`;
+  const root = await pluginPath(import.meta);
+  if (!resort) return html`${styles(import.meta.resolve("./snow.css"))}${page(html`<div class="sn-wrap"><a class="text-sm sn-accent" href="${root}">‹ Snow</a>${emptyCard({ title: "That resort isn't in your list", icon: "snow" })}</div>`)}`;
   const snap = snapshot(resort);
   await refreshIfStale(resort.fetched_at);
   const status = (await busy()) ? "Updating…" : resort.error ? `Some data didn't load (${resort.error})` : `Updated ${agoText(resort.fetched_at)}`;
@@ -77,7 +80,7 @@ export const Resort = component(async (ctx: Ctx) => {
           ] }
       : { title: resort.name, swipeBack: false, toolbar: [pageMenu(ctx, "snow-resort", resort)] })}
     ${page(html`<div class="sn-wrap ask-item" data-bleed ${ios ? "data-native-map" : ""} data-signals="{snmap: false, snmode: 'today', snhas: false}" ${live(ctx)}>
-      <input type="checkbox" hidden data-bind:snmap><input type="checkbox" hidden data-bind:snhas><input type="text" hidden data-bind:snmode><span data-back-to="/snow" hidden></span>
+      <input type="checkbox" hidden data-bind:snmap><input type="checkbox" hidden data-bind:snhas><input type="text" hidden data-bind:snmode><span data-back-to="${root}" hidden></span>
       <h1 class="sr-only ask-title">${resort.name}</h1>
       ${snap.ready ? html`${resortPage(snap, skiHistory(resort), ios)}${await clientScript(import.meta.resolve("./snow.client.ts"), {}, { always: true })}` : emptyCard({ title: (await busy()) ? "Fetching the forecast…" : "No forecast yet", text: (await busy()) ? undefined : "Use Refresh now in the ⋮ menu.", icon: "snow" })}
       <p class="px-4 text-sm sn-mute">${resort.region} · ${status}</p>

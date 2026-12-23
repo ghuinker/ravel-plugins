@@ -2,16 +2,20 @@
 
 `/snow` (and `/snow/<resort>`): snowfall, forecasts and snowpack for the resorts the owner follows, like OpenSnow but built on free data. It is a plugin: its code is shared with other sites, and everything about one owner (resorts, parking, outfit, the powder amount) is rows and settings. Never write those into the code.
 
+## Names
+
+This file writes names short. In the database and in code outside this plugin, put `ghuinker__ravel_plugins__` in front of each: tables (`snow_resorts` is `ghuinker__ravel_plugins__snow_resorts`), setting keys (`snow.powderInches`), the notification type (`snow.powder`), and the job, which is `ghuinker__ravel_plugins__snow/snow-refresh`.
+
 ## Adding a resort
 
-A new site has no resorts. Call `addResort` from `db.ts` in a one-off script, or insert the row:
+A new site has no resorts. Call `addResort` from `@plugins/ghuinker/ravel-plugins/snow/db.ts` in a one-off script, or insert the row:
 
 ```ts
 addResort({ name: "Winter Park", region: "Colorado", lat: 39.8868, lon: -105.7625, base_ft: 9000, summit_ft: 12060,
   snotel: "1186:CO:SNTL", snotel_name: "Fool Creek", tz: "America/Denver", status_url: "https://www.winterparkresort.com/the-mountain/mountain-report" });
 ```
 
-`snotel` is the nearest USDA station (empty outside the US), `tz` is the resort's time zone (the site's when left out), `status_url` its public trail status page (may be empty). Then start the job `snow-refresh` with `{ resort: id }`. Also worth filling, from the resort's own pages:
+`snotel` is the nearest USDA station (empty outside the US), `tz` is the resort's time zone (the site's when left out), `status_url` its public trail status page (may be empty). Then start the job `ghuinker__ravel_plugins__snow/snow-refresh` with `{ resort: id }`. Also worth filling, from the resort's own pages:
 
 - `snow_resorts.aliases`: other names a calendar event may use, lowercase, comma separated ("wp,mary jane").
 - `snow_resorts.parking_tip`, `parking_url`, `roads_label`, `roads_url`, and one `snow_parking` row per lot (`resort_id`, `name`, `price`, `note`, optional `lat`/`lon`, `position`).

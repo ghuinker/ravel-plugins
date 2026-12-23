@@ -1,6 +1,6 @@
-import { job } from "@ravel/job.ts";
+import { job, jobName } from "@ravel/job.ts";
 
-export const REFRESH_JOB = "snow-refresh";
+export const REFRESH_JOB = jobName(import.meta, "snow-refresh");
 export const STALE_MS = 6 * 3_600_000;
 
 /** Opening a snow page on data older than STALE_MS queues one refresh (a refresh already queued or running is reused). */

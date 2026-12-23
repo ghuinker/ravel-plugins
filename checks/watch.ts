@@ -1,6 +1,7 @@
 import type { JobCtx } from "@ravel/types.ts";
 import { addDays, daysApart } from "@ravel/date.ts";
-import { cron, job } from "@ravel/job.ts";
+import { cron, job, jobName } from "@ravel/job.ts";
+import { appFolder } from "@ravel/db.ts";
 import { send } from "@ravel/notifications/send.ts";
 import { clean } from "./clean.ts";
 import { monthEnd, monthStart } from "./dates.ts";
@@ -13,7 +14,8 @@ import { forOwnerKind } from "./status.ts";
 import { ownerPieces } from "./words.ts";
 
 /** The name app.ts registers this job under. A sync job starts it after new data arrives. */
-export const WATCH_JOB = "checks-watch";
+export const WATCH_JOB = jobName(import.meta, "checks-watch");
+const WRONG = `${appFolder(import.meta)}.wrong`;
 
 const STALE = 60 * 60 * 1000;
 const PROBLEM = 300;
@@ -136,7 +138,7 @@ const joined = (names: string[]) => names.length === 1 ? names[0] : `${names.sli
 /** A send that fails undoes its claim, so the next run tries again. */
 async function tell(io: WatchIO, title: string, body: string, undo: () => void) {
   try {
-    await (io.send ?? send)("checks.wrong", { title, body });
+    await (io.send ?? send)(WRONG, { title, body });
   } catch (error) {
     undo();
     throw error;

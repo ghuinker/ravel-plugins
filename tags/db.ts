@@ -33,7 +33,7 @@ const ITEMS = table(import.meta, "items", `
 `);
 ensureColumn(TAGS, "heat", "REAL NOT NULL DEFAULT 1");
 ensureColumn(TAGS, "pinned", "INTEGER NOT NULL DEFAULT 0");
-db.exec(`CREATE INDEX IF NOT EXISTS item_tags_by_tag ON ${ITEMS} (tag_id)`);
+db.exec(`CREATE INDEX IF NOT EXISTS ${ITEMS}_by_tag ON ${ITEMS} (tag_id)`);
 const CHECKS = table(import.meta, "checks", `
   kind TEXT NOT NULL,
   item_id TEXT NOT NULL,

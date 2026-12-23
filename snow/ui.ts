@@ -5,6 +5,7 @@ import { panel } from "@ravel/ui/data.ts";
 import { group, row, sectionLabel, value } from "@ravel/ui/list.ts";
 import { emptyCard } from "@ravel/ui/sections.ts";
 import { icon } from "@ravel/ui/icons.ts";
+import { DAYS, HOURLY, MODELS, PACK, RESORTS } from "./db.ts";
 
 export { emptyCard, panel, row };
 
@@ -15,7 +16,7 @@ export const sect = (title: string, body: Content, o: { note?: string; menu?: Co
 /** Rows in one rounded card with hairlines between them; arrays of rows are flattened. */
 export const rowGroup = (...parts: (Content | Content[])[]): Raw => group(parts.flat() as Content[]);
 
-export const ASK_WHERE = "the snow plugin, tables snow_resorts, snow_hourly, snow_days, snow_models, snow_pack";
+export const ASK_WHERE = `the snow plugin, tables ${[RESORTS, HOURLY, DAYS, MODELS, PACK].join(", ")}`;
 
 /** A card with a RavelUI panel's padding. */
 export const card = (body: Content, cls = ""): Raw => panel({ children: html`<div class="${cls}">${body}</div>` });

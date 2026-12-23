@@ -2,11 +2,11 @@
 import { db } from "@ravel/db.ts";
 import { userZone } from "@ravel/settings.ts";
 import { addDays, dateIn, daysApart } from "@ravel/date.ts";
-import { listResorts, type Resort } from "./db.ts";
+import { listResorts, PINS, type Resort } from "./db.ts";
 import { calendarEvents, type CalEvent } from "./plugs.ts";
 
-export const pinTrip = (uid: string, resortId: number) => void db.prepare("INSERT OR REPLACE INTO snow_trip_pins (uid, resort_id) VALUES (?, ?)").run(uid, resortId);
-const pinnedTo = (uid: string) => (db.prepare("SELECT resort_id FROM snow_trip_pins WHERE uid = ?").get(uid) as { resort_id: number } | undefined)?.resort_id;
+export const pinTrip = (uid: string, resortId: number) => void db.prepare(`INSERT OR REPLACE INTO ${PINS} (uid, resort_id) VALUES (?, ?)`).run(uid, resortId);
+const pinnedTo = (uid: string) => (db.prepare(`SELECT resort_id FROM ${PINS} WHERE uid = ?`).get(uid) as { resort_id: number } | undefined)?.resort_id;
 
 export type Trip = { resort: Resort | null; title: string; start: string; end: string; uids: string[] };
 const SKI_WORDS = /\b(ski|skiing|snowboard|snowboarding|slopes)\b/i;

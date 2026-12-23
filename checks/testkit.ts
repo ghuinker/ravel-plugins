@@ -15,7 +15,7 @@ export type Caller = "member" | "outsider" | "agent" | "token" | "visitor";
 export function ctxFor(who: Caller, props: Record<string, string> = {}, query: Record<string, string> = {}, signals: Record<string, unknown> = {}): Ctx {
   const person = who === "member" ? member : who === "outsider" ? { ...member, id: "p2", member: false } : null;
   return {
-    name: "plugins/ravel-plugins/checks/panel", ref: "plugins/ravel-plugins/checks/panel", props, params: {}, path: "/", query: new URLSearchParams({ ...props, ...query }), signals,
+    name: "plugins/ghuinker/ravel-plugins/checks/panel", ref: "plugins/ghuinker/ravel-plugins/checks/panel", props, params: {}, path: "/", query: new URLSearchParams({ ...props, ...query }), signals,
     owner: who !== "visitor", agent: who === "agent", person, at: AT, client: "web",
   };
 }

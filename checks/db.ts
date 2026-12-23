@@ -1,11 +1,13 @@
+import { appFolder } from "@ravel/db.ts";
 import { dbFor, tableFor } from "@ravel/spacedb.ts";
 import type { By, How, Total, Unit } from "./types.ts";
 
-const TOTALS = "checks_totals";
-const APPROVALS = "checks_approvals";
-const STOPPED = "checks_stopped";
-const WATCH = "checks_watch";
-const FIXES = "checks_fixes";
+const APP = appFolder(import.meta)!;
+const TOTALS = `${APP}_totals`;
+const APPROVALS = `${APP}_approvals`;
+const STOPPED = `${APP}_stopped`;
+const WATCH = `${APP}_watch`;
+const FIXES = `${APP}_fixes`;
 let ready = false;
 
 // Totals, approvals and stops are site-wide, whichever space the number lives in.

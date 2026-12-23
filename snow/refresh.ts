@@ -9,6 +9,8 @@ import { hourAround, localDay, seasonStart, sumSnow } from "./stats.ts";
 import { fetchFeed } from "./feeds.ts";
 import { refreshPistes, saveRunList } from "./runs.ts";
 import { settings } from "./settings.ts";
+import { appFolder } from "@ravel/db.ts";
+import { pluginPath } from "@ravel/plugins.ts";
 
 const RUN_HOURS = [5, 12, 17];
 
@@ -79,6 +81,8 @@ export const nextDaySnow = (resort: Resort, now = Date.now()) => {
   return sumSnow(hoursBetween(resort.id, "mid", from, to));
 };
 
+const POWDER = `${appFolder(import.meta)}.powder`;
+
 /** One powder alert per resort per day, and only when the owner left alerts on for it. */
 export async function alertIfPowder(resort: Resort, now = Date.now()): Promise<boolean> {
   const threshold = settings.get("powderInches");
@@ -88,8 +92,8 @@ export async function alertIfPowder(resort: Resort, now = Date.now()): Promise<b
   const inches = nextDaySnow(resort, now);
   if (inches < threshold) return false;
   // why: a blocked alert is dropped, not delayed (5am is in quiet hours), so only mark one that can go out
-  if (!(await canSendNow("snow.powder"))) return false;
-  await send("snow.powder", { title: `${inches}" of snow coming to ${resort.name}`, body: "Expected at mid-mountain in the next 24 hours.", path: `/snow/${resort.slug}` });
+  if (!(await canSendNow(POWDER))) return false;
+  await send(POWDER, { title: `${inches}" of snow coming to ${resort.name}`, body: "Expected at mid-mountain in the next 24 hours.", path: await pluginPath(import.meta, resort.slug) });
   markAlerted(resort.id, today);
   return true;
 }

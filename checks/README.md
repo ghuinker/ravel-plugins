@@ -11,10 +11,10 @@ Watches the numbers on a page and marks one that is wrong. A number that passes 
 
 ## Listing the numbers
 
-Each app with numbers has a `checks.ts`, named in its `app.ts` with `export const plugs = { checks: "./checks" }`. It only runs while the plugin is on, so it imports from `@plugins/checks/api.ts` directly:
+Each app with numbers has a `checks.ts`, named in its `app.ts` with `export const plugs = { checks: "./checks" }`. It only runs while the plugin is on, so it imports from `@plugins/ghuinker/ravel-plugins/checks/api.ts` directly:
 
 ```ts
-import { type Metric, noRepeats } from "@plugins/checks/api.ts";
+import { type Metric, noRepeats } from "@plugins/ghuinker/ravel-plugins/checks/api.ts";
 import { orderCount, repeatedOrders } from "./data.ts";
 
 export const metrics: Metric[] = [{
@@ -38,7 +38,7 @@ import type { Ctx } from "@ravel/types.ts";
 type Checks = { loadChecks(ctx: Ctx, from: string, to: string): Promise<{ badge(key: string): Raw | "" }> };
 
 // in the page:
-const checks = await (await pluginApi<Checks>("checks"))?.loadChecks(ctx, from, to);
+const checks = await (await pluginApi<Checks>("ghuinker/ravel-plugins/checks"))?.loadChecks(ctx, from, to);
 ```
 
 Then `${checks?.badge("sales.orders")}` right after the number. It draws nothing with the plugin off.
@@ -74,7 +74,7 @@ With one row per order, a repeat is rows with the same order number and the same
 Once the owner's own data is in (sample rows get no card), add `spaces/main/apps/sales/checks-card.ts` to the app with this one line, publish, and run `ravel chat show spaces/main/apps/sales/checks-card`:
 
 ```ts
-export { actions, card as default } from "@plugins/checks/api.ts";
+export { actions, card as default } from "@plugins/ghuinker/ravel-plugins/checks/api.ts";
 ```
 
 A definition says what the number should count, so fix the calculation first and show the card after. When the owner's data arrives after the page is built (a paste, a sync), show the card in your next reply. The owner approves there. Approval is theirs alone. When they answer "Not quite", change the calculation and its definition to what they describe, publish and show the card again.
@@ -83,7 +83,7 @@ A definition says what the number should count, so fix the calculation first and
 
 A total is the source's own figure for a finished period, from its count or report rather than a sum of the rows you synced. Money is in dollars.
 
-- Connected service: the sync job pulls totals and calls `recordTotals(rows, { by: "claude" })`, reached through `pluginApi("checks")` like the badge, so the sync works with the plugin off; each row is `{ metric, from, to, value, how: "list" | "report" | "query", note }`.
+- Connected service: the sync job pulls totals and calls `recordTotals(rows, { by: "claude" })`, reached through `pluginApi("ghuinker/ravel-plugins/checks")` like the badge, so the sync works with the plugin off; each row is `{ metric, from, to, value, how: "list" | "report" | "query", note }`.
 - A report the owner uploaded that carries the source's own totals counts: record them with `how: "report"` and a note naming the report and its date.
 - Otherwise ask for the figure for one finished month. Record what they say under their name, with `recordTotals([row], { by: "person", name: "Dana" })`, run like the command below.
 
@@ -92,7 +92,7 @@ A total is the source's own figure for a finished period, from its count or repo
 From the site folder (in a worktree use `RAVEL_SPACES="$(realpath data)"`, which runs your new code on the live data):
 
 ```sh
-RAVEL_SPACES="$PWD/../spaces" deno eval 'import { evaluate } from "@plugins/checks/api.ts";
+RAVEL_SPACES="$PWD/../spaces" deno eval 'import { evaluate } from "@plugins/ghuinker/ravel-plugins/checks/api.ts";
 for (const e of await evaluate("2026-01-01", "2026-11-30")) console.log(e.mark.key, e.mark.status, e.forClaude, e.forOwner)'
 ```
 
@@ -110,7 +110,7 @@ for (const e of await evaluate("2026-01-01", "2026-11-30")) console.log(e.mark.k
 Ravel re-reads the numbers every morning. A sync job starts a check when it finishes, as its last line, with `job` from `@ravel/job.ts`:
 
 ```ts
-await job.start("checks-watch").catch(() => {});
+await job.start("ghuinker__ravel_plugins__checks/checks-watch").catch(() => {});
 ```
 
 The catch keeps the sync working when the plugin is off. Each call starts its own check, so a sync that ends during a check is still read the same day. A new calculation mistake gets one run of yours to fix and publish it; the owner is told the old and new figure, or that it still fails. What the owner settles goes to them once.
@@ -132,5 +132,5 @@ Until a source total agrees, say that nothing else looks wrong but it hasn't bee
 
 Keys are in the app's `checks.ts`. From the site folder (`data/main/data.db` in a worktree):
 
-- "Stop checking orders": `sqlite3 ../spaces/main/data.db "INSERT OR REPLACE INTO checks_stopped VALUES ('sales.orders', 'Dana', unixepoch() * 1000)"`, with their name.
-- "Check it again": `sqlite3 ../spaces/main/data.db "DELETE FROM checks_stopped WHERE metric = 'sales.orders'"`
+- "Stop checking orders": `sqlite3 ../spaces/main/data.db "INSERT OR REPLACE INTO ghuinker__ravel_plugins__checks_stopped VALUES ('sales.orders', 'Dana', unixepoch() * 1000)"`, with their name.
+- "Check it again": `sqlite3 ../spaces/main/data.db "DELETE FROM ghuinker__ravel_plugins__checks_stopped WHERE metric = 'sales.orders'"`

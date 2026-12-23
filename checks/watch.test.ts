@@ -1,3 +1,4 @@
+import { appFolder } from "@ravel/db.ts";
 import assert from "node:assert/strict";
 import { stopChecking } from "./page.ts";
 import { watched } from "./db.ts";
@@ -31,7 +32,7 @@ function site(...metrics: Metric[]) {
     ...opts(...(state.published && state.after ? state.after : metrics)),
     now: state.now,
     send: (type, note) => {
-      assert.equal(type, "checks.wrong");
+      assert.equal(type, `${appFolder(import.meta)}.wrong`);
       if (state.sendFails) return Promise.reject(new Error("no push"));
       sent.push(note.body);
       return Promise.resolve();

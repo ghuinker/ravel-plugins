@@ -1,5 +1,4 @@
 import { app } from "@ravel/app.ts";
-import { enabledJobs } from "@ravel/settings.ts";
 import type { NotificationSpec } from "@ravel/notifications.ts";
 
 export const jobs = { "snow-refresh": "./refresh" };
@@ -16,5 +15,5 @@ export default app({
   path: "/snow",
   routes: { "": "./index", "/:slug(slug)": "./index.Resort" },
   nav: { label: "Snow", icon: "cloud" },
-  jobs: enabledJobs(jobs),
+  jobs,
 });

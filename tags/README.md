@@ -4,6 +4,8 @@ The engine behind tags. A tag has a name and color (`hue`). Each thing on the si
 
 Tags knows nothing about particular apps. An app offers its items through the `tags` plug and reads tags through `api.ts`.
 
+Setting keys and the job names below are written short. From outside this plugin, put `ghuinker__ravel_plugins__` in front: `ghuinker__ravel_plugins__tags.max`, and the job `ghuinker__ravel_plugins__tags/tag-sweep`.
+
 ## Offering items
 
 In the app's `app.ts`:
@@ -33,7 +35,7 @@ export const tagKinds = {
 
 An item is `{ kind, id, title, text, done, open?, href, at }`; `at` is when it last moved, in milliseconds. Set `open` only on things that get finished: `true` until it is done, then `false`. Tags counts and names a tag's open items and calls the tag quiet when none of those has moved in 10 days. Leave `open` out on notes, chats and the like. Two apps may give the same kind; their items are listed together.
 
-Don't import tags' types in `tag-items.ts`, and don't load tags at its top level (`await pluginApi("tags")` there waits on itself).
+Don't import tags' types in `tag-items.ts`, and don't load tags at its top level (`await pluginApi("ghuinker/ravel-plugins/tags")` there waits on itself).
 
 ## Using tags from a page
 
@@ -46,7 +48,7 @@ import { html } from "@ravel/html.ts";
 type Tags = { tagsOf: (kind: string, id: string) => { id: number; name: string }[]; queueSweep: () => Promise<void> };
 
 export default async () => {
-  const tags = await pluginApi<Tags>("tags");
+  const tags = await pluginApi<Tags>("ghuinker/ravel-plugins/tags");
   return html`<ul>${(tags?.tagsOf("chore", "42") ?? []).map((tag) => html`<li>${tag.name}</li>`)}</ul>`;
 };
 ```
@@ -58,7 +60,7 @@ Call `queueSweep()` after adding or editing items, so new ones get tagged.
 Code that can't work without tags, such as another plugin, imports it directly:
 
 ```ts
-import { listTags, tagsOf, toggleTag } from "@plugins/tags/api.ts";
+import { listTags, tagsOf, toggleTag } from "@plugins/ghuinker/ravel-plugins/tags/api.ts";
 ```
 
 That import fails while tags is off. `api.ts` is the contract with every site that uses tags, so keep its names and shapes.
@@ -71,7 +73,7 @@ That import fails while tags is off. `api.ts` is the contract with every site th
 ## Tagging
 
 Items are tagged **by Claude**, and the owner can always tag by hand:
-- `matcher.ts`: Haiku sorts items never looked at before and answers with zero to `tags.max` tags each. The best match attaches when confident and is "suggested" when unsure; a second or third tag attaches only when it is very confident (0.85) and the best one attached; no fit is just "looked at". **Each item is judged once**; any row in `tags_checks` means "looked at", so editing an item never triggers another check. Items with under 4 characters wait. With no tags, nothing is judged.
+- `matcher.ts`: Haiku sorts items never looked at before and answers with zero to `tags.max` tags each. The best match attaches when confident and is "suggested" when unsure; a second or third tag attaches only when it is very confident (0.85) and the best one attached; no fit is just "looked at". **Each item is judged once**; any row in the checks table means "looked at", so editing an item never triggers another check. Items with under 4 characters wait. With no tags, nothing is judged.
 - `sweep.ts` (job `tag-sweep`): runs the matcher. `queueSweep()` in `queue.ts` schedules it a minute out, once per burst. Adding a tag does too.
 - `suggest.ts` (job `tag-suggest`, nightly): sweeps, then Sonnet looks at loose items for groups of 3+ that deserve a tag (`proposals.ts`). `ideas.ts` draws an idea with Yes and No. The step runs one at a time and re-reads the queue after Sonnet answers, so the 3-idea limit and the repeat check hold; Sonnet is also told which apps are already built. No is remembered: the same name, or mostly the same items, is never proposed again.
 - The owner always wins: tagging or untagging by hand writes a `manual` row and marks the item looked at, and the AI never touches it again.
@@ -82,4 +84,4 @@ Tags are ordered by how alive they are. `rank.ts` gives each tag a `heat`: every
 
 ## Tables
 
-`tags`, `tags_items` (one row per item and tag: `state` attached or suggested, `source` ai or manual, `confidence`), `tags_checks` (one row per item looked at: `checked`, or `dismissed` when the owner said no to a suggestion) and `tags_proposals`.
+`ghuinker__ravel_plugins__tags`, `ghuinker__ravel_plugins__tags_items` (one row per item and tag: `state` attached or suggested, `source` ai or manual, `confidence`), `ghuinker__ravel_plugins__tags_checks` (one row per item looked at: `checked`, or `dismissed` when the owner said no to a suggestion) and `ghuinker__ravel_plugins__tags_proposals`.

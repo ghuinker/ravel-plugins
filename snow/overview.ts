@@ -57,7 +57,7 @@ function mapPicture(resort: Resort, snap: Snapshot | undefined, aspect = 2.6): H
 }
 
 /** Up next: the calendar trip (or, with none, the best bet for the weekend) over its own map, with the countdown and how skiing looks. */
-function hero(ctx: Ctx, trip: Trip | null, best: Snapshot | undefined, snaps: Snapshot[], resorts: Resort[], today: string): Html {
+function hero(ctx: Ctx, root: string, trip: Trip | null, best: Snapshot | undefined, snaps: Snapshot[], resorts: Resort[], today: string): Html {
   const snap = trip ? snaps.find((entry) => entry.resort.id === trip.resort?.id) : best;
   const resort = snap?.resort ?? null;
   const near = snap?.ready && (!trip || daysUntil(trip, today) <= NEAR_DAYS);
@@ -73,7 +73,7 @@ function hero(ctx: Ctx, trip: Trip | null, best: Snapshot | undefined, snaps: Sn
     <div class="sn-nextbody">
       <span class="sn-rating"><span>${trip ? "Up next" : "Best bet this weekend"}</span></span>
       ${count ? html`<div class="sn-count"><span class="sn-count-n">${count.big}</span>${count.unit ? html`<span class="sn-count-u">${count.unit}</span>` : ""}</div>` : ""}
-      <h2 class="sn-nextname ask-title">${resort ? html`<a class="sn-stretch" href="/snow/${resort.slug}" data-on:click="ravel.haptic('tap')">${resort.name}</a>` : trip?.title ?? "Snow"}</h2>
+      <h2 class="sn-nextname ask-title">${resort ? html`<a class="sn-stretch" href="${root}/${resort.slug}" data-on:click="ravel.haptic('tap')">${resort.name}</a>` : trip?.title ?? "Snow"}</h2>
       <p class="sn-nexttext">${trip ? `${tripDates(trip.start, trip.end)}${trip.resort && trip.title !== trip.resort.name ? ` · ${trip.title}` : ""}` : "Where the weekend looks best"}</p>
       <p class="sn-nextsub">${note}</p>
     </div>
@@ -127,7 +127,7 @@ function storm(snaps: Snapshot[], today: string): Html | "" {
 }
 
 /** One resort: its map, how skiing looks, and the numbers that decide it. */
-function resortCard(snap: Snapshot, rank: number, history: SkiHistory): Html {
+function resortCard(root: string, snap: Snapshot, rank: number, history: SkiHistory): Html {
   const { resort } = snap;
   const line = verdict(snap);
   const feels = feelsFor(snap);
@@ -143,7 +143,7 @@ function resortCard(snap: Snapshot, rank: number, history: SkiHistory): Html {
     ${mapPicture(resort, snap)}
     <div class="sn-rchips">${rank === 0 && score(snap) > 10 ? html`<span class="sn-chip sn-chip-on">Best bet</span>` : ""}${snap.nextTrip ? html`<span class="sn-chip">Trip ${tripDates(snap.nextTrip.start, snap.nextTrip.end)}</span>` : ""}</div>
     <div class="sn-rbody">
-      <h3 class="sn-rname ask-title"><a class="sn-stretch" href="/snow/${resort.slug}" data-on:click="ravel.haptic('tap')">${resort.name}</a></h3>
+      <h3 class="sn-rname ask-title"><a class="sn-stretch" href="${root}/${resort.slug}" data-on:click="ravel.haptic('tap')">${resort.name}</a></h3>
       <p class="sn-rline">${snap.ready ? cap(line.title) : resort.error ? "Couldn't load the forecast yet." : "Fetching the forecast…"}</p>
       ${stats.length ? html`<div class="sn-rstats">${stats.map((stat) => html`<div><b>${stat.n}</b><span class="sn-mute">${stat.l}</span></div>`)}</div>` : ""}
       ${share !== null ? html`<div class="sn-rbar"><span style="width:${share > 0 ? Math.max(3, Math.round(share * 100)) : 0}%"></span></div><p class="sn-rsub sn-mute">${resort.runs_open} of ${resort.runs_total} runs open${skied ? ` · you've skied ${skied}% of it` : ""}</p>` : skied ? html`<p class="sn-rsub sn-mute">You've skied ${skied}% of it</p>` : ""}
@@ -154,17 +154,17 @@ function resortCard(snap: Snapshot, rank: number, history: SkiHistory): Html {
 const addResortButton = html`<button type="button" class="cursor-pointer border-0 bg-transparent p-0" data-on:click__stop="ravel.haptic('tap'); ravelChat.ask('Add a ski resort to Snow: ')">${button({ kind: "primary", label: "Add a resort" })}</button>`;
 const noResorts = () => card(emptyState({ icon: "snow", title: "No resorts yet", text: "Name a mountain you ski and the assistant adds its forecast and snowpack.", actions: addResortButton }));
 
-export function overview(ctx: Ctx, snaps: Snapshot[], trips: Trip[], today: string): Html {
+export function overview(ctx: Ctx, root: string, snaps: Snapshot[], trips: Trip[], today: string): Html {
   const resorts = snaps.map((snap) => snap.resort);
   const ordered = [...snaps].sort((a, b) => score(b) - score(a));
   const histories = new Map(snaps.map((snap) => [snap.resort.id, skiHistory(snap.resort)]));
   const next = trips[0] ?? null;
   const more = snaps.length ? trips.slice(1, 5) : trips.slice(0, 4);
-  return html`${snaps.length ? hero(ctx, next, ordered[0], snaps, resorts, today) : ""}
+  return html`${snaps.length ? hero(ctx, root, next, ordered[0], snaps, resorts, today) : ""}
     <div class="sn-over ${snaps.length ? "sn-over-sheet" : ""}">
       ${season(snaps.map((snap) => ({ resort: snap.resort, history: histories.get(snap.resort.id)! })), today)}
       ${storm(snaps, today)}
-      ${snaps.length ? sect("Where to ski", html`<div class="sn-rcards">${ordered.map((snap, index) => resortCard(snap, index, histories.get(snap.resort.id)!))}</div>`, { note: "this weekend" }) : noResorts()}
-      ${more.length ? sect("Coming up", rowGroup(more.map((trip) => linkRow({ href: trip.resort ? `/snow/${trip.resort.slug}` : "/snow", title: trip.resort?.name ?? trip.title, note: tripDates(trip.start, trip.end), value: `${Math.max(0, daysUntil(trip, today))} days` })))) : ""}
+      ${snaps.length ? sect("Where to ski", html`<div class="sn-rcards">${ordered.map((snap, index) => resortCard(root, snap, index, histories.get(snap.resort.id)!))}</div>`, { note: "this weekend" }) : noResorts()}
+      ${more.length ? sect("Coming up", rowGroup(more.map((trip) => linkRow({ href: trip.resort ? `${root}/${trip.resort.slug}` : root, title: trip.resort?.name ?? trip.title, note: tripDates(trip.start, trip.end), value: `${Math.max(0, daysUntil(trip, today))} days` })))) : ""}
     </div>`;
 }
