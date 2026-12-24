@@ -1,4 +1,6 @@
 {
   "label": "Data verification",
-  "description": "Checks the numbers on your pages against their rules and the source's totals, and marks one that is wrong."
+  "description": "Checks the numbers on your pages against their rules and the source's totals, and marks one that is wrong.",
+  "icon": "shield",
+  "color": "#4b9a6a"
 }

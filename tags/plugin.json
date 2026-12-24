@@ -1,4 +1,6 @@
 {
   "label": "Tags",
-  "description": "Claude files your things under tags, and suggests new ones."
+  "description": "Claude files your things under tags, and suggests new ones.",
+  "icon": "tag",
+  "color": "#c2703a"
 }

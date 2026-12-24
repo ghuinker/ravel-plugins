@@ -1,4 +1,6 @@
 {
   "label": "Snow",
-  "description": "Forecasts, snowpack, powder alerts and ski trips for the resorts you follow."
+  "description": "Forecasts, snowpack, powder alerts and ski trips for the resorts you follow.",
+  "icon": "snowflake",
+  "color": "#3b82c4"
 }
