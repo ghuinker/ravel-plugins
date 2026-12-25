@@ -223,7 +223,6 @@ circle.sn-dot { fill: var(--c, var(--ui-accent)); stroke: none; }
 .sn-over-sheet { position: relative; margin-top: -1.6rem; padding: 1.2rem .1rem 1rem; border-radius: var(--ui-card-r, 14px) var(--ui-card-r, 14px) 0 0; background: var(--ui-wash); box-shadow: 0 -6px 18px rgb(0 0 0 / .12); }
 .sn-over-sheet > section { padding: 0 .6rem; }
 .sn-next .sn-nextbody { padding-bottom: 2.9rem; padding-top: calc(var(--ravel-inset-top) + 3.5rem); }
-@media (max-width: 767px) { .sn-topbar { padding-top: 3.5rem; } } /* below the top-right pill */
 @media (min-width: 1100px) {
   .sn-next { min-height: 25rem; }
   .sn-over-sheet { margin-top: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; }
