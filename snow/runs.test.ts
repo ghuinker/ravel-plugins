@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseRunList, runKey, runMapSvg, straighten } from "./runs.ts";
+import { oneArea, parseRunList, runKey, runMapSvg, straighten } from "./runs.ts";
 
 const PAGE = `LIFTS\n7/24 OPEN\nMARY JANE\n\nCHALLENGER\n\n9:00 AM—4:00 PM\n\nCLOSED\n\nTRAILS\n11/171 OPEN\nSHOW CLOSED\nLEGEND\nGROOMING:\n\nGrooming\n\nMARY JANE\n\nARROWHEAD LOOP LOWER\n\nCLOSED\n\nPONY EXPRESS TRAIL\n\nOPEN\n\nEAGLE WIND\n\nBELLE FOURCHE\n\nCLOSED\n`;
 
@@ -36,4 +36,11 @@ test("map coordinates count from the corner of the picture", () => {
   const [, width, height] = /viewBox="0 0 (\d+) (\d+)"/.exec(value)!.map(Number);
   const spots = [...value.matchAll(/points="([^"]+)"/g)].flatMap((hit) => hit[1].split(" ").map((spot) => spot.split(",").map(Number)));
   assert.ok(spots.length > 0 && spots.every(([x, y]) => x >= 0 && x <= width && y >= 0 && y <= height));
+});
+
+test("a resort's map leaves out the lines of the next resort", () => {
+  const line = (...points: [number, number][]) => ({ points });
+  const run = line([39.49, -106.15], [39.48, -106.15]), lift = line([39.475, -106.15], [39.46, -106.14]), next = line([39.48, -106.07], [39.47, -106.06]);
+  assert.deepEqual([...oneArea([39.5, -106.15], [next, lift, run])], [run, lift]);
+  assert.equal(oneArea([39.5, -106.15], []).size, 0);
 });

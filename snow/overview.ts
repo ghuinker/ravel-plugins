@@ -52,7 +52,7 @@ const flakes = (inchesOfSnow: number) => html`<div class="sn-scenery" aria-hidde
 
 /** The resort's own map as a picture, or ridges when it has none. */
 function mapPicture(resort: Resort, snap: Snapshot | undefined, aspect = 2.6): Html {
-  const map = snap ? runMap(resort.id, snap.lots) : null;
+  const map = snap ? runMap(resort, snap.lots) : null;
   return map ? html`<div class="sn-pic" aria-hidden="true">${runMapSvg(map, true, aspect)}</div>` : html`<div class="sn-pic sn-pic-plain sn-grad">${scenery(0)}</div>`;
 }
 

@@ -203,7 +203,7 @@ function hero(snap: Snapshot, map: RunMap | null, history: SkiHistory, ios: bool
 
 /** The resort page: map over a sheet of lists. */
 export function resortPage(snap: Snapshot, history: SkiHistory, ios = false): Html {
-  const map = runMap(snap.resort.id, snap.lots);
+  const map = runMap(snap.resort, snap.lots);
   const line = verdict(snap);
   return html`<div class="sn-split">
     ${hero(snap, map, history, ios)}

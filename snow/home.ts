@@ -25,7 +25,7 @@ async function snowCard(index: number) {
   const trip = trips.find((entry) => entry.resort && daysUntil(entry, today) >= 0 && snaps.some((snap) => snap.resort.id === entry.resort?.id)) ?? null;
   const lead = trip ? snaps.find((snap) => snap.resort.id === trip.resort?.id)! : snaps[0];
   const line = lead.ready ? verdict(lead) : null;
-  const map = runMap(lead.resort.id, lead.lots);
+  const map = runMap(lead.resort, lead.lots);
   const rain = Math.max(lead.totals.next24, lead.totals.last24);
   const count = trip ? countdown(trip, today) : null;
   const sub = trip ? tripDates(trip.start, trip.end) : "Where the weekend looks best";

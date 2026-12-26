@@ -113,6 +113,30 @@ export function chairHours(lifts: LiftRow[]): { first: string; last: string } | 
 }
 
 type Point = [number, number];
+/** The squares of a grid, km wide, that a line has points in. */
+const cellsOf = (points: Point[], km: number) => [...new Set(points.map(([lat, lon]) => Math.floor(lat * 111 / km) * 1e6 + Math.floor(lon * 111 * Math.cos(Math.floor(lat) * Math.PI / 180) / km)))];
+const around = (key: number) => [-1, 0, 1].flatMap((down) => [-1, 0, 1].map((right) => key + down * 1e6 + right));
+
+/** The lines that belong to one ski area: those reached from the line nearest its spot, going on to any line about a kilometre away. The search box also holds the next resort's lifts, and runs there with the same names. */
+export function oneArea<T extends { points: Point[] }>(spot: Point, lines: T[]): Set<T> {
+  const cells = new Map<number, T[]>(), through = new Map(lines.map((line) => [line, cellsOf(line.points, 1)]));
+  for (const [line, keys] of through) for (const key of keys) cells.has(key) ? cells.get(key)!.push(line) : cells.set(key, [line]);
+  const away = (line: T) => Math.min(...line.points.map(([lat, lon]) => Math.hypot(lat - spot[0], (lon - spot[1]) * Math.cos(spot[0] * Math.PI / 180))));
+  const nearest = lines.map((line) => ({ line, away: away(line) })).sort((a, b) => a.away - b.away)[0]?.line;
+  const kept = new Set<T>(nearest ? [nearest] : []);
+  for (const line of kept) for (const key of through.get(line)!.flatMap(around)) {
+    for (const next of cells.get(key) ?? []) kept.add(next);
+    cells.delete(key);
+  }
+  return kept;
+}
+
+/** Whether a lift starts or ends within a few hundred metres of a run. */
+const reachesRuns = (runs: { points: Point[] }[]) => {
+  const cells = new Set(cellsOf(runs.flatMap((run) => run.points), 0.3));
+  return (lift: { points: Point[] }) => cellsOf([lift.points[0], lift.points[lift.points.length - 1]], 0.3).flatMap(around).some((key) => cells.has(key));
+};
+
 export type RunMap = {
   runs: { open: boolean; difficulty: string; name: string; points: Point[] }[];
   lifts: { open: boolean | null; name: string; points: Point[] }[];
@@ -127,23 +151,27 @@ export type RunMap = {
  * Run and lift lines joined to their status by name, and the parking pins. Null when there is nothing to draw: no matched runs and no pins.
  * A resort whose page lists no runs still gets its lifts and pins.
  */
-export function runMap(resortId: number, lots: Lot[] = []): RunMap | null {
+export function runMap(resort: { id: number; lat: number; lon: number }, lots: Lot[] = []): RunMap | null {
+  const resortId = resort.id;
   const status = new Map((db.prepare(`SELECT key, open FROM ${RUNS} WHERE resort_id = ?`).all(resortId) as { key: string; open: number }[]).map((row) => [row.key, row.open === 1]));
   const pistes = db.prepare(`SELECT key, name, difficulty, line FROM ${PISTES} WHERE resort_id = ?`).all(resortId) as { key: string; name: string; difficulty: string; line: string }[];
-  const runs: RunMap["runs"] = [];
-  const drawn = new Set<string>();
+  const found: (RunMap["runs"][number] & { key: string })[] = [];
   // No run of this resort matched a status (its page gives only counts): show every run rather than none.
   const unknown = !pistes.some((piste) => status.has(piste.key));
   for (const piste of pistes) {
     const open = unknown ? true : status.get(piste.key);
     if (open === undefined) continue;
-    drawn.add(piste.key);
-    runs.push({ open, difficulty: piste.difficulty, name: piste.name, points: JSON.parse(piste.line) });
+    found.push({ key: piste.key, open, difficulty: piste.difficulty, name: piste.name, points: JSON.parse(piste.line) });
   }
+  const allLifts = (db.prepare(`SELECT key, name, line FROM ${LIFTS} WHERE resort_id = ?`).all(resortId) as { key: string; name: string; line: string }[])
+    .map((lift) => ({ open: status.get(`lift:${lift.key}`) ?? null, name: lift.name, points: JSON.parse(lift.line) as Point[] }));
+  const area = oneArea<{ points: Point[] }>([resort.lat, resort.lon], [...found, ...allLifts]);
+  const runs = found.filter((run) => area.has(run));
+  const drawn = new Set(runs.map((run) => run.key));
+  const near = reachesRuns(runs);
+  const lifts = allLifts.filter((lift) => area.has(lift) && (lift.open !== null || !runs.length || near(lift)));
   const pins = lots.flatMap((lot) => lot.lat === null || lot.lon === null ? [] : [{ name: lot.name, price: lot.price, note: lot.note, free: /^free/i.test(lot.price), points: [[lot.lat, lot.lon]] as [Point] }]);
   if (!runs.length && !pins.length) return null;
-  const lifts = (db.prepare(`SELECT key, name, line FROM ${LIFTS} WHERE resort_id = ?`).all(resortId) as { key: string; name: string; line: string }[])
-    .map((lift) => ({ open: status.get(`lift:${lift.key}`) ?? null, name: lift.name, points: JSON.parse(lift.line) as Point[] }));
   return { runs, lifts, pins, open: unknown ? 0 : [...drawn].filter((key) => status.get(key)).length, drawn: unknown ? 0 : drawn.size, unknown };
 }
 
