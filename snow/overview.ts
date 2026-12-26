@@ -120,7 +120,7 @@ function storm(snaps: Snapshot[], today: string): Html | "" {
       <div class="sn-storm-row">${days.map((day) => {
         const snow = snap.days.find((row) => row.day === day)?.snow_in ?? 0;
         const mine = trip && day >= trip.start && day <= trip.end;
-        return html`<span class="sn-cellx ${mine ? "sn-mine" : ""} ${snow >= STORM_FULL_IN * 0.4 ? "sn-heavy" : ""}" style="--a:${Math.min(1, Math.sqrt(snow / STORM_FULL_IN)).toFixed(2)}">${snow >= 0.5 ? (Math.round(snow * 10) / 10) : html`<i>–</i>`}</span>`;
+        return html`<span class="sn-cellx ${mine ? "sn-mine" : ""} ${snow >= STORM_FULL_IN ? "sn-heavy" : ""}" style="--a:${Math.min(1, Math.sqrt(snow / STORM_FULL_IN)).toFixed(2)}">${snow >= 0.5 ? (Math.round(snow * 10) / 10) : html`<i>–</i>`}</span>`;
       })}</div>`;
     })}
   </div>`, { note: "inches a day" });

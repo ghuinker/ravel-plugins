@@ -233,11 +233,7 @@ circle.sn-dot { fill: var(--c, var(--ui-accent)); stroke: none; }
   .sn-next-menu { display: none; }
   .sn-next { min-height: 24rem; width: 100vw; margin-inline: calc(50% - 50vw); border-radius: 0; }
   .sn-over-sheet { width: 100vw; margin-inline: calc(50% - 50vw); padding-inline: 0; }
-  .sn-over-sheet > section { padding: 0; }
-  .sn-over-sheet > section > :is(h2, h3) { padding-inline: .9rem; }
-  .sn-over-sheet [data-ui=panel], .sn-over-sheet [data-ui=group] { border-radius: 0; }
-  .sn-over-sheet > section:has(.sn-season) { padding-inline: calc(var(--ravel-inset-left) + var(--ui-gutter, 16px)) calc(var(--ravel-inset-right) + var(--ui-gutter, 16px)); }
-  .sn-over-sheet > section:has(.sn-season) > :is(h2, h3) { padding-inline: 0; }
+  .sn-over-sheet > section { padding: 0 calc(var(--ravel-inset-right) + var(--ui-gutter, 16px)) 0 calc(var(--ravel-inset-left) + var(--ui-gutter, 16px)); }
 }
 
 .sn-season { display: flex; flex-direction: column; gap: 1rem; padding: 1rem; border-radius: var(--ui-card-r, 14px); background: var(--ui-card); }
