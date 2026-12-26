@@ -160,6 +160,21 @@ const world = ([lat, lon]: Point, zoom: number): [number, number] => {
   return [(lon + 180) / 360 * scale, (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * scale];
 };
 
+/** The line without the points that sit within one unit of the straight line between their neighbours. */
+export function straighten(points: [number, number][]): [number, number][] {
+  if (points.length < 3) return points;
+  const [ax, ay] = points[0], [bx, by] = points[points.length - 1];
+  const dx = bx - ax, dy = by - ay, length = dx * dx + dy * dy;
+  let far = 0, split = 0;
+  points.forEach(([x, y], index) => {
+    const along = length ? Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / length)) : 0;
+    const off = Math.hypot(x - ax - along * dx, y - ay - along * dy);
+    if (off > far) { far = off; split = index; }
+  });
+  if (far <= 1) return [points[0], points[points.length - 1]];
+  return [...straighten(points.slice(0, split + 1)).slice(0, -1), ...straighten(points.slice(split))];
+}
+
 /** A topographic map (OpenTopoMap tiles) with lifts, the closed runs faint and the open runs in their difficulty colour, named. */
 export function runMapSvg(map: RunMap, fill = false, aspect = 0, clearTop = 0) {
   // Frame what is running (open runs and lifts); with nothing open, frame everything.
@@ -178,20 +193,22 @@ export function runMapSvg(map: RunMap, fill = false, aspect = 0, clearTop = 0) {
   let zoom = 14; // the tiles print lift and run names from zoom 15; the preview stays below that, names belong to the full map
   while (zoom > 11 && tileCount(zoom) > MAX_TILES) zoom--;
   const box = extent(zoom);
-  const at = (point: Point) => world(point, zoom);
-  const path = (points: Point[]) => points.map((point) => at(point).map((value) => value.toFixed(1)).join(",")).join(" ");
+  // Coordinates count from the corner of the box in whole units (the box is at least 700 wide), which keeps a page of maps small.
+  const left = Math.floor(box.x0), top = Math.floor(box.y0);
+  const at = (point: Point) => { const [x, y] = world(point, zoom); return [Math.round(x - left), Math.round(y - top)]; };
+  const path = (points: Point[]) => straighten(points.map((point) => world(point, zoom))).map(([x, y]) => `${Math.round(x - left)},${Math.round(y - top)}`).join(" ");
   const tiles = [];
   for (let tx = Math.floor(box.x0 / TILE); tx <= Math.floor(box.x1 / TILE); tx++) for (let ty = Math.floor(box.y0 / TILE); ty <= Math.floor(box.y1 / TILE); ty++)
-    tiles.push(html`<image data-href="${TILES}/${zoom}/${tx}/${ty}.png" x="${tx * TILE}" y="${ty * TILE}" width="${TILE}" height="${TILE}"/>`);
+    tiles.push(html`<image data-href="${TILES}/${zoom}/${tx}/${ty}.png" x="${tx * TILE - left}" y="${ty * TILE - top}" width="${TILE}" height="${TILE}"/>`);
   const colorOf = (difficulty: string) => DIFFICULTY_COLOR[difficulty] ?? "#2a6fdb";
   const closed = map.runs.filter((run) => !run.open);
   const open = map.runs.filter((run) => run.open);
-  return html`<svg class="sn-runmap" data-init="snowMap.preview(el)" viewBox="${box.x0.toFixed(0)} ${box.y0.toFixed(0)} ${(box.x1 - box.x0).toFixed(0)} ${(box.y1 - box.y0).toFixed(0)}" role="img" aria-label="${map.drawn ? `${map.open} of ${map.drawn} mapped runs are open` : map.unknown ? "Map of every run: which are open isn't published" : "Map of the lifts and parking"}" preserveAspectRatio="${fill ? "xMidYMid slice" : "xMidYMid meet"}">
+  return html`<svg class="sn-runmap" data-init="snowMap.preview(el)" viewBox="0 0 ${(box.x1 - box.x0).toFixed(0)} ${(box.y1 - box.y0).toFixed(0)}" role="img" aria-label="${map.drawn ? `${map.open} of ${map.drawn} mapped runs are open` : map.unknown ? "Map of every run: which are open isn't published" : "Map of the lifts and parking"}" preserveAspectRatio="${fill ? "xMidYMid slice" : "xMidYMid meet"}">
     <g class="sn-rm-tiles">${tiles}</g>
     <g class="sn-rm-closed">${closed.map((run) => html`<polyline points="${path(run.points)}"/>`)}</g>
     <g class="sn-rm-lifts">${map.lifts.map((lift) => html`<polyline class="${lift.open === false ? "sn-rm-lift-closed" : ""}" points="${path(lift.points)}"/>`)}</g>
     <g class="sn-rm-open">${open.map((run) => html`<polyline class="sn-rm-case" points="${path(run.points)}"/><polyline style="stroke:${colorOf(run.difficulty)}" points="${path(run.points)}"/>`)}</g>
-    <g class="sn-rm-pins">${map.pins.map((pin) => { const [x, y] = at(pin.points[0]); return html`<circle class="${pin.free ? "sn-rm-pfree" : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9"/><text class="sn-rm-p" x="${x.toFixed(1)}" y="${(y + 4.5).toFixed(1)}">P</text>`; })}</g></svg>`;
+    <g class="sn-rm-pins">${map.pins.map((pin) => { const [x, y] = at(pin.points[0]); return html`<circle class="${pin.free ? "sn-rm-pfree" : ""}" cx="${x}" cy="${y}" r="9"/><text class="sn-rm-p" x="${x}" y="${y + 4.5}">P</text>`; })}</g></svg>`;
 }
 
 /** What the full-screen map needs, as JSON for the page: every run and lift line with its status for today and whether the owner has skied it, the parking pins and the owner's tracks, as [lat, lon]. */
